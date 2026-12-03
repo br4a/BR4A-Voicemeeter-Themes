@@ -119,7 +119,7 @@ $script:Report = { param($pct, $text) }          # progress callback; the window
 function Install-Patch {
     # Voicemeeter checks its own original .exe, so it is NEVER modified. Like the official VoiceMeeter Chroma
     # patcher, a patched copy "<name>_vmchroma.exe" is created next to it, and the shortcuts are pointed at it.
-    Restore-LegacyBackups
+    [void](Restore-LegacyBackups)
     foreach ($d in 'vmchroma32.dll', 'vmchroma64.dll') { Copy-Item (Join-Path $Vendor $d) (Join-Path $VoicemeeterDir $d) -Force }
     $i = 0
     foreach ($exe in $found) {
