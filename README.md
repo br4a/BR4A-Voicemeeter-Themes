@@ -21,6 +21,12 @@ Download **[VoicemeeterThemes.zip](https://github.com/br4a/voicemeeter-chroma-th
 
 The installer sets up everything for you, including the VoiceMeeter Chroma mod. Your original Voicemeeter files and settings are never changed, and **Restore original Voicemeeter** puts everything back.
 
+### Make your own theme 🎨
+
+Want your own colours? Use **[Voicemeeter Theme Studio](https://github.com/br4a/voicemeeter-theme-studio)**: pick every colour, choose round or square knobs, preview it on **your own Voicemeeter** (just paste a screenshot) and download your theme for Banana and Potato. No install, it runs in your browser.
+
+[![Voicemeeter Theme Studio](https://raw.githubusercontent.com/br4a/voicemeeter-theme-studio/main/docs/demo.gif)](https://github.com/br4a/voicemeeter-theme-studio)
+
 ## Themes
 
 | Theme | Style | Fader knob | Preview | Download |
