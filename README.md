@@ -8,28 +8,33 @@ Each theme ships with all three bitmaps (`bg`, `bg_cassette` and `bg_settings`) 
 
 ## Themes
 
-| Theme | Folder name | Style | Fader knob |
-|---|---|---|---|
-| **Inferno** | `inferno` | Pure black with neon red | Square |
-| **Crimson Night** | `crimson_night` | Warm black with deep crimson | Rounded |
-| **Ronin** | `ronin` | Black and white with red highlights | Square |
-| **Midnight Ocean** | `midnight_ocean` | Deep navy with sky blue | Rounded |
-| **Toxic** | `toxic` | Black with radioactive green | Square |
-| **Synthwave** | `synthwave` | Retro purple with hot pink and cyan | Rounded |
-| **Gold Rush** | `gold_rush` | Black with brushed gold | Square |
-| **Arctic** | `arctic` | Cold slate with ice blue and white | Rounded |
-| **Sakura** | `sakura` | Dark plum with soft cherry blossom pink | Round |
-| **Amethyst** | `amethyst` | Charcoal with royal purple | Square |
-| **Ember** | `ember` | Charcoal with glowing orange | Rounded |
-| **Mono** | `mono` | Minimal grayscale, no colour at all | Square |
+| Theme | Style | Fader knob | Preview | Download |
+|---|---|---|---|---|
+| **Inferno** | Pure black with neon red | Square | [Potato](screenshots/potato_inferno.png) · [Banana](screenshots/banana_inferno.png) | [inferno.zip](https://github.com/br4a/voicemeeter-chroma-themes/releases/latest/download/inferno.zip) |
+| **Crimson Night** | Warm black with deep crimson | Rounded | [Potato](screenshots/potato_crimson_night.png) · [Banana](screenshots/banana_crimson_night.png) | [crimson_night.zip](https://github.com/br4a/voicemeeter-chroma-themes/releases/latest/download/crimson_night.zip) |
+| **Ronin** | Black and white with red highlights | Square | [Potato](screenshots/potato_ronin.png) · [Banana](screenshots/banana_ronin.png) | [ronin.zip](https://github.com/br4a/voicemeeter-chroma-themes/releases/latest/download/ronin.zip) |
+| **Midnight Ocean** | Deep navy with sky blue | Rounded | [Potato](screenshots/potato_midnight_ocean.png) · [Banana](screenshots/banana_midnight_ocean.png) | [midnight_ocean.zip](https://github.com/br4a/voicemeeter-chroma-themes/releases/latest/download/midnight_ocean.zip) |
+| **Toxic** | Black with radioactive green | Square | [Potato](screenshots/potato_toxic.png) · [Banana](screenshots/banana_toxic.png) | [toxic.zip](https://github.com/br4a/voicemeeter-chroma-themes/releases/latest/download/toxic.zip) |
+| **Synthwave** | Retro purple with hot pink and cyan | Rounded | [Potato](screenshots/potato_synthwave.png) · [Banana](screenshots/banana_synthwave.png) | [synthwave.zip](https://github.com/br4a/voicemeeter-chroma-themes/releases/latest/download/synthwave.zip) |
+| **Gold Rush** | Black with brushed gold | Square | [Potato](screenshots/potato_gold_rush.png) · [Banana](screenshots/banana_gold_rush.png) | [gold_rush.zip](https://github.com/br4a/voicemeeter-chroma-themes/releases/latest/download/gold_rush.zip) |
+| **Arctic** | Cold slate with ice blue and white | Rounded | [Potato](screenshots/potato_arctic.png) · [Banana](screenshots/banana_arctic.png) | [arctic.zip](https://github.com/br4a/voicemeeter-chroma-themes/releases/latest/download/arctic.zip) |
+| **Sakura** | Dark plum with soft cherry blossom pink | Round | [Potato](screenshots/potato_sakura.png) · [Banana](screenshots/banana_sakura.png) | [sakura.zip](https://github.com/br4a/voicemeeter-chroma-themes/releases/latest/download/sakura.zip) |
+| **Amethyst** | Charcoal with royal purple | Square | [Potato](screenshots/potato_amethyst.png) · [Banana](screenshots/banana_amethyst.png) | [amethyst.zip](https://github.com/br4a/voicemeeter-chroma-themes/releases/latest/download/amethyst.zip) |
+| **Ember** | Charcoal with glowing orange | Rounded | [Potato](screenshots/potato_ember.png) · [Banana](screenshots/banana_ember.png) | [ember.zip](https://github.com/br4a/voicemeeter-chroma-themes/releases/latest/download/ember.zip) |
+| **Mono** | Minimal grayscale, no colour at all | Square | [Potato](screenshots/potato_mono.png) · [Banana](screenshots/banana_mono.png) | [mono.zip](https://github.com/br4a/voicemeeter-chroma-themes/releases/latest/download/mono.zip) |
+
+Each theme is a separate download of about 180 KB. Want all of them? Get [vmchroma_themes_pack.zip](https://github.com/br4a/voicemeeter-chroma-themes/releases/latest/download/vmchroma_themes_pack.zip) (about 2 MB).
 
 Screenshots of every theme on both editions are in the [`screenshots`](screenshots) folder, or in the [preview gallery](gallery.html) (download the repo and open `gallery.html`).
 
 ## Usage
 
 1. Install the [VoiceMeeter Chroma](https://github.com/emkaix/voicemeeter-chroma) mod by following its *Getting Started* steps.
-2. Download this theme pack from the [Releases](../../releases) page.
-3. Copy the folders inside `themes` to `C:\Users\<USER>\Documents\Voicemeeter\themes\`.
+2. Download a theme from the table above, or the full pack, from the [Releases](../../releases) page.
+3. Extract the zip and copy the theme folder (for example `inferno`) to `C:\Users\<USER>\Documents\Voicemeeter\themes\`. If you downloaded the full pack, copy the folders inside `themes`.
+
+   > [!TIP]
+   > If your Documents folder is synced with OneDrive, use `C:\Users\<USER>\OneDrive\Documents\Voicemeeter\themes\` instead. It is the folder that already contains `vmchroma.yaml` after installing the mod.
 4. You should now have, for example:
 
    ```
@@ -60,9 +65,11 @@ Screenshots of every theme on both editions are in the [`screenshots`](screensho
 
 | Edition | Tested version |
 |---|---|
-| Voicemeeter Potato | 3.1.3.0 |
-| Voicemeeter Banana | 2.1.x |
+| Voicemeeter Potato | 3.1.3.0 (x64) |
+| Voicemeeter Banana | 2.1.3.0 (x64) |
 | Voicemeeter (Standard) | Not supported |
+
+Tested with VoiceMeeter Chroma on Windows 11. On these Voicemeeter versions the mod logs `unable to apply scroll patch`, so the mouse-wheel fader tweak from the mod may not work. This is a mod limitation and does not affect the themes.
 
 ## Author
 
