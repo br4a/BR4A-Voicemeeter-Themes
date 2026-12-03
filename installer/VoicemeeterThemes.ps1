@@ -20,6 +20,8 @@ param(
     [switch]$Elevated
 )
 $ErrorActionPreference = 'Stop'
+$AppVersion  = '1.0.0'                                     # bump this with every release (tag v<AppVersion>)
+$ReleaseRepo = 'br4a/voicemeeter-skins'
 $LogFile = Join-Path $env:TEMP 'VoicemeeterThemes_log.txt'
 trap {
     # any unexpected error: write it to a log file and show it instead of closing silently
@@ -208,6 +210,36 @@ foreach ($t in $Themes) {
     $pn.Add_Click($pick); $pb.Add_Click($pick); $lb.Add_Click($pick); $script:PickAction = $pick
 }
 if ($Themes.Count -eq 1) { $form.Add_Shown({ & $script:PickAction $cards[$Themes[0].Name] $null }) }   # a single custom theme: pre-select it
+
+# ---------- update check: GitHub latest release vs $AppVersion -> yellow bar in the window + Windows notification ----------
+$updBar = New-Object Windows.Forms.Panel; $updBar.Location = '560,14'; $updBar.Size = '436,56'; $updBar.BackColor = [Drawing.Color]::FromArgb(58, 48, 10); $updBar.Visible = $false
+$updText = New-Object Windows.Forms.Label; $updText.Location = '12,8'; $updText.Size = '270,40'; $updText.ForeColor = [Drawing.Color]::FromArgb(255, 214, 102); $updText.Font = New-Object Drawing.Font('Segoe UI Semibold', 9.5)
+$updBtn = New-Object Windows.Forms.Button; $updBtn.Text = 'Download update'; $updBtn.Location = '290,11'; $updBtn.Size = '136,34'; $updBtn.FlatStyle = 'Flat'
+$updBtn.BackColor = [Drawing.Color]::FromArgb(255, 196, 0); $updBtn.ForeColor = [Drawing.Color]::Black; $updBtn.FlatAppearance.BorderSize = 0; $updBtn.Cursor = 'Hand'
+$updBar.Controls.AddRange(@($updText, $updBtn)); $form.Controls.Add($updBar); $updBar.BringToFront()
+function Show-Toast($title, $text) {
+    try {
+        [void][Windows.UI.Notifications.ToastNotificationManager, Windows.UI.Notifications, ContentType = WindowsRuntime]
+        $xml = [Windows.UI.Notifications.ToastNotificationManager]::GetTemplateContent([Windows.UI.Notifications.ToastTemplateType]::ToastText02)
+        $n = $xml.GetElementsByTagName('text'); [void]$n.Item(0).AppendChild($xml.CreateTextNode($title)); [void]$n.Item(1).AppendChild($xml.CreateTextNode($text))
+        $app = '{1AC14E77-02E7-4E5D-B744-2EB1AE5198B7}\WindowsPowerShell\v1.0\powershell.exe'
+        [Windows.UI.Notifications.ToastNotificationManager]::CreateToastNotifier($app).Show([Windows.UI.Notifications.ToastNotification]::new($xml))
+    } catch {}
+}
+$form.Add_Shown({
+    try {
+        [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+        $rel = Invoke-RestMethod -Uri "https://api.github.com/repos/$ReleaseRepo/releases/latest" -TimeoutSec 5 -Headers @{ 'User-Agent' = 'VoiceMeeterSkins-Installer' }
+        $latest = [version](($rel.tag_name -replace '^[vV]', '') -replace '[^0-9.].*$', '')
+        if ($latest -gt [version]$AppVersion) {
+            $script:UpdateUrl = $rel.html_url
+            $updText.Text = "New version v$latest is available!`nYou have v$AppVersion."
+            $updBar.Visible = $true
+            Show-Toast 'VoiceMeeter Skins update' "Version v$latest is out. Open the installer and click Download update."
+        }
+    } catch {}   # offline, rate-limited or private repo: just skip
+})
+$updBtn.Add_Click({ if ($script:UpdateUrl) { Start-Process $script:UpdateUrl } })
 
 $status = New-Object Windows.Forms.Label; $status.Location = '24,622'; $status.Size = '560,40'; $status.ForeColor = [Drawing.Color]::FromArgb(160, 160, 170)
 $status.Text = 'Voicemeeter will restart for a few seconds when you apply a theme.'; $form.Controls.Add($status)
