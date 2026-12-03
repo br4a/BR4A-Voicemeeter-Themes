@@ -1,5 +1,5 @@
-﻿# Voicemeeter Chroma Themes - all-in-one installer
-# by Bara'a (br4a) - https://github.com/br4a/voicemeeter-chroma-themes
+﻿# VoiceMeeter Skins - all-in-one installer
+# by Bara'a (br4a) - https://github.com/br4a/voicemeeter-skins
 #
 # What it does (after you pick a theme):
 #   1. Closes Voicemeeter.
@@ -25,7 +25,7 @@ trap {
     # any unexpected error: write it to a log file and show it instead of closing silently
     $msg = "[$(Get-Date -Format s)] $($_.Exception.Message)`r`n$($_.InvocationInfo.PositionMessage)`r`n"
     try { Add-Content -LiteralPath $LogFile -Value $msg } catch {}
-    try { Add-Type -AssemblyName System.Windows.Forms; [void][System.Windows.Forms.MessageBox]::Show("Something went wrong:`n`n$($_.Exception.Message)`n`nDetails saved to:`n$LogFile", 'Voicemeeter Themes', 'OK', 'Error') } catch {}
+    try { Add-Type -AssemblyName System.Windows.Forms; [void][System.Windows.Forms.MessageBox]::Show("Something went wrong:`n`n$($_.Exception.Message)`n`nDetails saved to:`n$LogFile", 'VoiceMeeter Skins', 'OK', 'Error') } catch {}
     exit 1
 }
 $Root = Split-Path -Parent $PSScriptRoot                     # package root (contains themes\, vendor\vmchroma\)
@@ -46,7 +46,7 @@ if (-not $Demo -and -not $isAdmin -and -not $Elevated -and -not (Test-Writable $
 
 Add-Type -AssemblyName System.Windows.Forms, System.Drawing
 [System.Windows.Forms.Application]::EnableVisualStyles()
-function Show-Msg($text, $icon = 'Information') { [void][System.Windows.Forms.MessageBox]::Show($text, 'Voicemeeter Themes', 'OK', $icon) }
+function Show-Msg($text, $icon = 'Information') { [void][System.Windows.Forms.MessageBox]::Show($text, 'VoiceMeeter Skins', 'OK', $icon) }
 
 # files downloaded from the internet carry a "blocked" mark; clear it so the bundled tools run silently
 try { Get-ChildItem -LiteralPath $Root -Recurse -File | Unblock-File } catch {}
@@ -184,7 +184,7 @@ if ($Theme) {
 # ---------- window ----------
 $bg = [Drawing.Color]::FromArgb(14, 14, 18); $card = [Drawing.Color]::FromArgb(26, 26, 32); $accent = [Drawing.Color]::FromArgb(255, 26, 60)
 $form = New-Object Windows.Forms.Form
-$form.Text = 'Voicemeeter Themes  -  by Bara''a (br4a)'; $form.BackColor = $bg; $form.ForeColor = [Drawing.Color]::White
+$form.Text = 'VoiceMeeter Skins  -  by Bara''a (br4a)'; $form.BackColor = $bg; $form.ForeColor = [Drawing.Color]::White
 $form.StartPosition = 'CenterScreen'; $form.FormBorderStyle = 'FixedSingle'; $form.MaximizeBox = $false
 $form.ClientSize = New-Object Drawing.Size(1010, 690); $form.Font = New-Object Drawing.Font('Segoe UI', 10)
 

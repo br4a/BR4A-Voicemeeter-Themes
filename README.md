@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="screenshots/banner.png" alt="Voicemeeter Chroma Themes" width="100%">
+  <img src="screenshots/banner.png" alt="VoiceMeeter Skins" width="100%">
 </p>
 
 <p align="center">
@@ -27,7 +27,7 @@ Made for the [VoiceMeeter Chroma](https://github.com/emkaix/voicemeeter-chroma) 
 
 ### ⚡ Install in one click
 
-Download **[VoicemeeterThemes.zip](https://github.com/br4a/voicemeeter-chroma-themes/releases/latest/download/VoicemeeterThemes.zip)**, extract it and double-click **`Install.bat`**. Pick a theme and press **Apply**. That's it.
+Download **[VoiceMeeterSkins.zip](https://github.com/br4a/voicemeeter-skins/releases/latest/download/VoiceMeeterSkins.zip)**, extract it and double-click **`Install.bat`**. Pick a theme and press **Apply**. That's it.
 
 ![Installer: pick a theme and press Apply](screenshots/installer_demo.gif)
 
@@ -35,9 +35,9 @@ The installer sets up everything for you, including the VoiceMeeter Chroma mod. 
 
 ### 🛠️ Make your own theme
 
-Want your own colours? Use **[Voicemeeter Theme Studio](https://github.com/br4a/voicemeeter-theme-studio)**: pick every colour, choose round or square knobs, preview it on **your own Voicemeeter** (just paste a screenshot) and download your theme for Banana and Potato. No install, it runs in your browser.
+Want your own colours? Use **[VoiceMeeter Customizer](https://github.com/br4a/voicemeeter-customizer)**: pick every colour, choose round or square knobs, preview it on **your own Voicemeeter** (just paste a screenshot) and download your theme for Banana and Potato. No install, it runs in your browser.
 
-[![Voicemeeter Theme Studio](https://raw.githubusercontent.com/br4a/voicemeeter-theme-studio/main/docs/demo.gif)](https://github.com/br4a/voicemeeter-theme-studio)
+[![VoiceMeeter Customizer](https://raw.githubusercontent.com/br4a/voicemeeter-customizer/main/docs/demo.gif)](https://github.com/br4a/voicemeeter-customizer)
 
 ## 🎨 Themes
 
@@ -56,13 +56,13 @@ Want your own colours? Use **[Voicemeeter Theme Studio](https://github.com/br4a/
 | <img src="https://img.shields.io/badge/%20-%20-ff6b00?style=flat-square" height="14" alt=""> 🧡 **Ember** | Charcoal with glowing orange | Rounded | [Potato](screenshots/potato_ember.png) · [Banana](screenshots/banana_ember.png) |
 | <img src="https://img.shields.io/badge/%20-%20-bdbdbd?style=flat-square" height="14" alt=""> 🖤 **Mono** | Minimal grayscale, no colour at all | Square | [Potato](screenshots/potato_mono.png) · [Banana](screenshots/banana_mono.png) |
 
-All 12 themes come in one download: **[VoicemeeterThemes.zip](https://github.com/br4a/voicemeeter-chroma-themes/releases/latest/download/VoicemeeterThemes.zip)**. You pick the one you want in the installer.
+All 12 themes come in one download: **[VoiceMeeterSkins.zip](https://github.com/br4a/voicemeeter-skins/releases/latest/download/VoiceMeeterSkins.zip)**. You pick the one you want in the installer.
 
 Screenshots of every theme on both editions are in the [`screenshots`](screenshots) folder, or in the [preview gallery](gallery.html) (download the repo and open `gallery.html`).
 
 ## 🚀 Easy install
 
-1. Download **[VoicemeeterThemes.zip](https://github.com/br4a/voicemeeter-chroma-themes/releases/latest/download/VoicemeeterThemes.zip)** and extract it (right-click > **Extract All**).
+1. Download **[VoiceMeeterSkins.zip](https://github.com/br4a/voicemeeter-skins/releases/latest/download/VoiceMeeterSkins.zip)** and extract it (right-click > **Extract All**).
 2. Double-click **`Install.bat`** and click **Yes** when Windows asks for permission.
 3. Click a theme and press **Apply**. Voicemeeter restarts with the new theme.
 
@@ -84,7 +84,7 @@ Run it again any time to switch themes. **Restore original Voicemeeter** points 
 ## 🔧 Manual install
 
 1. Install the [VoiceMeeter Chroma](https://github.com/emkaix/voicemeeter-chroma) mod by following its *Getting Started* steps.
-2. Download **[VoicemeeterThemes.zip](https://github.com/br4a/voicemeeter-chroma-themes/releases/latest/download/VoicemeeterThemes.zip)** and extract it.
+2. Download **[VoiceMeeterSkins.zip](https://github.com/br4a/voicemeeter-skins/releases/latest/download/VoiceMeeterSkins.zip)** and extract it.
 3. Open the `themes` folder inside it and copy the theme you want (for example `inferno`) to `C:\Users\<USER>\Documents\Voicemeeter\themes\`.
 
    > [!TIP]
@@ -130,7 +130,7 @@ Tested with VoiceMeeter Chroma on Windows 11. On these Voicemeeter versions the 
 That's it. Pick a theme, hit **Apply**, and enjoy a mixer that finally looks like **your** setup. 🎧
 
 - 🔁 **Switch whenever you want.** Run `Install.bat` again and try another one. Different mood, different theme.
-- 🎨 **Don't stop at the presets.** Mix your own colours in [Voicemeeter Theme Studio](https://github.com/br4a/voicemeeter-theme-studio) and make it 100% yours.
+- 🎨 **Don't stop at the presets.** Mix your own colours in [VoiceMeeter Customizer](https://github.com/br4a/voicemeeter-customizer) and make it 100% yours.
 - 📸 **Show it off!** Made a setup you love? Share a screenshot in [Issues](../../issues), I'd love to see it.
 - ⭐ **Like it?** A star on the repo helps other people find it.
 

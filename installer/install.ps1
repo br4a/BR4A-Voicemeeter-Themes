@@ -1,4 +1,4 @@
-# Voicemeeter Chroma Themes - installer
+# VoiceMeeter Skins - installer
 # Copies the theme folder(s) next to this script into Documents\Voicemeeter\themes
 # and sets the chosen theme for Banana and Potato in vmchroma.yaml.
 param(
@@ -7,7 +7,7 @@ param(
     [switch]$NoRestart
 )
 $ErrorActionPreference = 'Stop'
-$Host.UI.RawUI.WindowTitle = 'Voicemeeter Chroma Themes - Installer'
+$Host.UI.RawUI.WindowTitle = 'VoiceMeeter Skins - Installer'
 
 function Write-Step($msg) { Write-Host "  > $msg" -ForegroundColor Cyan }
 function Write-Ok($msg)   { Write-Host "  OK  $msg" -ForegroundColor Green }
@@ -15,8 +15,8 @@ function Write-Bad($msg)  { Write-Host "  !!  $msg" -ForegroundColor Red }
 function Finish($code) { Write-Host ''; Write-Host '  Press any key to close...' -ForegroundColor DarkGray; try { $null = [Console]::ReadKey($true) } catch {}; exit $code }
 
 Write-Host ''
-Write-Host '  Voicemeeter Chroma Themes - Installer' -ForegroundColor White
-Write-Host '  by Bara''a (br4a)  |  github.com/br4a/voicemeeter-chroma-themes' -ForegroundColor DarkGray
+Write-Host '  VoiceMeeter Skins - Installer' -ForegroundColor White
+Write-Host '  by Bara''a (br4a)  |  github.com/br4a/voicemeeter-skins' -ForegroundColor DarkGray
 Write-Host ''
 
 # 1. Locate Voicemeeter Chroma config
