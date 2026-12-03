@@ -13,6 +13,14 @@ Each theme ships with all three bitmaps (`bg`, `bg_cassette` and `bg_settings`) 
 
 </details>
 
+### Install in one click
+
+Download **[VoicemeeterThemes.zip](https://github.com/br4a/voicemeeter-chroma-themes/releases/latest/download/VoicemeeterThemes.zip)**, extract it and double-click **`Install.bat`**. Pick a theme and press **Apply**. That's it.
+
+![Installer: pick a theme and press Apply](screenshots/installer_demo.gif)
+
+The installer sets up everything for you, including the VoiceMeeter Chroma mod. Your original Voicemeeter files and settings are never changed, and **Restore original Voicemeeter** puts everything back.
+
 ## Themes
 
 | Theme | Style | Fader knob | Preview | Download |
@@ -36,14 +44,25 @@ Screenshots of every theme on both editions are in the [`screenshots`](screensho
 
 ## Easy install
 
-1. Install the [VoiceMeeter Chroma](https://github.com/emkaix/voicemeeter-chroma) mod first.
-2. Download a theme from the table above (or the full pack) and extract the zip.
-3. Double-click **`install.bat`**.
+1. Download **[VoicemeeterThemes.zip](https://github.com/br4a/voicemeeter-chroma-themes/releases/latest/download/VoicemeeterThemes.zip)** and extract it (right-click > **Extract All**).
+2. Double-click **`Install.bat`** and click **Yes** when Windows asks for permission.
+3. Click a theme and press **Apply**. Voicemeeter restarts with the new theme.
 
-The installer finds your Documents folder (including OneDrive), copies the theme, sets it in `vmchroma.yaml` (a backup is saved as `vmchroma.yaml.bak`) and restarts Voicemeeter if it is running. With the full pack, it asks you which theme to use.
+What the installer does:
+
+- Installs the [VoiceMeeter Chroma](https://github.com/emkaix/voicemeeter-chroma) mod for you (the official v0.3.1 files are included, see [`vendor/vmchroma`](vendor/vmchroma)).
+- Creates themed copies next to Voicemeeter (`*_vmchroma.exe`) and points your Voicemeeter Start menu and desktop shortcuts to them. The original Voicemeeter files are never modified.
+- Copies the themes to your Documents folder (OneDrive included) and sets your choice in `vmchroma.yaml` (a backup is saved as `vmchroma.yaml.bak`).
+- Opens Voicemeeter again as a normal user.
+
+Run it again any time to switch themes. **Restore original Voicemeeter** points the shortcuts back to the normal Voicemeeter.
 
 > [!NOTE]
-> Windows may show a security warning because the file came from the internet. Click **Run** (or **More info** > **Run anyway**). You can read [`install.ps1`](installer/install.ps1) before running it. It only touches the `Documents\Voicemeeter` folder.
+> Extract the zip first. Running `Install.bat` from inside the zip window does not work.
+> Windows or your antivirus may warn you because the mod hooks into Voicemeeter to draw the theme. You can read [`VoicemeeterThemes.ps1`](installer/VoicemeeterThemes.ps1) before running it.
+> If Voicemeeter ever stops opening, press **Restore original Voicemeeter** and restart Windows.
+
+The single-theme zips in the table above still contain the small `install.bat` that only copies one theme (for people who already have the mod).
 
 ## Manual install
 

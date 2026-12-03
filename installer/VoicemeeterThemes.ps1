@@ -16,6 +16,7 @@ param(
     [string]$Theme = '',        # apply this theme without showing the window
     [switch]$Restore,           # restore the original Voicemeeter without showing the window
     [switch]$NoStart,           # do not start Voicemeeter afterwards (testing)
+    [string]$Demo = '',         # record a scripted demo (no changes made) as PNG frames into this folder
     [switch]$Elevated
 )
 $ErrorActionPreference = 'Stop'
@@ -34,7 +35,7 @@ $TargetDir = if ($VoicemeeterDir) { $VoicemeeterDir } else { 'C:\Program Files (
 # ---------- elevation: only needed when the Voicemeeter folder is not writable (Program Files) ----------
 function Test-Writable($dir) { try { $f = Join-Path $dir ".vmthemes_$PID"; [IO.File]::WriteAllText($f, 'x'); Remove-Item $f -Force; $true } catch { $false } }
 $isAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
-if (-not $isAdmin -and -not $Elevated -and -not (Test-Writable $TargetDir)) {
+if (-not $Demo -and -not $isAdmin -and -not $Elevated -and -not (Test-Writable $TargetDir)) {
     $argList = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-WindowStyle', 'Hidden', '-File', "`"$PSCommandPath`"", '-Elevated', '-DocumentsPath', "`"$DocumentsPath`"")
     if ($VoicemeeterDir) { $argList += @('-VoicemeeterDir', "`"$VoicemeeterDir`"") }
     if ($Theme)   { $argList += @('-Theme', $Theme) }
@@ -204,7 +205,7 @@ foreach ($t in $Themes) {
     $lb.Font = New-Object Drawing.Font('Segoe UI Semibold', 11); $lb.Tag = $t.Name; $lb.Cursor = 'Hand'
     $pn.Controls.AddRange(@($pb, $lb)); $flow.Controls.Add($pn); $cards[$t.Name] = $pn
     $pick = { param($s, $e) $script:selected = $s.Tag; foreach ($c in $cards.Values) { $c.BackColor = if ($c.Tag -eq $script:selected) { $accent } else { $card } }; $btnApply.Enabled = $true; $btnApply.Text = "Apply  $((Get-Culture).TextInfo.ToTitleCase(($script:selected -replace '_',' ')))" }
-    $pn.Add_Click($pick); $pb.Add_Click($pick); $lb.Add_Click($pick)
+    $pn.Add_Click($pick); $pb.Add_Click($pick); $lb.Add_Click($pick); $script:PickAction = $pick
 }
 
 $status = New-Object Windows.Forms.Label; $status.Location = '24,622'; $status.Size = '560,40'; $status.ForeColor = [Drawing.Color]::FromArgb(160, 160, 170)
@@ -255,4 +256,48 @@ $btnRestore.Add_Click({
         $status.Text = "Original Voicemeeter restored. Your shortcuts open the normal version again."; $btnRestore.Enabled = $false
     } catch { Show-Msg ("Could not restore:`n`n" + $_.Exception.Message) 'Error' } finally { $form.UseWaitCursor = $false }
 })
+if ($Demo) {
+    # ---------- scripted demo for the README GIF: nothing on the PC is changed ----------
+    New-Item -ItemType Directory -Force -Path $Demo | Out-Null
+    $script:fi = 0; $script:cx = 900; $script:cy = 150
+    $csv = Join-Path $Demo 'cursor.csv'; Set-Content -LiteralPath $csv 'frame,x,y,click'
+    function Save-Frame([int]$click = 0) {
+        [Windows.Forms.Application]::DoEvents(); $form.Refresh()
+        $ncX = [int](($form.Width - $form.ClientSize.Width) / 2); $ncY = $form.Height - $form.ClientSize.Height - $ncX
+        $bmp = New-Object Drawing.Bitmap($form.Width, $form.Height)
+        $form.DrawToBitmap($bmp, (New-Object Drawing.Rectangle(0, 0, $form.Width, $form.Height)))
+        $bmp.Save((Join-Path $Demo ('f{0:D4}.png' -f $script:fi)), [Drawing.Imaging.ImageFormat]::Png); $bmp.Dispose()
+        Add-Content -LiteralPath $csv ("{0},{1},{2},{3}" -f $script:fi, ($script:cx + $ncX), ($script:cy + $ncY), $click); $script:fi++
+    }
+    function Get-Ease($t) { if ($t -lt 0.5) { 2 * $t * $t } else { 1 - [Math]::Pow(-2 * $t + 2, 2) / 2 } }
+    function Move-Cursor($x, $y, $n) { $sx = $script:cx; $sy = $script:cy; for ($i = 1; $i -le $n; $i++) { $e = Get-Ease ($i / $n); $script:cx = [int]($sx + ($x - $sx) * $e); $script:cy = [int]($sy + ($y - $sy) * $e); Save-Frame } }
+    function Move-Scroll($y, $n) { $s = - $flow.AutoScrollPosition.Y; for ($i = 1; $i -le $n; $i++) { $e = Get-Ease ($i / $n); $flow.AutoScrollPosition = New-Object Drawing.Point(0, [int]($s + ($y - $s) * $e)); Save-Frame } }
+    function Get-CardCenter($name) { $c = $cards[$name]; @(($flow.Left + $c.Left + [int]($c.Width / 2)), ($flow.Top + $c.Top + [int]($c.Height / 2) - 10)) }
+    $demoTimer = New-Object Windows.Forms.Timer; $demoTimer.Interval = 400
+    $demoTimer.Add_Tick({
+        $demoTimer.Stop()
+        $pickName = 'synthwave'; if (-not $cards.ContainsKey($pickName)) { $pickName = ($cards.Keys | Select-Object -First 1) }
+        1..8 | ForEach-Object { Save-Frame }
+        Move-Cursor 500 360 10
+        $maxY = $flow.DisplayRectangle.Height - $flow.ClientSize.Height
+        Move-Scroll $maxY 32; 1..5 | ForEach-Object { Save-Frame }
+        Move-Scroll 0 26; 1..3 | ForEach-Object { Save-Frame }
+        $c = Get-CardCenter $pickName; Move-Cursor $c[0] $c[1] 14
+        Save-Frame 1; & $script:PickAction $cards[$pickName] $null; 1..6 | ForEach-Object { Save-Frame }
+        Move-Cursor ($btnApply.Left + 83) ($btnApply.Top + 22) 14; Save-Frame 1
+        $btnApply.Enabled = $false; $bar.Visible = $true; $fill.Width = 0; $status.ForeColor = [Drawing.Color]::White
+        foreach ($st in @(@(10, 'Closing Voicemeeter...'), @(30, 'Installing VoiceMeeter Chroma (1/4)...'), @(48, 'Installing VoiceMeeter Chroma (3/4)...'),
+                          @(62, 'Updating Voicemeeter shortcuts...'), @(76, 'Copying themes...'), @(88, 'Saving your choice...'), @(96, 'Starting Voicemeeter...'), @(100, 'Done!'))) {
+            $status.Text = $st[1]; $target = [int]($bar.Width * $st[0] / 100)
+            while ($fill.Width -lt $target) { $fill.Width = [Math]::Min($target, $fill.Width + [Math]::Max(8, [int](($target - $fill.Width) / 3))); Save-Frame }
+            Save-Frame; Save-Frame
+        }
+        $status.ForeColor = [Drawing.Color]::FromArgb(120, 230, 140)
+        $status.Text = "Done! $((Get-Culture).TextInfo.ToTitleCase(($pickName -replace '_',' '))) is on. Pick another theme any time."
+        1..18 | ForEach-Object { Save-Frame }
+        Set-Content -LiteralPath (Join-Path $Demo 'picked.txt') $pickName
+        $form.Close()
+    })
+    $form.Add_Shown({ $demoTimer.Start() })
+}
 [void]$form.ShowDialog()
