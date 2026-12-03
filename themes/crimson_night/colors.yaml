@@ -1,0 +1,80 @@
+palette:
+  rosewater: &rosewater "#e5383b"
+  flamingo:  &flamingo  "#e5383b"
+  pink:      &pink      "#e5383b"
+  mauve:     &mauve     "#c1121f"
+  red:       &red       "#e5383b"
+  maroon:    &maroon    "#e5383b"
+  peach:     &peach     "#8d0f1c"
+  yellow:    &yellow    "#d9d9d9"
+  green:     &green     "#e5383b"
+  teal:      &teal      "#660708"
+  sky:       &sky       "#660708"
+  sapphire:  &sapphire  "#660708"
+  blue:      &blue      "#c1121f"
+  lavender:  &lavender  "#c1121f"
+  text:      &text      "#e8dede"
+  subtext1:  &subtext1  "#b5a4a4"
+  subtext0:  &subtext0  "#7e6868"
+  overlay2:  &overlay2  "#3d2424"
+  overlay1:  &overlay1  "#331d1d"
+  overlay0:  &overlay0  "#291717"
+  surface2:  &surface2  "#221212"
+  surface1:  &surface1  "#1a0e0e"
+  surface0:  &surface0  "#130a0a"
+  base:      &base      "#0d0707"
+  mantle:    &mantle    "#080404"
+  crust:     &crust     "#040202"
+
+shapes:
+  "#000000": ""         # R outline (inactive), system settings A1 SR/buf background, audio qos statistics background (click on A1 SR in system settings), output device selection window current selection, stuff in VBAN option and MIDI mapping windows
+  "#CC2814": *red       # cassette background when recording
+  "#FC3C1E": ""         # ??
+  "#F0EB36": ""         # ??
+  "#061C9D": ""         # ??
+  "#0F5FE2": ""         # ??
+  "#8C93E4": ""         # ??
+  "#036B7A": ""         # ??
+  "#404040": ""         # ??
+  "#828282": ""         # two lines in audio qos window (system settings, click on A1 SR)
+  "#B4B4B4": ""         # device selection background for 3 buttons bottom left and some lines
+  "#E6E6E6": ""         # device selection partial background
+  "#36495A": *base      # some lines at the top around inputs, sample rate, comp/gate, divisors in EQ and graph
+  "#FFFFFF": ""         # device selection partial background, ?,_,X buttons outer line
+  "#2C3D4D": *base      # most of the visible lines in main UI, system settings
+  "#122029": *crust     # EQ background, system settings patch composite background
+  "#70C399": ""         # ?
+  "#F8634D": *mauve     # line around "input" of cassette, intellipan knobs (active)
+  "#DCDCC8": *overlay2  # cassette path/file bg
+  "#C83232": *red       # cassette background when recording
+  "#3C3C00": *crust     # brick limiter area
+  "#FFFF1E": *peach     # bottom line of brick limiter
+  "#5F707C": *mauve     # vban top right
+  "#6F8CA0": *surface2  # line around default position of intellipan square and "startup" outline
+  "#68E6FA": *mauve     # remote app active (top)
+  "#545454": *surface0  # cassette play time bg
+  "#6E6E6E": *base      # cassette line around play time
+  "#24A731": *green     # cassette bar when file played
+
+text:
+  "#b7bdf8": ""         # ??
+  "#68e6fa": *mauve     # remote app "R"
+  "#969696": *text      # x64 logo and EQ labels
+  "#718ca2": *text      # input custom name
+  "#B4B4B4": *text      # input device label
+  "#6f8ca0": *surface2  # "select input device", comp, gate, comp/gate knob value (off), current db outputs, equalizer labels, hardware out sample rate, basically everything in system settings
+  "#828282": *text      # khz and sample rate underneath input
+  "#e6e6e6": *mauve     # "engine start" text, system settings input labels
+  "#286442": *base      # fader custom labels
+  "#ffffff": *text      # fader db labels, system settings sample rates
+  "#c8c800": *peach     # db brick limiter label
+  "#70c399": *mauve     # comp/gate knob value (on)
+  "#646464": *mantle    # cassette loaded file path
+  "#f8634d": *mauve     # cassette "input"
+  "#c8c8c8": *text      # cassette inner timer, EQ values
+  "#8c9ba0": *mauve     # VBAN label top right
+  "#9f9f9f": ""         # default xml file name in main menu
+  "#ffffc8": *rosewater # contextual help top
+  "#e6e6be": *text      # contextual help mid
+  "#e6c896": *text      # contextual help bottom
+  "#a01607": *base      # ??

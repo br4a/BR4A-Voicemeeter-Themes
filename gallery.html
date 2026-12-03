@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Voicemeeter Chroma Themes</title>
+<style>
+  :root { color-scheme: dark; --bg:#08080a; --card:#121216; --line:#24242c; --muted:#8d8d99; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: "Segoe UI", system-ui, sans-serif; background:var(--bg); color:#ececf1; }
+  header { position:sticky; top:0; z-index:5; background:#08080aee; backdrop-filter: blur(6px);
+           border-bottom:1px solid var(--line); padding:16px 28px; display:flex; flex-wrap:wrap; gap:14px; align-items:center; }
+  h1 { margin:0; font-size:20px; font-weight:650; margin-inline-end:auto; }
+  .seg { display:flex; border:1px solid var(--line); border-radius:9px; overflow:hidden; }
+  .seg button { background:none; border:0; color:var(--muted); padding:8px 16px; font:inherit; cursor:pointer; }
+  .seg button.on { background:#24242c; color:#fff; }
+  main { padding:24px 28px 60px; display:grid; gap:26px; grid-template-columns: repeat(auto-fill, minmax(620px, 1fr)); }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; overflow:hidden; }
+  .card img { display:block; width:100%; height:auto; cursor:zoom-in; background:#000; }
+  .meta { display:flex; align-items:center; gap:14px; padding:14px 16px; }
+  .num { font-size:22px; font-weight:700; width:34px; text-align:center; }
+  .name { font-weight:650; font-size:16px; }
+  .desc { color:var(--muted); font-size:13px; margin-top:2px; }
+  .tags { margin-inline-start:auto; display:flex; gap:6px; align-items:center; }
+  .tag { font-size:12px; color:var(--muted); border:1px solid var(--line); border-radius:6px; padding:3px 8px; }
+  .sw { width:18px; height:18px; border-radius:5px; border:1px solid #0008; }
+  #zoom { position:fixed; inset:0; background:#000e; display:none; align-items:center; justify-content:center; z-index:9; cursor:zoom-out; }
+  #zoom img { max-width:97vw; max-height:95vh; }
+  .missing { padding:60px 20px; text-align:center; color:var(--muted); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Voicemeeter Chroma Themes</h1>
+  <div class="seg" id="ed">
+    <button data-ed="potato" class="on">Potato</button>
+    <button data-ed="banana">Banana</button>
+  </div>
+</header>
+<main id="grid"></main>
+<div id="zoom"><img alt=""></div>
+<script>
+const THEMES = [
+  ["inferno","Inferno","Pure black with neon red","Square",["#0a0a0a","#ff1a3c","#ff4d6d","#f2f2f2"]],
+  ["crimson_night","Crimson Night","Warm black with deep crimson","Rounded",["#0d0707","#c1121f","#e5383b","#d9d9d9"]],
+  ["ronin","Ronin","Black and white with red highlights","Square",["#0f0f0f","#f5f5f5","#ff2d2d","#9e9e9e"]],
+  ["midnight_ocean","Midnight Ocean","Deep navy with sky blue","Rounded",["#08101f","#3ea6ff","#7dd3fc","#ffd166"]],
+  ["toxic","Toxic","Black with radioactive green","Square",["#070a07","#39ff14","#b6ff3b","#ffe600"]],
+  ["synthwave","Synthwave","Retro purple with hot pink and cyan","Rounded",["#120a24","#ff2bd6","#00f0ff","#fcee0a"]],
+  ["gold_rush","Gold Rush","Black with brushed gold","Square",["#0b0a08","#e8b923","#f5d76e","#fff1b8"]],
+  ["arctic","Arctic","Cold slate with ice blue and white","Rounded",["#0e1418","#9be7ff","#ffffff","#7ee8c8"]],
+  ["sakura","Sakura","Dark plum with soft cherry blossom pink","Round",["#140c12","#ff9ec7","#ffc2d9","#d8a7ff"]],
+  ["amethyst","Amethyst","Charcoal with royal purple","Square",["#0d0b12","#9d4edd","#c77dff","#e0aaff"]],
+  ["ember","Ember","Charcoal with glowing orange","Rounded",["#0c0a09","#ff6b00","#ff9e40","#ffd180"]],
+  ["mono","Mono","Minimal grayscale, no colour at all","Square",["#0c0c0c","#ffffff","#cfcfcf","#7a7a7a"]],
+];
+const grid = document.getElementById("grid"), zoom = document.getElementById("zoom");
+function render(ed) {
+  grid.innerHTML = "";
+  THEMES.forEach(([key, name, desc, knob, sw], i) => {
+    const c = document.createElement("div"); c.className = "card";
+    c.innerHTML = `<img loading="lazy" alt="${name} on ${ed}" src="screenshots/${ed}_${key}.png">
+      <div class="meta"><div class="num" style="color:${sw[1]}">${i + 1}</div>
+      <div><div class="name">${name}</div><div class="desc">${desc} · <code>${key}</code></div></div>
+      <div class="tags"><span class="tag">${knob} knob</span>${sw.map(s => `<span class="sw" style="background:${s}"></span>`).join("")}</div></div>`;
+    const img = c.querySelector("img");
+    img.onerror = () => { img.replaceWith(Object.assign(document.createElement("div"), { className: "missing", textContent: "Screenshot not available" })); };
+    img.onclick = () => { zoom.querySelector("img").src = img.src; zoom.style.display = "flex"; };
+    grid.appendChild(c);
+  });
+}
+zoom.onclick = () => zoom.style.display = "none";
+document.querySelectorAll("#ed button").forEach(b => b.onclick = () => {
+  document.querySelectorAll("#ed button").forEach(x => x.classList.toggle("on", x === b)); render(b.dataset.ed);
+});
+render("potato");
+</script>
+</body>
+</html>
