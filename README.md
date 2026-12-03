@@ -1,8 +1,20 @@
-# Voicemeeter Chroma Themes
+<p align="center">
+  <img src="screenshots/banner.png" alt="Voicemeeter Chroma Themes" width="100%">
+</p>
 
-A pack of 12 themes for **Voicemeeter Banana** and **Voicemeeter Potato**, made for the [VoiceMeeter Chroma](https://github.com/emkaix/voicemeeter-chroma) mod.
+<p align="center">
+  <img src="https://img.shields.io/badge/themes-12-ff1a3c?style=for-the-badge" alt="12 themes">
+  <img src="https://img.shields.io/badge/Voicemeeter-Banana%20%7C%20Potato-9d4edd?style=for-the-badge" alt="Banana and Potato">
+  <img src="https://img.shields.io/badge/install-one%20click-39ff14?style=for-the-badge&labelColor=1a1a1a" alt="One-click install">
+  <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-3ea6ff?style=for-the-badge" alt="Windows 10 and 11">
+  <img src="https://img.shields.io/badge/license-MIT-e8b923?style=for-the-badge" alt="MIT">
+</p>
 
-Each theme ships with all three bitmaps (`bg`, `bg_cassette` and `bg_settings`) for both editions, plus a matching `colors.yaml`. Most themes also replace the round fader knobs with square or rounded-square ones. The Comp, Gate and Denoiser knobs stay round.
+<h3 align="center">Tired of the same old blue mixer? 💙 ➜ 🔥<br>Give your Voicemeeter some personality.</h3>
+
+**12 hand-tuned themes** for **Voicemeeter Banana** and **Voicemeeter Potato**, from neon red to soft sakura pink. Square fader knobs, brighter labels, and a **one-click installer** that does all the work for you. ✨
+
+Made for the [VoiceMeeter Chroma](https://github.com/emkaix/voicemeeter-chroma) mod (already included in the installer, nothing extra to download).
 
 ![All 12 themes on Voicemeeter Potato](screenshots/preview_potato.gif)
 
@@ -13,7 +25,7 @@ Each theme ships with all three bitmaps (`bg`, `bg_cassette` and `bg_settings`) 
 
 </details>
 
-### Install in one click
+### ⚡ Install in one click
 
 Download **[VoicemeeterThemes.zip](https://github.com/br4a/voicemeeter-chroma-themes/releases/latest/download/VoicemeeterThemes.zip)**, extract it and double-click **`Install.bat`**. Pick a theme and press **Apply**. That's it.
 
@@ -21,34 +33,34 @@ Download **[VoicemeeterThemes.zip](https://github.com/br4a/voicemeeter-chroma-th
 
 The installer sets up everything for you, including the VoiceMeeter Chroma mod. Your original Voicemeeter files and settings are never changed, and **Restore original Voicemeeter** puts everything back.
 
-### Make your own theme 🎨
+### 🛠️ Make your own theme
 
 Want your own colours? Use **[Voicemeeter Theme Studio](https://github.com/br4a/voicemeeter-theme-studio)**: pick every colour, choose round or square knobs, preview it on **your own Voicemeeter** (just paste a screenshot) and download your theme for Banana and Potato. No install, it runs in your browser.
 
 [![Voicemeeter Theme Studio](https://raw.githubusercontent.com/br4a/voicemeeter-theme-studio/main/docs/demo.gif)](https://github.com/br4a/voicemeeter-theme-studio)
 
-## Themes
+## 🎨 Themes
 
 | Theme | Style | Fader knob | Preview |
 |---|---|---|---|
-| **Inferno** | Pure black with neon red | Square | [Potato](screenshots/potato_inferno.png) · [Banana](screenshots/banana_inferno.png) |
-| **Crimson Night** | Warm black with deep crimson | Rounded | [Potato](screenshots/potato_crimson_night.png) · [Banana](screenshots/banana_crimson_night.png) |
-| **Ronin** | Black and white with red highlights | Square | [Potato](screenshots/potato_ronin.png) · [Banana](screenshots/banana_ronin.png) |
-| **Midnight Ocean** | Deep navy with sky blue | Rounded | [Potato](screenshots/potato_midnight_ocean.png) · [Banana](screenshots/banana_midnight_ocean.png) |
-| **Toxic** | Black with radioactive green | Square | [Potato](screenshots/potato_toxic.png) · [Banana](screenshots/banana_toxic.png) |
-| **Synthwave** | Retro purple with hot pink and cyan | Rounded | [Potato](screenshots/potato_synthwave.png) · [Banana](screenshots/banana_synthwave.png) |
-| **Gold Rush** | Black with brushed gold | Square | [Potato](screenshots/potato_gold_rush.png) · [Banana](screenshots/banana_gold_rush.png) |
-| **Arctic** | Cold slate with ice blue and white | Rounded | [Potato](screenshots/potato_arctic.png) · [Banana](screenshots/banana_arctic.png) |
-| **Sakura** | Dark plum with soft cherry blossom pink | Round | [Potato](screenshots/potato_sakura.png) · [Banana](screenshots/banana_sakura.png) |
-| **Amethyst** | Charcoal with royal purple | Square | [Potato](screenshots/potato_amethyst.png) · [Banana](screenshots/banana_amethyst.png) |
-| **Ember** | Charcoal with glowing orange | Rounded | [Potato](screenshots/potato_ember.png) · [Banana](screenshots/banana_ember.png) |
-| **Mono** | Minimal grayscale, no colour at all | Square | [Potato](screenshots/potato_mono.png) · [Banana](screenshots/banana_mono.png) |
+| <img src="https://img.shields.io/badge/%20-%20-ff1a3c?style=flat-square" height="14" alt=""> 🔥 **Inferno** | Pure black with neon red | Square | [Potato](screenshots/potato_inferno.png) · [Banana](screenshots/banana_inferno.png) |
+| <img src="https://img.shields.io/badge/%20-%20-c1121f?style=flat-square" height="14" alt=""> 🌙 **Crimson Night** | Warm black with deep crimson | Rounded | [Potato](screenshots/potato_crimson_night.png) · [Banana](screenshots/banana_crimson_night.png) |
+| <img src="https://img.shields.io/badge/%20-%20-f5f5f5?style=flat-square" height="14" alt=""> ⚔️ **Ronin** | Black and white with red highlights | Square | [Potato](screenshots/potato_ronin.png) · [Banana](screenshots/banana_ronin.png) |
+| <img src="https://img.shields.io/badge/%20-%20-3ea6ff?style=flat-square" height="14" alt=""> 🌊 **Midnight Ocean** | Deep navy with sky blue | Rounded | [Potato](screenshots/potato_midnight_ocean.png) · [Banana](screenshots/banana_midnight_ocean.png) |
+| <img src="https://img.shields.io/badge/%20-%20-39ff14?style=flat-square" height="14" alt=""> ☢️ **Toxic** | Black with radioactive green | Square | [Potato](screenshots/potato_toxic.png) · [Banana](screenshots/banana_toxic.png) |
+| <img src="https://img.shields.io/badge/%20-%20-ff2bd6?style=flat-square" height="14" alt=""> 🌆 **Synthwave** | Retro purple with hot pink and cyan | Rounded | [Potato](screenshots/potato_synthwave.png) · [Banana](screenshots/banana_synthwave.png) |
+| <img src="https://img.shields.io/badge/%20-%20-e8b923?style=flat-square" height="14" alt=""> 🏆 **Gold Rush** | Black with brushed gold | Square | [Potato](screenshots/potato_gold_rush.png) · [Banana](screenshots/banana_gold_rush.png) |
+| <img src="https://img.shields.io/badge/%20-%20-9be7ff?style=flat-square" height="14" alt=""> ❄️ **Arctic** | Cold slate with ice blue and white | Rounded | [Potato](screenshots/potato_arctic.png) · [Banana](screenshots/banana_arctic.png) |
+| <img src="https://img.shields.io/badge/%20-%20-ff9ec7?style=flat-square" height="14" alt=""> 🌸 **Sakura** | Dark plum with soft cherry blossom pink | Round | [Potato](screenshots/potato_sakura.png) · [Banana](screenshots/banana_sakura.png) |
+| <img src="https://img.shields.io/badge/%20-%20-9d4edd?style=flat-square" height="14" alt=""> 💜 **Amethyst** | Charcoal with royal purple | Square | [Potato](screenshots/potato_amethyst.png) · [Banana](screenshots/banana_amethyst.png) |
+| <img src="https://img.shields.io/badge/%20-%20-ff6b00?style=flat-square" height="14" alt=""> 🧡 **Ember** | Charcoal with glowing orange | Rounded | [Potato](screenshots/potato_ember.png) · [Banana](screenshots/banana_ember.png) |
+| <img src="https://img.shields.io/badge/%20-%20-bdbdbd?style=flat-square" height="14" alt=""> 🖤 **Mono** | Minimal grayscale, no colour at all | Square | [Potato](screenshots/potato_mono.png) · [Banana](screenshots/banana_mono.png) |
 
 All 12 themes come in one download: **[VoicemeeterThemes.zip](https://github.com/br4a/voicemeeter-chroma-themes/releases/latest/download/VoicemeeterThemes.zip)**. You pick the one you want in the installer.
 
 Screenshots of every theme on both editions are in the [`screenshots`](screenshots) folder, or in the [preview gallery](gallery.html) (download the repo and open `gallery.html`).
 
-## Easy install
+## 🚀 Easy install
 
 1. Download **[VoicemeeterThemes.zip](https://github.com/br4a/voicemeeter-chroma-themes/releases/latest/download/VoicemeeterThemes.zip)** and extract it (right-click > **Extract All**).
 2. Double-click **`Install.bat`** and click **Yes** when Windows asks for permission.
@@ -69,7 +81,7 @@ Run it again any time to switch themes. **Restore original Voicemeeter** points 
 > If Voicemeeter ever stops opening, press **Restore original Voicemeeter** and restart Windows.
 
 
-## Manual install
+## 🔧 Manual install
 
 1. Install the [VoiceMeeter Chroma](https://github.com/emkaix/voicemeeter-chroma) mod by following its *Getting Started* steps.
 2. Download **[VoicemeeterThemes.zip](https://github.com/br4a/voicemeeter-chroma-themes/releases/latest/download/VoicemeeterThemes.zip)** and extract it.
@@ -103,7 +115,7 @@ Run it again any time to switch themes. **Restore original Voicemeeter** points 
 
 6. Start Voicemeeter with the VoiceMeeter Chroma mod (search for `VMChroma` in the Start menu).
 
-## Compatibility
+## ✅ Compatibility
 
 | Edition | Tested version |
 |---|---|
@@ -113,23 +125,34 @@ Run it again any time to switch themes. **Restore original Voicemeeter** points 
 
 Tested with VoiceMeeter Chroma on Windows 11. On these Voicemeeter versions the mod logs `unable to apply scroll patch`, so the mouse-wheel fader tweak from the mod may not work. This is a mod limitation and does not affect the themes.
 
-## Author
+## 🎉 Enjoy!
+
+That's it. Pick a theme, hit **Apply**, and enjoy a mixer that finally looks like **your** setup. 🎧
+
+- 🔁 **Switch whenever you want.** Run `Install.bat` again and try another one. Different mood, different theme.
+- 🎨 **Don't stop at the presets.** Mix your own colours in [Voicemeeter Theme Studio](https://github.com/br4a/voicemeeter-theme-studio) and make it 100% yours.
+- 📸 **Show it off!** Made a setup you love? Share a screenshot in [Issues](../../issues), I'd love to see it.
+- ⭐ **Like it?** A star on the repo helps other people find it.
+
+<p align="center"><b>Have fun and make it yours! ✨</b></p>
+
+## 👤 Author
 
 Made by **Bara'a** ([@br4a](https://github.com/br4a)). Contact on [Discord](https://discord.com/users/85310285262356480).
 
 If you like the themes, a ⭐ on the repo helps other people find them.
 
-## Credits
+## 🙏 Credits
 
 - Bitmaps are recoloured from [Catppuccin Mocha for Voicemeeter](https://github.com/emkaix/voicemeeter-theme-catppuccin-mocha) by **emkaix**, released under CC0 1.0. Thank you!
 - Theme support comes from [VoiceMeeter Chroma](https://github.com/emkaix/voicemeeter-chroma) by **emkaix** (GPL-3.0). This repository does not include or modify the mod itself.
 - Voicemeeter is made by [VB-Audio Software](https://vb-audio.com/Voicemeeter/).
 
-## Disclaimer
+## ⚠️ Disclaimer
 
 These themes are unofficial and are not affiliated with Voicemeeter or VB-Audio Software in any way. Please do not ask the Voicemeeter Discord or forum for help with them. Open an issue in this repository instead.
 
-## License
+## 📜 License
 
 The themes (colour palettes, `colors.yaml` files, square knob artwork and the recoloured bitmaps) are © 2026 Bara'a (br4a) and released under the [MIT License](LICENSE). You are free to use, modify and share them, as long as you keep the copyright notice.
 
