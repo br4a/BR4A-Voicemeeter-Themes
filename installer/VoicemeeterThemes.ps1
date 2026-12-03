@@ -1,0 +1,258 @@
+﻿# Voicemeeter Chroma Themes - all-in-one installer
+# by Bara'a (br4a) - https://github.com/br4a/voicemeeter-chroma-themes
+#
+# What it does (after you pick a theme):
+#   1. Closes Voicemeeter.
+#   2. Backs up each Voicemeeter .exe once as "<name>.exe.original" and patches the exe in place with the
+#      bundled VoiceMeeter Chroma mod (unmodified official v0.3.1, GPL-3.0, by emkaix), so the normal
+#      Voicemeeter shortcut and "Run on Windows startup" open the themed version.
+#   3. Copies the themes to Documents\Voicemeeter\themes and sets the chosen theme in vmchroma.yaml.
+#   4. Starts Voicemeeter again.
+# "Restore original Voicemeeter" puts the backed-up .exe files back. Your Voicemeeter settings
+# (routing, EQ, gate, etc.) are never touched.
+param(
+    [string]$VoicemeeterDir = '',
+    [string]$DocumentsPath = '',
+    [string]$Theme = '',        # apply this theme without showing the window
+    [switch]$Restore,           # restore the original Voicemeeter without showing the window
+    [switch]$NoStart,           # do not start Voicemeeter afterwards (testing)
+    [switch]$Elevated
+)
+$ErrorActionPreference = 'Stop'
+$LogFile = Join-Path $env:TEMP 'VoicemeeterThemes_log.txt'
+trap {
+    # any unexpected error: write it to a log file and show it instead of closing silently
+    $msg = "[$(Get-Date -Format s)] $($_.Exception.Message)`r`n$($_.InvocationInfo.PositionMessage)`r`n"
+    try { Add-Content -LiteralPath $LogFile -Value $msg } catch {}
+    try { Add-Type -AssemblyName System.Windows.Forms; [void][System.Windows.Forms.MessageBox]::Show("Something went wrong:`n`n$($_.Exception.Message)`n`nDetails saved to:`n$LogFile", 'Voicemeeter Themes', 'OK', 'Error') } catch {}
+    exit 1
+}
+$Root = Split-Path -Parent $PSScriptRoot                     # package root (contains themes\, vendor\vmchroma\)
+if (-not $DocumentsPath) { $DocumentsPath = [Environment]::GetFolderPath('MyDocuments') }   # resolved BEFORE elevating
+$TargetDir = if ($VoicemeeterDir) { $VoicemeeterDir } else { 'C:\Program Files (x86)\VB\Voicemeeter' }
+
+# ---------- elevation: only needed when the Voicemeeter folder is not writable (Program Files) ----------
+function Test-Writable($dir) { try { $f = Join-Path $dir ".vmthemes_$PID"; [IO.File]::WriteAllText($f, 'x'); Remove-Item $f -Force; $true } catch { $false } }
+$isAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
+if (-not $isAdmin -and -not $Elevated -and -not (Test-Writable $TargetDir)) {
+    $argList = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-WindowStyle', 'Hidden', '-File', "`"$PSCommandPath`"", '-Elevated', '-DocumentsPath', "`"$DocumentsPath`"")
+    if ($VoicemeeterDir) { $argList += @('-VoicemeeterDir', "`"$VoicemeeterDir`"") }
+    if ($Theme)   { $argList += @('-Theme', $Theme) }
+    if ($Restore) { $argList += '-Restore' }
+    try { Start-Process powershell -Verb RunAs -ArgumentList $argList } catch {}
+    exit
+}
+
+Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+[System.Windows.Forms.Application]::EnableVisualStyles()
+function Show-Msg($text, $icon = 'Information') { [void][System.Windows.Forms.MessageBox]::Show($text, 'Voicemeeter Themes', 'OK', $icon) }
+
+# files downloaded from the internet carry a "blocked" mark; clear it so the bundled tools run silently
+try { Get-ChildItem -LiteralPath $Root -Recurse -File | Unblock-File } catch {}
+
+# ---------- locate Voicemeeter ----------
+if (-not $VoicemeeterDir) {
+    $VoicemeeterDir = 'C:\Program Files (x86)\VB\Voicemeeter'
+    if (-not (Test-Path $VoicemeeterDir)) {
+        $u = Get-ItemProperty HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*, HKLM:\Software\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\* -ErrorAction SilentlyContinue |
+             Where-Object { $_.DisplayName -like 'VB:Voicemeeter*' -or $_.DisplayName -like 'Voicemeeter*' } | Select-Object -First 1
+        if ($u -and $u.InstallLocation) { $VoicemeeterDir = $u.InstallLocation.Trim('"') }
+        elseif ($u -and $u.UninstallString) { $VoicemeeterDir = Split-Path ($u.UninstallString.Trim('"') -replace '"', '') }
+    }
+}
+$Exes = [ordered]@{   # exe -> (edition, bits)
+    'voicemeeter8x64.exe'    = @('potato', 64); 'voicemeeter8.exe'    = @('potato', 32)
+    'voicemeeterpro_x64.exe' = @('banana', 64); 'voicemeeterpro.exe'  = @('banana', 32)
+}
+$found = @($Exes.Keys | Where-Object { Test-Path -LiteralPath (Join-Path $VoicemeeterDir $_) })
+if ($found.Count -eq 0) { Show-Msg "Voicemeeter Banana or Potato was not found in:`n$VoicemeeterDir`n`nInstall Voicemeeter first (vb-audio.com)." 'Error'; exit 1 }
+$editions = @($found | ForEach-Object { $Exes[$_][0] } | Select-Object -Unique)
+
+$Vendor   = Join-Path $Root 'vendor\vmchroma'
+$ThemesIn = Join-Path $Root 'themes'
+$Thumbs   = Join-Path $PSScriptRoot 'thumbs'
+$VmDocs   = Join-Path $DocumentsPath 'Voicemeeter'
+$CfgPath  = Join-Path $VmDocs 'vmchroma.yaml'
+$Themes   = @(Get-ChildItem -LiteralPath $ThemesIn -Directory | Where-Object { Test-Path (Join-Path $_.FullName 'colors.yaml') } | Sort-Object Name)
+$Order    = 'inferno','crimson_night','ronin','midnight_ocean','toxic','synthwave','gold_rush','arctic','sakura','amethyst','ember','mono'
+$Themes   = @($Themes | Sort-Object { $i = [array]::IndexOf($Order, $_.Name); if ($i -lt 0) { 99 } else { $i } })
+
+# ---------- actions ----------
+function Get-RunningVm {
+    Get-Process -ErrorAction SilentlyContinue | Where-Object { $_.Path -and $_.Path.StartsWith($VoicemeeterDir, 'OrdinalIgnoreCase') -and
+        ($Exes.Keys -contains ([IO.Path]::GetFileName($_.Path) -replace '_vmchroma', '')) }
+}
+function Stop-Vm {
+    $r = @(Get-RunningVm); $paths = @($r | ForEach-Object { ([IO.Path]::GetFileName($_.Path) -replace '_vmchroma', '') } | Select-Object -Unique)
+    $r | Stop-Process -Force -ErrorAction SilentlyContinue; if ($r) { Start-Sleep -Seconds 2 }
+    return $paths
+}
+function Start-Vm($names, [switch]$Original) {
+    if ($NoStart) { return }
+    if (-not $names -or $names.Count -eq 0) { $names = @($found | Select-Object -First 1) }
+    foreach ($n in $names) {
+        $chroma = $n -replace '\.exe$', '_vmchroma.exe'
+        if (-not $Original -and (Test-Path -LiteralPath (Join-Path $VoicemeeterDir $chroma))) { $n = $chroma }
+        $exePath = Join-Path $VoicemeeterDir $n
+        # never start Voicemeeter as admin: when this installer is elevated, launch it through Explorer so it runs
+        # as the normal user (an elevated Voicemeeter breaks the app-name lookup in VoiceMeeter Chroma)
+        if ($isAdmin -or $Elevated) { Start-Process -FilePath "$env:WINDIR\explorer.exe" -ArgumentList "`"$exePath`"" }
+        else { Start-Process -FilePath $exePath -WorkingDirectory $VoicemeeterDir }
+    }
+}
+function Set-ThemeInConfig($name) {
+    New-Item -ItemType Directory -Force -Path $VmDocs | Out-Null
+    if (-not (Test-Path -LiteralPath $CfgPath)) { Copy-Item (Join-Path $Vendor 'vmchroma.yaml') $CfgPath }
+    else { Copy-Item -LiteralPath $CfgPath "$CfgPath.bak" -Force }
+    $text = [Text.Encoding]::UTF8.GetString([IO.File]::ReadAllBytes($CfgPath)).TrimStart([char]0xFEFF)
+    $nl = if ($text -match "`r`n") { "`r`n" } else { "`n" }
+    $lines = $text -split "`r?`n"; $inTheme = $false
+    for ($i = 0; $i -lt $lines.Count; $i++) {
+        if ($lines[$i] -match '^theme:\s*$') { $inTheme = $true; continue }
+        if ($inTheme -and $lines[$i] -match '^\S') { $inTheme = $false }
+        if ($inTheme -and $lines[$i] -match '^(\s+)(banana|potato):') { $lines[$i] = "$($Matches[1])$($Matches[2]): $name" }
+    }
+    [IO.File]::WriteAllText($CfgPath, ($lines -join $nl), (New-Object Text.UTF8Encoding($false)))
+}
+$script:Report = { param($pct, $text) }          # progress callback; the window replaces it with a progress bar
+function Install-Patch {
+    # Voicemeeter checks its own original .exe, so it is NEVER modified. Like the official VoiceMeeter Chroma
+    # patcher, a patched copy "<name>_vmchroma.exe" is created next to it, and the shortcuts are pointed at it.
+    Restore-LegacyBackups
+    foreach ($d in 'vmchroma32.dll', 'vmchroma64.dll') { Copy-Item (Join-Path $Vendor $d) (Join-Path $VoicemeeterDir $d) -Force }
+    $i = 0
+    foreach ($exe in $found) {
+        & $script:Report (15 + [int](45 * $i / $found.Count)) "Installing VoiceMeeter Chroma ($($i + 1)/$($found.Count))..."; $i++
+        $src = Join-Path $VoicemeeterDir $exe; $dst = $src -replace '\.exe$', '_vmchroma.exe'; $bits = $Exes[$exe][1]
+        $p = Start-Process -FilePath (Join-Path $Vendor "addimport$bits.exe") -ArgumentList "vmchroma$bits.dll", "`"$src`"", "`"$dst`"" -Wait -PassThru -WindowStyle Hidden
+        if ($p.ExitCode -ne 0 -or -not (Test-Path -LiteralPath $dst)) { throw "Patching $exe failed (addimport exit code $($p.ExitCode))." }
+    }
+    & $script:Report 62 'Updating Voicemeeter shortcuts...'; [void](Set-Shortcuts $true)
+}
+function Restore-LegacyBackups {
+    # earlier versions of this installer patched the exe in place and kept "<name>.exe.original"; put those back
+    $n = 0
+    foreach ($exe in $Exes.Keys) {
+        $target = Join-Path $VoicemeeterDir $exe; $orig = "$target.original"
+        if (Test-Path -LiteralPath $orig) { Copy-Item -LiteralPath $orig $target -Force; Remove-Item -LiteralPath $orig -Force; $n++ }
+    }
+    return $n
+}
+$LinkDirs = @("$env:ProgramData\Microsoft\Windows\Start Menu\Programs", [Environment]::GetFolderPath('StartMenu'),
+              [Environment]::GetFolderPath('Desktop'), [Environment]::GetFolderPath('CommonDesktopDirectory'))
+function Set-Shortcuts([bool]$toChroma) {
+    # point every shortcut that opens Voicemeeter Banana/Potato to the themed copy (or back to the original)
+    $sh = New-Object -ComObject WScript.Shell; $n = 0
+    foreach ($dir in ($LinkDirs | Where-Object { $_ -and (Test-Path $_) })) {
+        foreach ($lnk in Get-ChildItem -LiteralPath $dir -Recurse -Filter *.lnk -ErrorAction SilentlyContinue) {
+            try { $s = $sh.CreateShortcut($lnk.FullName); $t = $s.TargetPath } catch { continue }
+            if (-not $t -or -not $t.StartsWith($VoicemeeterDir, 'OrdinalIgnoreCase')) { continue }
+            if ($lnk.BaseName -like '*VMChroma*') { continue }                      # leave the mod's own shortcuts alone
+            $base = [IO.Path]::GetFileName($t) -replace '_vmchroma', ''
+            if (-not ($Exes.Keys -contains $base)) { continue }
+            $new = Join-Path $VoicemeeterDir $(if ($toChroma) { $base -replace '\.exe$', '_vmchroma.exe' } else { $base })
+            if ($t -ne $new) { $s.TargetPath = $new; $s.WorkingDirectory = $VoicemeeterDir; $s.Save(); $n++ }
+        }
+    }
+    return $n
+}
+function Restore-Original {
+    $n = Restore-LegacyBackups
+    $n += Set-Shortcuts $false
+    return $n
+}
+
+function Invoke-Apply($name) {
+    & $script:Report 5 'Closing Voicemeeter...';  $wasRunning = Stop-Vm
+    Install-Patch
+    & $script:Report 70 'Copying themes...'
+    New-Item -ItemType Directory -Force -Path (Join-Path $VmDocs 'themes') | Out-Null
+    foreach ($t in $Themes) { Copy-Item -LiteralPath $t.FullName -Destination (Join-Path $VmDocs 'themes') -Recurse -Force }
+    & $script:Report 85 'Saving your choice...';  Set-ThemeInConfig $name
+    & $script:Report 92 'Starting Voicemeeter...'; Start-Vm $wasRunning
+    & $script:Report 100 'Done!'
+}
+
+# ---------- unattended mode ----------
+if ($Restore) { $w = Stop-Vm; $n = Restore-Original; Start-Vm $w -Original; Write-Output "Restored ($n change(s))."; exit 0 }
+if ($Theme) {
+    if (-not ($Themes | Where-Object Name -eq $Theme)) { Write-Error "Unknown theme '$Theme'."; exit 1 }
+    Invoke-Apply $Theme; Write-Output "Applied $Theme."; exit 0
+}
+
+# ---------- window ----------
+$bg = [Drawing.Color]::FromArgb(14, 14, 18); $card = [Drawing.Color]::FromArgb(26, 26, 32); $accent = [Drawing.Color]::FromArgb(255, 26, 60)
+$form = New-Object Windows.Forms.Form
+$form.Text = 'Voicemeeter Themes  -  by Bara''a (br4a)'; $form.BackColor = $bg; $form.ForeColor = [Drawing.Color]::White
+$form.StartPosition = 'CenterScreen'; $form.FormBorderStyle = 'FixedSingle'; $form.MaximizeBox = $false
+$form.ClientSize = New-Object Drawing.Size(1010, 690); $form.Font = New-Object Drawing.Font('Segoe UI', 10)
+
+$title = New-Object Windows.Forms.Label; $title.Text = 'Pick a theme'; $title.Font = New-Object Drawing.Font('Segoe UI Semibold', 17)
+$title.Location = '22,14'; $title.AutoSize = $true; $form.Controls.Add($title)
+$sub = New-Object Windows.Forms.Label; $sub.ForeColor = [Drawing.Color]::FromArgb(150, 150, 160); $sub.AutoSize = $true; $sub.Location = '24,52'
+$sub.Text = "Found: Voicemeeter " + (($editions | ForEach-Object { (Get-Culture).TextInfo.ToTitleCase($_) }) -join ' + ') + "   |   Your Voicemeeter settings are not changed."
+$form.Controls.Add($sub)
+
+$flow = New-Object Windows.Forms.FlowLayoutPanel; $flow.Location = '14,82'; $flow.Size = '982,520'; $flow.AutoScroll = $true; $flow.BackColor = $bg
+$form.Controls.Add($flow)
+$script:selected = $null; $cards = @{}
+foreach ($t in $Themes) {
+    $pn = New-Object Windows.Forms.Panel; $pn.Size = '300,216'; $pn.Margin = '8,8,8,8'; $pn.BackColor = $card; $pn.Cursor = 'Hand'; $pn.Tag = $t.Name; $pn.Padding = '3,3,3,3'
+    $pb = New-Object Windows.Forms.PictureBox; $pb.Size = '294,178'; $pb.Location = '3,3'; $pb.SizeMode = 'Zoom'; $pb.Tag = $t.Name; $pb.Cursor = 'Hand'
+    $img = Join-Path $Thumbs "$($t.Name).jpg"; if (Test-Path $img) { $pb.Image = [Drawing.Image]::FromFile($img) }
+    $lb = New-Object Windows.Forms.Label; $lb.Text = (Get-Culture).TextInfo.ToTitleCase(($t.Name -replace '_', ' ')); $lb.Location = '8,186'; $lb.AutoSize = $true
+    $lb.Font = New-Object Drawing.Font('Segoe UI Semibold', 11); $lb.Tag = $t.Name; $lb.Cursor = 'Hand'
+    $pn.Controls.AddRange(@($pb, $lb)); $flow.Controls.Add($pn); $cards[$t.Name] = $pn
+    $pick = { param($s, $e) $script:selected = $s.Tag; foreach ($c in $cards.Values) { $c.BackColor = if ($c.Tag -eq $script:selected) { $accent } else { $card } }; $btnApply.Enabled = $true; $btnApply.Text = "Apply  $((Get-Culture).TextInfo.ToTitleCase(($script:selected -replace '_',' ')))" }
+    $pn.Add_Click($pick); $pb.Add_Click($pick); $lb.Add_Click($pick)
+}
+
+$status = New-Object Windows.Forms.Label; $status.Location = '24,622'; $status.Size = '560,40'; $status.ForeColor = [Drawing.Color]::FromArgb(160, 160, 170)
+$status.Text = 'Voicemeeter will restart for a few seconds when you apply a theme.'; $form.Controls.Add($status)
+
+# progress bar: a thin red line that fills up while the theme is applied
+$bar = New-Object Windows.Forms.Panel; $bar.Location = '24,608'; $bar.Size = '968,5'; $bar.BackColor = [Drawing.Color]::FromArgb(40, 40, 48); $bar.Visible = $false
+$fill = New-Object Windows.Forms.Panel; $fill.Location = '0,0'; $fill.Size = '0,5'; $fill.BackColor = $accent; $bar.Controls.Add($fill); $form.Controls.Add($bar)
+$script:Report = {
+    param($pct, $text)
+    $bar.Visible = $true; $status.ForeColor = [Drawing.Color]::White; $status.Text = $text
+    $target = [int]($bar.Width * [Math]::Min(100, $pct) / 100)
+    while ($fill.Width -lt $target) {                              # animate smoothly to the new position
+        $fill.Width = [Math]::Min($target, $fill.Width + [Math]::Max(4, [int](($target - $fill.Width) / 6)))
+        $form.Refresh(); [Windows.Forms.Application]::DoEvents(); Start-Sleep -Milliseconds 12
+    }
+    $form.Refresh(); [Windows.Forms.Application]::DoEvents()
+}
+
+$btnRestore = New-Object Windows.Forms.Button; $btnRestore.Text = 'Restore original Voicemeeter'; $btnRestore.Location = '594,620'; $btnRestore.Size = '220,44'
+$btnRestore.FlatStyle = 'Flat'; $btnRestore.ForeColor = [Drawing.Color]::FromArgb(200, 200, 205); $btnRestore.FlatAppearance.BorderColor = [Drawing.Color]::FromArgb(70, 70, 80)
+$btnRestore.Enabled = @($found | Where-Object { (Test-Path -LiteralPath (Join-Path $VoicemeeterDir "$_.original")) -or (Test-Path -LiteralPath (Join-Path $VoicemeeterDir ($_ -replace '\.exe$', '_vmchroma.exe'))) }).Count -gt 0
+$form.Controls.Add($btnRestore)
+
+$btnApply = New-Object Windows.Forms.Button; $btnApply.Text = 'Pick a theme'; $btnApply.Enabled = $false; $btnApply.Location = '826,620'; $btnApply.Size = '166,44'
+$btnApply.FlatStyle = 'Flat'; $btnApply.BackColor = $accent; $btnApply.ForeColor = [Drawing.Color]::White; $btnApply.FlatAppearance.BorderSize = 0
+$btnApply.Font = New-Object Drawing.Font('Segoe UI Semibold', 10.5); $form.Controls.Add($btnApply)
+
+$btnApply.Add_Click({
+    if (-not $script:selected) { return }
+    $form.UseWaitCursor = $true; $btnApply.Enabled = $false; $btnRestore.Enabled = $false
+    try {
+        $fill.Width = 0
+        Invoke-Apply $script:selected
+        $status.ForeColor = [Drawing.Color]::FromArgb(120, 230, 140)
+        $status.Text = "Done! $((Get-Culture).TextInfo.ToTitleCase(($script:selected -replace '_',' '))) is on. Pick another theme any time."
+        $btnRestore.Enabled = $true
+    } catch {
+        $bar.Visible = $false; $status.ForeColor = [Drawing.Color]::FromArgb(255, 120, 120)
+        $status.Text = 'Something went wrong. Nothing else was changed.'
+        Show-Msg ("Could not apply the theme:`n`n" + $_.Exception.Message + "`n`nIf your antivirus blocked it, allow this folder and try again.") 'Error'
+    } finally { $form.UseWaitCursor = $false; $btnApply.Enabled = $true }
+})
+$btnRestore.Add_Click({
+    $form.UseWaitCursor = $true
+    try {
+        $wasRunning = Stop-Vm; $n = Restore-Original; Start-Vm $wasRunning -Original
+        $status.Text = "Original Voicemeeter restored. Your shortcuts open the normal version again."; $btnRestore.Enabled = $false
+    } catch { Show-Msg ("Could not restore:`n`n" + $_.Exception.Message) 'Error' } finally { $form.UseWaitCursor = $false }
+})
+[void]$form.ShowDialog()

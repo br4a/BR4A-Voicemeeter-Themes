@@ -62,7 +62,7 @@ text:
   "#969696": *text      # x64 logo and EQ labels
   "#718ca2": *text      # input custom name
   "#B4B4B4": *text      # input device label
-  "#6f8ca0": *surface2  # "select input device", comp, gate, comp/gate knob value (off), current db outputs, equalizer labels, hardware out sample rate, basically everything in system settings
+  "#6f8ca0": "#5f5375"  # "select input device", comp, gate, comp/gate knob value (off), current db outputs, equalizer labels, hardware out sample rate, basically everything in system settings
   "#828282": *text      # khz and sample rate underneath input
   "#e6e6e6": *mauve     # "engine start" text, system settings input labels
   "#286442": *base      # fader custom labels

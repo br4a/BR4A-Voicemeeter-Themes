@@ -1,0 +1,9 @@
+VoiceMeeter Chroma v0.3.1
+Author:  emkaix (Klaus Hahnenkamp)
+Source:  https://github.com/emkaix/voicemeeter-chroma
+Release: https://github.com/emkaix/voicemeeter-chroma/releases/tag/v0.3.1
+License: GNU General Public License v3.0 (see LICENSE.txt)
+
+The files in this folder (addimport32.exe, addimport64.exe, vmchroma32.dll, vmchroma64.dll, vmchroma.yaml)
+are the unmodified binaries from the official v0.3.1 release above. They are redistributed here under the
+terms of the GPL-3.0. The complete corresponding source code is available at the source link above.

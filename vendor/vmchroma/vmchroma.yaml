@@ -1,0 +1,46 @@
+theme:
+  banana: ~
+  potato: ~
+  standard: ~
+
+potato:
+  # List of programs you want to hide from the virtual input strip
+  appBlacklist:
+  #    - example1.exe
+  #    - example2.exe
+  #    - example3.exe
+  
+  # Assign custom names to apps. The custom name replaces the "product name"
+  appAliasMap:
+  #    example1.exe: Custom Name 1
+  #    example2.exe: Custom Name 2
+  #    example3.exe: Custom Name 3
+  
+  # Always display the app "product name" instead of the current window title
+  # For example, this will display "Spotify" instead of the currently played song
+  # Range: true | false
+  alwaysUseAppName: true
+  
+misc:
+  # Amount of dB change when scrolling with mouse wheel on strip fader
+  # Range: 0.1 ≤ value
+  faderScrollStep: 3.0
+
+  # Amount of dB change when scrolling with mouse wheel on strip fader while holding shift 
+  # Range: 0.1 ≤ value
+  faderShiftScrollStep: 1.0
+
+  # Font rendering quality
+  # Range: 0 ≤ value ≤ 6
+  # Choose 6 or 4 for best quality
+  fontQuality: 6
+
+  # Restores the last window size on start
+  # Range: true | false
+  restoreSize: true
+
+  # Time interval between UI updates without user interaction, in milliseconds
+  # (This mainly affects the dB Meters)
+  # 16ms = ~60fps
+  # Range: 1 ≤ value
+  updateIntervalUI: 16
