@@ -4,7 +4,14 @@ A pack of 12 themes for **Voicemeeter Banana** and **Voicemeeter Potato**, made 
 
 Each theme ships with all three bitmaps (`bg`, `bg_cassette` and `bg_settings`) for both editions, plus a matching `colors.yaml`. Most themes also replace the round fader knobs with square or rounded-square ones. The Comp, Gate and Denoiser knobs stay round.
 
-![Inferno on Potato](screenshots/potato_inferno.png)
+![All 12 themes on Voicemeeter Potato](screenshots/preview_potato.gif)
+
+<details>
+<summary>Banana preview</summary>
+
+![All 12 themes on Voicemeeter Banana](screenshots/preview_banana.gif)
+
+</details>
 
 ## Themes
 
@@ -27,7 +34,18 @@ Each theme is a separate download of about 180 KB. Want all of them? Get [vmchro
 
 Screenshots of every theme on both editions are in the [`screenshots`](screenshots) folder, or in the [preview gallery](gallery.html) (download the repo and open `gallery.html`).
 
-## Usage
+## Easy install
+
+1. Install the [VoiceMeeter Chroma](https://github.com/emkaix/voicemeeter-chroma) mod first.
+2. Download a theme from the table above (or the full pack) and extract the zip.
+3. Double-click **`install.bat`**.
+
+The installer finds your Documents folder (including OneDrive), copies the theme, sets it in `vmchroma.yaml` (a backup is saved as `vmchroma.yaml.bak`) and restarts Voicemeeter if it is running. With the full pack, it asks you which theme to use.
+
+> [!NOTE]
+> Windows may show a security warning because the file came from the internet. Click **Run** (or **More info** > **Run anyway**). You can read [`install.ps1`](installer/install.ps1) before running it. It only touches the `Documents\Voicemeeter` folder.
+
+## Manual install
 
 1. Install the [VoiceMeeter Chroma](https://github.com/emkaix/voicemeeter-chroma) mod by following its *Getting Started* steps.
 2. Download a theme from the table above, or the full pack, from the [Releases](../../releases) page.
