@@ -207,6 +207,7 @@ foreach ($t in $Themes) {
     $pick = { param($s, $e) $script:selected = $s.Tag; foreach ($c in $cards.Values) { $c.BackColor = if ($c.Tag -eq $script:selected) { $accent } else { $card } }; $btnApply.Enabled = $true; $btnApply.Text = "Apply  $((Get-Culture).TextInfo.ToTitleCase(($script:selected -replace '_',' ')))" }
     $pn.Add_Click($pick); $pb.Add_Click($pick); $lb.Add_Click($pick); $script:PickAction = $pick
 }
+if ($Themes.Count -eq 1) { $form.Add_Shown({ & $script:PickAction $cards[$Themes[0].Name] $null }) }   # a single custom theme: pre-select it
 
 $status = New-Object Windows.Forms.Label; $status.Location = '24,622'; $status.Size = '560,40'; $status.ForeColor = [Drawing.Color]::FromArgb(160, 160, 170)
 $status.Text = 'Voicemeeter will restart for a few seconds when you apply a theme.'; $form.Controls.Add($status)

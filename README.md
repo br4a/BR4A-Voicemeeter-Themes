@@ -14,7 +14,6 @@
 
 **12 hand-tuned themes** for **Voicemeeter Banana** and **Voicemeeter Potato**, from neon red to soft sakura pink. Square fader knobs, brighter labels, and a **one-click installer** that does all the work for you. ✨
 
-Made for the [VoiceMeeter Chroma](https://github.com/emkaix/voicemeeter-chroma) mod (already included in the installer, nothing extra to download).
 
 ![All 12 themes on Voicemeeter Potato](screenshots/preview_potato.gif)
 
@@ -31,7 +30,7 @@ Download **[VoiceMeeterSkins.zip](https://github.com/br4a/voicemeeter-skins/rele
 
 ![Installer: pick a theme and press Apply](screenshots/installer_demo.gif)
 
-The installer sets up everything for you, including the VoiceMeeter Chroma mod. Your original Voicemeeter files and settings are never changed, and **Restore original Voicemeeter** puts everything back.
+The installer sets up everything for you. Your original Voicemeeter files and settings are never changed, and **Restore original Voicemeeter** puts everything back.
 
 ### 🛠️ Make your own theme
 
@@ -68,7 +67,7 @@ Screenshots of every theme on both editions are in the [`screenshots`](screensho
 
 What the installer does:
 
-- Installs the [VoiceMeeter Chroma](https://github.com/emkaix/voicemeeter-chroma) mod for you (the official v0.3.1 files are included, see [`vendor/vmchroma`](vendor/vmchroma)).
+- Installs the theme engine for you (see [`vendor/vmchroma`](vendor/vmchroma)).
 - Creates themed copies next to Voicemeeter (`*_vmchroma.exe`) and points your Voicemeeter Start menu and desktop shortcuts to them. The original Voicemeeter files are never modified.
 - Copies the themes to your Documents folder (OneDrive included) and sets your choice in `vmchroma.yaml` (a backup is saved as `vmchroma.yaml.bak`).
 - Opens Voicemeeter again as a normal user.
@@ -123,7 +122,7 @@ Run it again any time to switch themes. **Restore original Voicemeeter** points 
 | Voicemeeter Banana | 2.1.3.0 (x64) |
 | Voicemeeter (Standard) | Not supported |
 
-Tested with VoiceMeeter Chroma on Windows 11. On these Voicemeeter versions the mod logs `unable to apply scroll patch`, so the mouse-wheel fader tweak from the mod may not work. This is a mod limitation and does not affect the themes.
+Tested on Windows 11.
 
 ## 🎉 Enjoy!
 
@@ -142,12 +141,6 @@ Made by **Bara'a** ([@br4a](https://github.com/br4a)). Contact on [Discord](http
 
 If you like the themes, a ⭐ on the repo helps other people find them.
 
-## 🙏 Credits
-
-- Bitmaps are recoloured from [Catppuccin Mocha for Voicemeeter](https://github.com/emkaix/voicemeeter-theme-catppuccin-mocha) by **emkaix**, released under CC0 1.0. Thank you!
-- Theme support comes from [VoiceMeeter Chroma](https://github.com/emkaix/voicemeeter-chroma) by **emkaix** (GPL-3.0). This repository does not include or modify the mod itself.
-- Voicemeeter is made by [VB-Audio Software](https://vb-audio.com/Voicemeeter/).
-
 ## ⚠️ Disclaimer
 
 These themes are unofficial and are not affiliated with Voicemeeter or VB-Audio Software in any way. Please do not ask the Voicemeeter Discord or forum for help with them. Open an issue in this repository instead.
@@ -161,5 +154,5 @@ Third-party rights:
 | Component | Owner | License |
 |---|---|---|
 | Original Catppuccin Mocha bitmaps these themes are based on | [emkaix](https://github.com/emkaix/voicemeeter-theme-catppuccin-mocha) | CC0 1.0 (public domain) |
-| VoiceMeeter Chroma mod (not included here) | [emkaix](https://github.com/emkaix/voicemeeter-chroma) | GPL-3.0 |
+| VoiceMeeter Chroma mod (included in the installer, unmodified) | [emkaix](https://github.com/emkaix/voicemeeter-chroma) | GPL-3.0 |
 | Voicemeeter, its name and user interface | [VB-Audio Software](https://vb-audio.com) | Proprietary. All rights reserved by VB-Audio |
