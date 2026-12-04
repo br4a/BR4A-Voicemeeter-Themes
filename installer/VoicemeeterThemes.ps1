@@ -1,5 +1,5 @@
 ﻿# VoiceMeeter Skins - all-in-one installer
-# by Bara'a (br4a) - https://github.com/br4a/voicemeeter-skins
+# by br4a - https://github.com/br4a/voicemeeter-skins
 #
 # What it does (after you pick a theme):
 #   1. Closes Voicemeeter.
@@ -265,7 +265,7 @@ if ($Theme) {
 # ---------- window ----------
 $bg = [Drawing.Color]::FromArgb(14, 14, 18); $card = [Drawing.Color]::FromArgb(26, 26, 32); $accent = [Drawing.Color]::FromArgb(255, 26, 60)
 $form = New-Object Windows.Forms.Form
-$form.Text = 'VoiceMeeter Skins  -  by Bara''a (br4a)'; $form.BackColor = $bg; $form.ForeColor = [Drawing.Color]::White
+$form.Text = 'VoiceMeeter Skins  -  by br4a'; $form.BackColor = $bg; $form.ForeColor = [Drawing.Color]::White
 $form.StartPosition = 'CenterScreen'; $form.FormBorderStyle = 'FixedSingle'; $form.MaximizeBox = $false
 $form.ClientSize = New-Object Drawing.Size(1010, 690); $form.Font = New-Object Drawing.Font('Segoe UI', 10)
 

@@ -141,7 +141,7 @@ That's it. Pick a theme, hit **Apply**, and enjoy a mixer that finally looks lik
 
 ## 👤 Author
 
-Made by **Bara'a** ([@br4a](https://github.com/br4a)). Contact on [Discord](https://discord.com/users/85310285262356480).
+Made by [br4a](https://github.com/br4a). Contact on [Discord](https://discord.com/users/85310285262356480).
 
 If you like the themes, a ⭐ on the repo helps other people find them.
 
@@ -151,7 +151,7 @@ These themes are unofficial and are not affiliated with Voicemeeter or VB-Audio 
 
 ## 📜 License
 
-The themes (colour palettes, `colors.yaml` files, square knob artwork and the recoloured bitmaps) are © 2026 Bara'a (br4a) and released under the [MIT License](LICENSE). You are free to use, modify and share them, as long as you keep the copyright notice.
+The themes (colour palettes, `colors.yaml` files, square knob artwork and the recoloured bitmaps) are © 2026 br4a and released under the [MIT License](LICENSE). You are free to use, modify and share them, as long as you keep the copyright notice.
 
 Third-party rights:
 
