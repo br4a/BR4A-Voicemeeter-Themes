@@ -132,6 +132,14 @@ Prefer to install it yourself instead of using the one-click `Install.bat`? No p
 
 Tested on Windows 11, on the latest Voicemeeter versions.
 
+> [!NOTE]
+> **Windows 10:** not tested yet, but it should work. Everything the installer uses (PowerShell 5.1, .NET) is built into Windows 10, and the theme engine itself supports Windows 10.
+> A few things you might notice:
+> - With display scaling at 125% or higher, some text in the installer window may look a bit cut off. It still works normally.
+> - Very old Windows 10 versions that were never updated may not run the installer. Update Windows first.
+>
+> If something doesn't work, press **Uninstall** to put everything back and [open an issue](../../issues) so it can be fixed.
+
 ## 🐞 Known issues
 
 These come from the theme engine itself (VoiceMeeter Chroma v0.3.1, the latest version), not from the themes. There is no fixed version yet. If one comes out, VoiceMeeter Themes will be updated and the installer will let you know.
