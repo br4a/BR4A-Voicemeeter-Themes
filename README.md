@@ -157,7 +157,10 @@ If you like the themes, a ⭐ on the repo helps other people find them.
 
 ## ⚠️ Disclaimer
 
-These themes are unofficial and are not affiliated with Voicemeeter or VB-Audio Software in any way. Please do not ask the Voicemeeter Discord or forum for help with them. Open an issue in this repository instead.
+> [!IMPORTANT]
+> This project is **not an official VB-Audio release**. It is not affiliated with, endorsed by or supported by VB-Audio Software.
+
+Please do not ask the Voicemeeter Discord or forum for help with these themes. Open an issue in this repository instead.
 
 ## 📜 License
 
