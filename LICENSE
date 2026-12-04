@@ -1,6 +1,6 @@
 MIT License
 
-Copyright (c) 2026 br4a - https://github.com/br4a
+Copyright (c) 2026 br4a
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -19,16 +19,3 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
-
----
-
-The bitmaps in this repository are derived from "Catppuccin Mocha for
-Voicemeeter" by emkaix (https://github.com/emkaix/voicemeeter-theme-catppuccin-mocha),
-which is dedicated to the public domain under CC0 1.0 Universal.
-
-Voicemeeter, its name and its user interface are the property of VB-Audio Software
-(https://vb-audio.com). This project is an unofficial fan-made theme pack and is not
-affiliated with or endorsed by VB-Audio Software.
-
-The VoiceMeeter Chroma mod (https://github.com/emkaix/voicemeeter-chroma) by emkaix is
-licensed under GPL-3.0 and is not included in this repository.
