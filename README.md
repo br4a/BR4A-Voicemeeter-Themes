@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="screenshots/banner.png" alt="VoiceMeeter Skins" width="100%">
+  <img src="screenshots/banner.png" alt="VoiceMeeter Themes" width="100%">
 </p>
 
 <p align="center">
@@ -26,7 +26,7 @@
 
 ### ⚡ Install in one click
 
-Download **[VoiceMeeterSkins.zip](https://github.com/br4a/voicemeeter-skins/releases/latest/download/VoiceMeeterSkins.zip)**, extract it and double-click **`Install.bat`**. Pick a theme and press **Apply**. That's it.
+Download **[VoiceMeeterThemes.zip](https://github.com/br4a/voicemeeter-themes/releases/latest/download/VoiceMeeterThemes.zip)**, extract it and double-click **`Install.bat`**. Pick a theme and press **Apply**. That's it.
 
 ![Installer: pick a theme and press Apply](screenshots/installer_demo.gif)
 
@@ -55,13 +55,13 @@ Want your own colours? Use **[VoiceMeeter Customizer](https://github.com/br4a/vo
 | <img src="https://img.shields.io/badge/%20-%20-ff6b00?style=flat-square" height="14" alt=""> 🧡 **Ember** | Charcoal with glowing orange | Rounded | [Potato](screenshots/potato_ember.png) · [Banana](screenshots/banana_ember.png) |
 | <img src="https://img.shields.io/badge/%20-%20-bdbdbd?style=flat-square" height="14" alt=""> 🖤 **Mono** | Minimal grayscale, no colour at all | Square | [Potato](screenshots/potato_mono.png) · [Banana](screenshots/banana_mono.png) |
 
-All 12 themes come in one download: **[VoiceMeeterSkins.zip](https://github.com/br4a/voicemeeter-skins/releases/latest/download/VoiceMeeterSkins.zip)**. You pick the one you want in the installer.
+All 12 themes come in one download: **[VoiceMeeterThemes.zip](https://github.com/br4a/voicemeeter-themes/releases/latest/download/VoiceMeeterThemes.zip)**. You pick the one you want in the installer.
 
 Screenshots of every theme on both editions are in the [`screenshots`](screenshots) folder, or in the [preview gallery](gallery.html) (download the repo and open `gallery.html`).
 
 ## 🚀 Easy install
 
-1. Download **[VoiceMeeterSkins.zip](https://github.com/br4a/voicemeeter-skins/releases/latest/download/VoiceMeeterSkins.zip)** and extract it (right-click > **Extract All**).
+1. Download **[VoiceMeeterThemes.zip](https://github.com/br4a/voicemeeter-themes/releases/latest/download/VoiceMeeterThemes.zip)** and extract it (right-click > **Extract All**).
 2. Double-click **`Install.bat`** and click **Yes** when Windows asks for permission.
 3. Click a theme and press **Apply**. Voicemeeter restarts with the new theme.
 
@@ -87,7 +87,7 @@ Run it again any time to switch themes. **Uninstall** puts Voicemeeter back to n
 Prefer to install it yourself instead of using the one-click `Install.bat`? No problem, you can do it by hand: 👇
 
 1. Install the [VoiceMeeter Chroma](https://github.com/emkaix/voicemeeter-chroma) mod by following its *Getting Started* steps.
-2. Download **[VoiceMeeterSkins.zip](https://github.com/br4a/voicemeeter-skins/releases/latest/download/VoiceMeeterSkins.zip)** and extract it.
+2. Download **[VoiceMeeterThemes.zip](https://github.com/br4a/voicemeeter-themes/releases/latest/download/VoiceMeeterThemes.zip)** and extract it.
 3. Open the `themes` folder inside it and copy the theme you want (for example `inferno`) to `C:\Users\<USER>\Documents\Voicemeeter\themes\`.
 
    > [!TIP]
@@ -134,7 +134,7 @@ Tested on Windows 11, on the latest Voicemeeter versions.
 
 ## 🐞 Known issues
 
-These come from the theme engine itself (VoiceMeeter Chroma v0.3.1, the latest version), not from the themes. There is no fixed version yet. If one comes out, VoiceMeeter Skins will be updated and the installer will let you know.
+These come from the theme engine itself (VoiceMeeter Chroma v0.3.1, the latest version), not from the themes. There is no fixed version yet. If one comes out, VoiceMeeter Themes will be updated and the installer will let you know.
 
 - **`unable to apply scroll patch` in the log:** harmless, everything else works.
 

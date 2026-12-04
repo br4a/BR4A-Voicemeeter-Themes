@@ -1,5 +1,5 @@
-﻿# VoiceMeeter Skins - all-in-one installer
-# by br4a - https://github.com/br4a/voicemeeter-skins
+﻿# VoiceMeeter Themes - all-in-one installer
+# by br4a - https://github.com/br4a/voicemeeter-themes
 #
 # What it does (after you pick a theme):
 #   1. Closes Voicemeeter.
@@ -23,13 +23,13 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 $AppVersion  = '1.0.0'                                     # bump this with every release (tag v<AppVersion>)
-$ReleaseRepo = 'br4a/voicemeeter-skins'
+$ReleaseRepo = 'br4a/voicemeeter-themes'
 $LogFile = Join-Path $env:TEMP 'VoicemeeterThemes_log.txt'
 trap {
     # any unexpected error: write it to a log file and show it instead of closing silently
     $msg = "[$(Get-Date -Format s)] $($_.Exception.Message)`r`n$($_.InvocationInfo.PositionMessage)`r`n"
     try { Add-Content -LiteralPath $LogFile -Value $msg } catch {}
-    try { Add-Type -AssemblyName System.Windows.Forms; [void][System.Windows.Forms.MessageBox]::Show("Something went wrong:`n`n$($_.Exception.Message)`n`nDetails saved to:`n$LogFile", 'VoiceMeeter Skins', 'OK', 'Error') } catch {}
+    try { Add-Type -AssemblyName System.Windows.Forms; [void][System.Windows.Forms.MessageBox]::Show("Something went wrong:`n`n$($_.Exception.Message)`n`nDetails saved to:`n$LogFile", 'VoiceMeeter Themes', 'OK', 'Error') } catch {}
     exit 1
 }
 $Root = Split-Path -Parent $PSScriptRoot                     # package root (contains themes\, vendor\vmchroma\)
@@ -50,7 +50,7 @@ if (-not $Demo -and -not $isAdmin -and -not $Elevated -and -not (Test-Writable $
 
 Add-Type -AssemblyName System.Windows.Forms, System.Drawing
 [System.Windows.Forms.Application]::EnableVisualStyles()
-function Show-Msg($text, $icon = 'Information') { [void][System.Windows.Forms.MessageBox]::Show($text, 'VoiceMeeter Skins', 'OK', $icon) }
+function Show-Msg($text, $icon = 'Information') { [void][System.Windows.Forms.MessageBox]::Show($text, 'VoiceMeeter Themes', 'OK', $icon) }
 
 # files downloaded from the internet carry a "blocked" mark; clear it so the bundled tools run silently
 try { Get-ChildItem -LiteralPath $Root -Recurse -File | Unblock-File } catch {}
@@ -79,7 +79,7 @@ $ThemesIn = Join-Path $Root 'themes'
 $Thumbs   = Join-Path $PSScriptRoot 'thumbs'
 $VmDocs   = Join-Path $DocumentsPath 'Voicemeeter'
 $CfgPath  = Join-Path $VmDocs 'vmchroma.yaml'
-$Manifest = Join-Path $VmDocs 'voicemeeter-skins.txt'   # what this installer added (used by Uninstall)
+$Manifest = Join-Path $VmDocs 'voicemeeter-themes.txt'   # what this installer added (used by Uninstall)
 $Themes   = @(Get-ChildItem -LiteralPath $ThemesIn -Directory | Where-Object { Test-Path (Join-Path $_.FullName 'colors.yaml') } | Sort-Object Name)
 $Order    = 'inferno','crimson_night','ronin','midnight_ocean','toxic','synthwave','gold_rush','arctic','sakura','amethyst','ember','mono'
 $Themes   = @($Themes | Sort-Object { $i = [array]::IndexOf($Order, $_.Name); if ($i -lt 0) { 99 } else { $i } })
@@ -270,7 +270,7 @@ if ($Theme) {
 # ---------- window ----------
 $bg = [Drawing.Color]::FromArgb(14, 14, 18); $card = [Drawing.Color]::FromArgb(26, 26, 32); $accent = [Drawing.Color]::FromArgb(255, 26, 60)
 $form = New-Object Windows.Forms.Form
-$form.Text = 'VoiceMeeter Skins  -  by br4a'; $form.BackColor = $bg; $form.ForeColor = [Drawing.Color]::White
+$form.Text = 'VoiceMeeter Themes  -  by br4a'; $form.BackColor = $bg; $form.ForeColor = [Drawing.Color]::White
 $form.StartPosition = 'CenterScreen'; $form.FormBorderStyle = 'FixedSingle'; $form.MaximizeBox = $false
 $form.ClientSize = New-Object Drawing.Size(1010, 690); $form.Font = New-Object Drawing.Font('Segoe UI', 10)
 
@@ -315,13 +315,13 @@ function Show-Toast($title, $text) {
 $form.Add_Shown({
     try {
         [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
-        $rel = Invoke-RestMethod -Uri "https://api.github.com/repos/$ReleaseRepo/releases/latest" -TimeoutSec 5 -Headers @{ 'User-Agent' = 'VoiceMeeterSkins-Installer' }
+        $rel = Invoke-RestMethod -Uri "https://api.github.com/repos/$ReleaseRepo/releases/latest" -TimeoutSec 5 -Headers @{ 'User-Agent' = 'VoiceMeeterThemes-Installer' }
         $latest = [version](($rel.tag_name -replace '^[vV]', '') -replace '[^0-9.].*$', '')
         if ($latest -gt [version]$AppVersion) {
             $script:UpdateUrl = $rel.html_url
             $updText.Text = "New version v$latest is available!`nYou have v$AppVersion."
             $updBar.Visible = $true
-            Show-Toast 'VoiceMeeter Skins update' "Version v$latest is out. Open the installer and click Download update."
+            Show-Toast 'VoiceMeeter Themes update' "Version v$latest is out. Open the installer and click Download update."
         }
     } catch {}   # offline, rate-limited or private repo: just skip
 })
@@ -332,7 +332,7 @@ $status.Text = 'Voicemeeter will restart for a few seconds when you apply a them
 if ($Outdated.Count -gt 0) {   # Voicemeeter was updated after the themed copy was made
     $status.ForeColor = [Drawing.Color]::FromArgb(255, 214, 102)
     $status.Text = "Voicemeeter was updated. Press Apply once to update your theme for the new version."
-    $form.Add_Shown({ Show-Toast 'VoiceMeeter Skins' 'Voicemeeter was updated. Press Apply once to update your theme.' })
+    $form.Add_Shown({ Show-Toast 'VoiceMeeter Themes' 'Voicemeeter was updated. Press Apply once to update your theme.' })
 }
 
 # progress bar: a thin red line that fills up while the theme is applied
@@ -374,7 +374,7 @@ $btnApply.Add_Click({
     } finally { $form.UseWaitCursor = $false; $btnApply.Enabled = $true }
 })
 $btnRestore.Add_Click({
-    $q = [System.Windows.Forms.MessageBox]::Show("Uninstall VoiceMeeter Skins?`n`nVoicemeeter goes back to its normal look and every file this installer added is removed.`nYour Voicemeeter settings are not changed.", 'VoiceMeeter Skins', 'YesNo', 'Question')
+    $q = [System.Windows.Forms.MessageBox]::Show("Uninstall VoiceMeeter Themes?`n`nVoicemeeter goes back to its normal look and every file this installer added is removed.`nYour Voicemeeter settings are not changed.", 'VoiceMeeter Themes', 'YesNo', 'Question')
     if ($q -ne 'Yes') { return }
     $form.UseWaitCursor = $true
     try {
