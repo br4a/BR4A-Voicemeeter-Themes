@@ -4,7 +4,7 @@
 
 <p align="center">
   <img src="https://img.shields.io/badge/themes-12-ff1a3c?style=for-the-badge" alt="12 themes">
-  <img src="https://img.shields.io/badge/Voicemeeter-Banana%20%7C%20Potato-9d4edd?style=for-the-badge" alt="Banana and Potato">
+  <img src="https://img.shields.io/badge/Voicemeeter-Standard%20%7C%20Banana%20%7C%20Potato-9d4edd?style=for-the-badge" alt="Standard, Banana and Potato">
   <img src="https://img.shields.io/badge/install-one%20click-39ff14?style=for-the-badge&labelColor=1a1a1a" alt="One-click install">
   <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-3ea6ff?style=for-the-badge" alt="Windows 10 and 11">
   <img src="https://img.shields.io/badge/license-MIT-e8b923?style=for-the-badge" alt="MIT">
@@ -12,7 +12,7 @@
 
 <h3 align="center">Tired of the same old blue mixer? 💙 ➜ 🔥<br>Give your Voicemeeter some personality.</h3>
 
-**12 hand-tuned themes** for **Voicemeeter Banana** and **Voicemeeter Potato**, from neon red to soft sakura pink. Square fader knobs, brighter labels, and a **one-click installer** that does all the work for you. ✨
+**12 hand-tuned themes** for **Voicemeeter Standard**, **Banana** and **Potato**, from neon red to soft sakura pink. Square fader knobs, brighter labels, and a **one-click installer** that does all the work for you. ✨
 
 
 ![All 12 themes on Voicemeeter Potato](screenshots/preview_potato.gif)
@@ -102,19 +102,23 @@ Prefer to install it yourself instead of using the one-click `Install.bat`? No p
    C:\Users\<USER>\Documents\Voicemeeter\themes\inferno\potato\bg.bmp
    C:\Users\<USER>\Documents\Voicemeeter\themes\inferno\potato\bg_settings.bmp
    C:\Users\<USER>\Documents\Voicemeeter\themes\inferno\potato\bg_cassette.bmp
+   C:\Users\<USER>\Documents\Voicemeeter\themes\inferno\default\bg.bmp           (Voicemeeter Standard)
+   C:\Users\<USER>\Documents\Voicemeeter\themes\inferno\default\bg_settings.bmp
+   C:\Users\<USER>\Documents\Voicemeeter\themes\inferno\default\bg_cassette.bmp
    ```
 
 5. Set the theme in `C:\Users\<USER>\Documents\Voicemeeter\vmchroma.yaml`, using the folder name:
 
    ```yaml
    theme:
+     default: inferno
      banana: inferno
      potato: inferno
-     standard:
    ```
 
    > [!IMPORTANT]
    > Keep the single space after `:`. Only change the lines under `theme:`. The file has a second `potato:` section further down for other settings.
+   > For **Voicemeeter Standard** the key is `default:`, not `standard:` (add the `default:` line if it is missing).
 
 6. Start Voicemeeter with the VoiceMeeter Chroma mod (search for `VMChroma` in the Start menu).
 
@@ -124,16 +128,14 @@ Prefer to install it yourself instead of using the one-click `Install.bat`? No p
 |---|---|
 | Voicemeeter Potato | 3.1.3.0 (x64) |
 | Voicemeeter Banana | 2.1.3.0 (x64) |
-| Voicemeeter (Standard) | Not supported |
+| Voicemeeter Standard | 1.1.3.0 (x64) |
 
-Tested on Windows 11.
+Tested on Windows 11, on the latest Voicemeeter versions.
 
 ## 🐞 Known issues
 
 These come from the theme engine itself (VoiceMeeter Chroma v0.3.1, the latest version), not from the themes. There is no fixed version yet. If one comes out, VoiceMeeter Skins will be updated and the installer will let you know.
 
-- **Macro Buttons trigger:** with a trigger set on a strip (for example your mic on strip 1), it can sometimes miss or cut the sound. If you depend on it, press **Uninstall** to go back to the normal Voicemeeter.
-- **Voicemeeter (Standard):** not supported yet.
 - **`unable to apply scroll patch` in the log:** harmless, everything else works.
 
 ## 🎉 Enjoy!

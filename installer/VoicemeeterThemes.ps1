@@ -3,7 +3,7 @@
 #
 # What it does (after you pick a theme):
 #   1. Closes Voicemeeter.
-#   2. Creates a themed copy "<name>_vmchroma.exe" next to each Voicemeeter Banana/Potato .exe with the bundled
+#   2. Creates a themed copy "<name>_vmchroma.exe" next to each Voicemeeter Standard/Banana/Potato .exe with the bundled
 #      VoiceMeeter Chroma mod (unmodified official v0.3.1, GPL-3.0). The original .exe files are never modified.
 #   3. Points every way of opening Voicemeeter to the themed copy: Start menu / Desktop / Startup shortcuts,
 #      "Run" registry entries and scheduled tasks (so "Run on Windows startup" opens the themed version too).
@@ -68,9 +68,10 @@ if (-not $VoicemeeterDir) {
 $Exes = [ordered]@{   # exe -> (edition, bits)
     'voicemeeter8x64.exe'    = @('potato', 64); 'voicemeeter8.exe'    = @('potato', 32)
     'voicemeeterpro_x64.exe' = @('banana', 64); 'voicemeeterpro.exe'  = @('banana', 32)
+    'voicemeeter_x64.exe'    = @('standard', 64); 'voicemeeter.exe'   = @('standard', 32)
 }
 $found = @($Exes.Keys | Where-Object { Test-Path -LiteralPath (Join-Path $VoicemeeterDir $_) })
-if ($found.Count -eq 0) { Show-Msg "Voicemeeter Banana or Potato was not found in:`n$VoicemeeterDir`n`nInstall Voicemeeter first (vb-audio.com)." 'Error'; exit 1 }
+if ($found.Count -eq 0) { Show-Msg "Voicemeeter was not found in:`n$VoicemeeterDir`n`nInstall Voicemeeter first (vb-audio.com)." 'Error'; exit 1 }
 $editions = @($found | ForEach-Object { $Exes[$_][0] } | Select-Object -Unique)
 
 $Vendor   = Join-Path $Root 'vendor\vmchroma'
@@ -116,7 +117,11 @@ function Set-ThemeInConfig($name) {
     for ($i = 0; $i -lt $lines.Count; $i++) {
         if ($lines[$i] -match '^theme:\s*$') { $inTheme = $true; continue }
         if ($inTheme -and $lines[$i] -match '^\S') { $inTheme = $false }
-        if ($inTheme -and $lines[$i] -match '^(\s+)(banana|potato):') { $lines[$i] = "$($Matches[1])$($Matches[2]): $name" }
+        if ($inTheme -and $lines[$i] -match '^(\s+)(banana|potato|default|standard):') { $lines[$i] = "$($Matches[1])$($Matches[2]): $name" }
+    }
+    # Voicemeeter Standard reads the key "default:" (the shipped file only has "standard:", which it ignores)
+    if (-not ($lines | Where-Object { $_ -match '^\s+default:' })) {
+        for ($i = 0; $i -lt $lines.Count; $i++) { if ($lines[$i] -match '^theme:\s*$') { $lines = @($lines[0..$i]) + @("  default: $name") + @($lines[($i + 1)..($lines.Count - 1)]); break } }
     }
     [IO.File]::WriteAllText($CfgPath, ($lines -join $nl), (New-Object Text.UTF8Encoding($false)))
 }
@@ -148,15 +153,15 @@ $LinkDirs = @("$env:ProgramData\Microsoft\Windows\Start Menu\Programs", [Environ
               [Environment]::GetFolderPath('Desktop'), [Environment]::GetFolderPath('CommonDesktopDirectory'))   # recursive: includes Startup
 $RunKeys  = @('HKCU:\Software\Microsoft\Windows\CurrentVersion\Run', 'HKLM:\Software\Microsoft\Windows\CurrentVersion\Run',
               'HKLM:\Software\WOW6432Node\Microsoft\Windows\CurrentVersion\Run')
-$ExeRx    = '(?i)\\(voicemeeter8x64|voicemeeter8|voicemeeterpro_x64|voicemeeterpro)(_vmchroma)?\.exe'
+$ExeRx    = '(?i)\\(voicemeeter8x64|voicemeeter8|voicemeeterpro_x64|voicemeeterpro|voicemeeter_x64|voicemeeter)(_vmchroma)?\.exe'
 function Convert-VmCommand([string]$cmd, [bool]$toChroma) {
-    # rewrites a command line / path that starts Voicemeeter Banana or Potato; returns $null when it is not one
+    # rewrites a command line / path that starts Voicemeeter (Standard, Banana or Potato); returns $null when it is not one
     if (-not $cmd -or $cmd.IndexOf($VoicemeeterDir.TrimEnd('\'), [StringComparison]::OrdinalIgnoreCase) -lt 0 -or $cmd -notmatch $ExeRx) { return $null }
     $suffix = if ($toChroma) { '_vmchroma' } else { '' }
     return [regex]::Replace($cmd, $ExeRx, { param($m) "\$($m.Groups[1].Value)$suffix.exe" })
 }
 function Set-Launchers([bool]$toChroma) {
-    # point every way of opening Voicemeeter Banana/Potato to the themed copy (or back to the original):
+    # point every way of opening Voicemeeter to the themed copy (or back to the original):
     # Start menu, Desktop and Startup shortcuts, "Run at startup" registry entries and scheduled tasks
     $sh = New-Object -ComObject WScript.Shell; $n = 0
     foreach ($dir in ($LinkDirs | Where-Object { $_ -and (Test-Path $_) })) {
@@ -199,7 +204,7 @@ function Get-CurrentTheme {
     foreach ($l in ([IO.File]::ReadAllText($CfgPath) -split "`r?`n")) {
         if ($l -match '^theme:\s*$') { $inTheme = $true; continue }
         if ($inTheme -and $l -match '^\S') { break }
-        if ($inTheme -and $l -match '^\s+(banana|potato):\s*(\S+)') { return $Matches[2] }
+        if ($inTheme -and $l -match '^\s+(banana|potato|default):\s*(\S+)') { return $Matches[2] }
     }
     return $null
 }
