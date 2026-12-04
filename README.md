@@ -128,6 +128,14 @@ Prefer to install it yourself instead of using the one-click `Install.bat`? No p
 
 Tested on Windows 11.
 
+## 🐞 Known issues
+
+These come from the theme engine itself (VoiceMeeter Chroma v0.3.1), not from the themes. When a fixed version comes out, VoiceMeeter Skins will be updated and the installer will let you know.
+
+- **Macro Buttons trigger:** with a trigger set on a strip (for example your mic on strip 1), it can sometimes miss or cut the sound. If you depend on it, press **Uninstall** until the fix is out.
+- **Voicemeeter (Standard):** not supported yet.
+- **`unable to apply scroll patch` in the log:** harmless, everything else works.
+
 ## 🎉 Enjoy!
 
 That's it. Pick a theme, hit **Apply**, and enjoy a mixer that finally looks like **your** setup. 🎧
