@@ -30,7 +30,7 @@ Download **[VoiceMeeterSkins.zip](https://github.com/br4a/voicemeeter-skins/rele
 
 ![Installer: pick a theme and press Apply](screenshots/installer_demo.gif)
 
-The installer sets up everything for you. Your original Voicemeeter files and settings are never changed, and **Restore original Voicemeeter** puts everything back.
+The installer sets up everything for you. Your original Voicemeeter files and settings are never changed, and **Uninstall** puts everything back.
 
 ### 🛠️ Make your own theme
 
@@ -68,16 +68,18 @@ Screenshots of every theme on both editions are in the [`screenshots`](screensho
 What the installer does:
 
 - Installs the theme engine for you (see [`vendor/vmchroma`](vendor/vmchroma)).
-- Creates themed copies next to Voicemeeter (`*_vmchroma.exe`) and points your Voicemeeter Start menu and desktop shortcuts to them. The original Voicemeeter files are never modified.
+- Creates themed copies next to Voicemeeter (`*_vmchroma.exe`) and points your Voicemeeter Start menu, desktop and "Run on Windows startup" entries to them. The original Voicemeeter files are never modified.
 - Copies the themes to your Documents folder (OneDrive included) and sets your choice in `vmchroma.yaml` (a backup is saved as `vmchroma.yaml.bak`).
 - Opens Voicemeeter again as a normal user.
 
-Run it again any time to switch themes. **Restore original Voicemeeter** points the shortcuts back to the normal Voicemeeter.
+Run it again any time to switch themes. **Uninstall** puts Voicemeeter back to normal and removes everything the installer added.
+
+🔄 **Updated Voicemeeter?** Open `Install.bat` again and press **Apply** once. The installer notices the new Voicemeeter version and tells you.
 
 > [!NOTE]
 > Extract the zip first. Running `Install.bat` from inside the zip window does not work.
 > Windows or your antivirus may warn you because the mod hooks into Voicemeeter to draw the theme. You can read [`VoicemeeterThemes.ps1`](installer/VoicemeeterThemes.ps1) before running it.
-> If Voicemeeter ever stops opening, press **Restore original Voicemeeter** and restart Windows.
+> If Voicemeeter ever stops opening, press **Uninstall** and restart Windows.
 
 
 ## 🔧 Manual install
