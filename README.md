@@ -82,6 +82,8 @@ Run it again any time to switch themes. **Restore original Voicemeeter** points 
 
 ## 🔧 Manual install
 
+Prefer to install it yourself instead of using the one-click `Install.bat`? No problem, you can do it by hand: 👇
+
 1. Install the [VoiceMeeter Chroma](https://github.com/emkaix/voicemeeter-chroma) mod by following its *Getting Started* steps.
 2. Download **[VoiceMeeterSkins.zip](https://github.com/br4a/voicemeeter-skins/releases/latest/download/VoiceMeeterSkins.zip)** and extract it.
 3. Open the `themes` folder inside it and copy the theme you want (for example `inferno`) to `C:\Users\<USER>\Documents\Voicemeeter\themes\`.
