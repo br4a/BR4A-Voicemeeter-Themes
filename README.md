@@ -130,9 +130,9 @@ Tested on Windows 11.
 
 ## 🐞 Known issues
 
-These come from the theme engine itself (VoiceMeeter Chroma v0.3.1), not from the themes. When a fixed version comes out, VoiceMeeter Skins will be updated and the installer will let you know.
+These come from the theme engine itself (VoiceMeeter Chroma v0.3.1, the latest version), not from the themes. There is no fixed version yet. If one comes out, VoiceMeeter Skins will be updated and the installer will let you know.
 
-- **Macro Buttons trigger:** with a trigger set on a strip (for example your mic on strip 1), it can sometimes miss or cut the sound. If you depend on it, press **Uninstall** until the fix is out.
+- **Macro Buttons trigger:** with a trigger set on a strip (for example your mic on strip 1), it can sometimes miss or cut the sound. If you depend on it, press **Uninstall** to go back to the normal Voicemeeter.
 - **Voicemeeter (Standard):** not supported yet.
 - **`unable to apply scroll patch` in the log:** harmless, everything else works.
 
