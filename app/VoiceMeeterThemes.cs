@@ -25,12 +25,12 @@ using Microsoft.Win32;
 [assembly: System.Reflection.AssemblyProduct("BR4A Themes")]
 [assembly: System.Reflection.AssemblyCompany("br4a")]
 [assembly: System.Reflection.AssemblyCopyright("(c) 2026 br4a - MIT License")]
-[assembly: System.Reflection.AssemblyVersion("1.2.0.0")]
-[assembly: System.Reflection.AssemblyFileVersion("1.2.0.0")]
+[assembly: System.Reflection.AssemblyVersion("1.2.1.0")]
+[assembly: System.Reflection.AssemblyFileVersion("1.2.1.0")]
 
 static class App
 {
-    public const string Version = "1.2.0";
+    public const string Version = "1.2.1";
     public const string Repo = "br4a/voicemeeter-themes";
     public const string RepoUrl = "https://github.com/br4a/voicemeeter-themes";
     // these can be changed from announcements.json in the repository (no app update needed)

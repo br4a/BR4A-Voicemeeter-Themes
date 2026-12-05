@@ -22,7 +22,7 @@ param(
     [switch]$Elevated
 )
 $ErrorActionPreference = 'Stop'
-$AppVersion  = '1.2.0'                                     # bump this with every release (tag v<AppVersion>)
+$AppVersion  = '1.2.1'                                     # bump this with every release (tag v<AppVersion>)
 $ReleaseRepo = 'br4a/voicemeeter-themes'
 $LogFile = Join-Path $env:TEMP 'VoicemeeterThemes_log.txt'
 trap {
@@ -91,7 +91,8 @@ function Get-RunningVm {
 }
 function Stop-Vm {
     $r = @(Get-RunningVm); $paths = @($r | ForEach-Object { ([IO.Path]::GetFileName($_.Path) -replace '_vmchroma', '') } | Select-Object -Unique)
-    $r | Stop-Process -Force -ErrorAction SilentlyContinue; if ($r) { Start-Sleep -Seconds 2 }
+    $r | Stop-Process -Force -ErrorAction SilentlyContinue
+    if ($r) { $r | Wait-Process -Timeout 10 -ErrorAction SilentlyContinue; Start-Sleep -Milliseconds 800 }   # wait until Voicemeeter has really closed
     return $paths
 }
 function Start-Vm($names, [switch]$Original) {
@@ -126,11 +127,20 @@ function Set-ThemeInConfig($name) {
     [IO.File]::WriteAllText($CfgPath, ($lines -join $nl), (New-Object Text.UTF8Encoding($false)))
 }
 $script:Report = { param($pct, $text) }          # progress callback; the window replaces it with a progress bar
+function Copy-Locked($src, $dst) {
+    # the same file is already there: nothing to do (also when Voicemeeter still holds it open)
+    try { if ((Test-Path -LiteralPath $dst) -and (Get-FileHash -LiteralPath $src).Hash -eq (Get-FileHash -LiteralPath $dst).Hash) { return } } catch {}
+    for ($i = 0; $i -lt 20; $i++) {
+        try { Copy-Item -LiteralPath $src $dst -Force; return }
+        catch { Start-Sleep -Milliseconds 500 }   # still in use for a moment after closing Voicemeeter
+    }
+    Copy-Item -LiteralPath $src $dst -Force
+}
 function Install-Patch {
     # Voicemeeter checks its own original .exe, so it is NEVER modified. Like the official VoiceMeeter Chroma
     # patcher, a patched copy "<name>_vmchroma.exe" is created next to it, and the shortcuts are pointed at it.
     [void](Restore-LegacyBackups)
-    foreach ($d in 'vmchroma32.dll', 'vmchroma64.dll') { Copy-Item (Join-Path $Vendor $d) (Join-Path $VoicemeeterDir $d) -Force }
+    foreach ($d in 'vmchroma32.dll', 'vmchroma64.dll') { Copy-Locked (Join-Path $Vendor $d) (Join-Path $VoicemeeterDir $d) }
     $i = 0
     foreach ($exe in $found) {
         & $script:Report (15 + [int](45 * $i / $found.Count)) "Installing VoiceMeeter Chroma ($($i + 1)/$($found.Count))..."; $i++
