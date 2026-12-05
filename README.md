@@ -161,6 +161,10 @@ These come from the theme engine itself (VoiceMeeter Chroma v0.3.1, the latest v
 
 - **`unable to apply scroll patch` in the log:** harmless, everything else works.
 
+This one comes from Voicemeeter itself:
+
+- **The same picture shows on all 5 channels (Customizer pictures):** this is how Voicemeeter itself works, not a bug in the Customizer. Voicemeeter draws every channel's pan panel from the picture of its mode, so all channels in **Voice** mode show the Voice picture. Right-click a channel's panel to switch it to **Position** or **Modulation** (up to 3 different pictures). A way to give each channel its own picture may come in a future update.
+
 ## 🎉 Enjoy!
 
 That's it. Pick a theme, hit **Apply**, and enjoy a mixer that finally looks like **your** setup. 🎧
