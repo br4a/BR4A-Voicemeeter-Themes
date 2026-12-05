@@ -24,12 +24,12 @@ using Microsoft.Win32;
 [assembly: System.Reflection.AssemblyProduct("VoiceMeeter Themes")]
 [assembly: System.Reflection.AssemblyCompany("br4a")]
 [assembly: System.Reflection.AssemblyCopyright("(c) 2026 br4a - MIT License")]
-[assembly: System.Reflection.AssemblyVersion("1.1.0.0")]
-[assembly: System.Reflection.AssemblyFileVersion("1.1.0.0")]
+[assembly: System.Reflection.AssemblyVersion("1.1.1.0")]
+[assembly: System.Reflection.AssemblyFileVersion("1.1.1.0")]
 
 static class App
 {
-    public const string Version = "1.1.0";
+    public const string Version = "1.1.1";
     public const string Repo = "br4a/voicemeeter-themes";
     public const string RepoUrl = "https://github.com/br4a/voicemeeter-themes";
     public const string CustomizerUrl = "https://br4a.github.io/voicemeeter-customizer/";
@@ -39,6 +39,8 @@ static class App
     public static readonly string[] Builtin = { "inferno", "crimson_night", "ronin", "midnight_ocean", "toxic", "synthwave",
                                                 "gold_rush", "arctic", "sakura", "amethyst", "ember", "mono", "catppuccin_mocha" };
 
+    public static string SelectOnStart; public static bool Installed, Updated;
+
     [STAThread]
     static void Main()
     {
@@ -46,7 +48,32 @@ static class App
         Application.SetCompatibleTextRenderingDefault(false);
         Application.ThreadException += (s, e) => Fail(e.Exception);
         AppDomain.CurrentDomain.UnhandledException += (s, e) => Fail(e.ExceptionObject as Exception);
+        string[] a = Environment.GetCommandLineArgs();
+        SelectOnStart = Arg(a, "--select"); Installed = a.Contains("--installed"); Updated = a.Contains("--updated");
+        string cleanup = Arg(a, "--cleanup"), here = AppDomain.CurrentDomain.BaseDirectory;
+        if (Setup.IsInstalled(here))
+        {
+            try { File.Delete(Setup.Exe + ".old"); } catch { }
+            if (cleanup != null) Setup.CleanupLater(cleanup);
+        }
+        else if (Setup.IsPackage(here))
+        {
+            // first start from the extracted zip: install into the user's programs folder, add shortcuts, start from there
+            try
+            {
+                string own = Setup.OwnTheme(here);
+                Setup.CopyPackage(here); Setup.Shortcuts();
+                Process.Start(Setup.Exe, "--installed --cleanup \"" + here.TrimEnd('\\') + "\"" + (own != null ? " --select \"" + own + "\"" : ""));
+                return;
+            }
+            catch (Exception ex) { Log(ex); }   // could not install: just run from here
+        }
         try { Application.Run(new MainForm()); } catch (Exception ex) { Fail(ex); }
+    }
+    static string Arg(string[] a, string name) { int i = Array.IndexOf(a, name); return i >= 0 && i + 1 < a.Length ? a[i + 1] : null; }
+    public static void Log(Exception ex)
+    {
+        try { File.AppendAllText(Path.Combine(Path.GetTempPath(), "VoiceMeeterThemes_app_log.txt"), DateTime.Now.ToString("s") + " " + ex + Environment.NewLine); } catch { }
     }
     static void Fail(Exception ex)
     {
@@ -60,6 +87,106 @@ static class App
         return System.Globalization.CultureInfo.InvariantCulture.TextInfo.ToTitleCase(name.Replace('_', ' '));
     }
     public static void Open(string url) { try { Process.Start(url); } catch { } }
+}
+
+// ---------- install into %LOCALAPPDATA%\Programs, shortcuts, self-update ----------
+static class Setup
+{
+    public static readonly string InstallDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs", "VoiceMeeterThemes");
+    public static string Exe { get { return Path.Combine(InstallDir, "VoiceMeeterThemes.exe"); } }
+    public static string MyThemes { get { return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "Voicemeeter", "themes"); } }
+    static string Norm(string p) { return Path.GetFullPath(p).TrimEnd('\\'); }
+    public static bool IsInstalled(string dir) { return string.Equals(Norm(dir), Norm(InstallDir), StringComparison.OrdinalIgnoreCase); }
+    // an extracted VoiceMeeter Themes / Customizer download (never the source repository)
+    public static bool IsPackage(string dir)
+    {
+        return File.Exists(Path.Combine(dir, "VoiceMeeterThemes.exe")) && File.Exists(Path.Combine(dir, "installer", "VoicemeeterThemes.ps1"))
+            && !Directory.Exists(Path.Combine(dir, ".git")) && !Directory.Exists(Path.Combine(dir, "app"));
+    }
+    public static string OwnTheme(string dir)   // the theme a VoiceMeeter Customizer download brings
+    {
+        string th = Path.Combine(dir, "themes"); if (!Directory.Exists(th)) return null;
+        return Directory.GetDirectories(th).Select(Path.GetFileName).FirstOrDefault(n => Array.IndexOf(App.Builtin, n.ToLowerInvariant()) < 0);
+    }
+    static Version FileVer(string exe) { try { return Version.Parse(FileVersionInfo.GetVersionInfo(exe).FileVersion); } catch { return new Version(0, 0); } }
+    public static void CopyPackage(string src)
+    {
+        Directory.CreateDirectory(InstallDir);
+        // never put an older app over a newer one (e.g. an old Customizer download); the themes are still added
+        bool program = !File.Exists(Exe) || FileVer(Path.Combine(src, "VoiceMeeterThemes.exe")) >= FileVer(Exe);
+        if (program)
+        {
+            foreach (string name in new[] { "VoiceMeeterThemes.exe", "Install.bat", "LICENSE.txt", "NOTICE.md" })
+            {
+                string f = Path.Combine(src, name), dst = Path.Combine(InstallDir, name); if (!File.Exists(f)) continue;
+                if (name == "VoiceMeeterThemes.exe" && File.Exists(dst))   // a running exe can be renamed, not overwritten
+                {
+                    try { if (File.Exists(dst + ".old")) File.Delete(dst + ".old"); } catch { }
+                    try { File.Move(dst, dst + ".old"); } catch { }
+                }
+                File.Copy(f, dst, true);
+            }
+            CopyDir(Path.Combine(src, "installer"), Path.Combine(InstallDir, "installer"));
+            CopyDir(Path.Combine(src, "vendor"), Path.Combine(InstallDir, "vendor"));
+        }
+        string th = Path.Combine(src, "themes"); if (!Directory.Exists(th)) return;
+        foreach (string d in Directory.GetDirectories(th))
+        {
+            string n = Path.GetFileName(d);
+            if (Array.IndexOf(App.Builtin, n.ToLowerInvariant()) >= 0) CopyDir(d, Path.Combine(InstallDir, "themes", n));
+            else
+            {   // your own theme goes to "My themes"
+                CopyDir(d, Path.Combine(MyThemes, n));
+                string jpg = Path.Combine(src, "installer", "thumbs", n + ".jpg");
+                if (File.Exists(jpg)) File.Copy(jpg, Path.Combine(MyThemes, n, "preview.jpg"), true);
+            }
+        }
+    }
+    static void CopyDir(string src, string dst)
+    {
+        if (!Directory.Exists(src)) return;
+        Directory.CreateDirectory(dst);
+        foreach (string f in Directory.GetFiles(src)) File.Copy(f, Path.Combine(dst, Path.GetFileName(f)), true);
+        foreach (string d in Directory.GetDirectories(src)) CopyDir(d, Path.Combine(dst, Path.GetFileName(d)));
+    }
+    public static void Shortcuts()
+    {
+        foreach (string folder in new[] { Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), Environment.GetFolderPath(Environment.SpecialFolder.Programs) })
+        {
+            try
+            {
+                Type t = Type.GetTypeFromProgID("WScript.Shell"); object sh = Activator.CreateInstance(t);
+                object lnk = t.InvokeMember("CreateShortcut", System.Reflection.BindingFlags.InvokeMethod, null, sh, new object[] { Path.Combine(folder, "VoiceMeeter Themes.lnk") });
+                Type lt = lnk.GetType(); var set = System.Reflection.BindingFlags.SetProperty;
+                lt.InvokeMember("TargetPath", set, null, lnk, new object[] { Exe });
+                lt.InvokeMember("WorkingDirectory", set, null, lnk, new object[] { InstallDir });
+                lt.InvokeMember("IconLocation", set, null, lnk, new object[] { Exe + ",0" });
+                lt.InvokeMember("Description", set, null, lnk, new object[] { "VoiceMeeter Themes by br4a" });
+                lt.InvokeMember("Save", System.Reflection.BindingFlags.InvokeMethod, null, lnk, null);
+            }
+            catch (Exception ex) { App.Log(ex); }
+        }
+    }
+    // remove the folder the zip was extracted to, once the copy that ran from it has closed
+    public static void CleanupLater(string dir)
+    {
+        if (string.IsNullOrEmpty(dir) || !Directory.Exists(dir) || IsInstalled(dir) || !IsPackage(dir)) return;
+        new Thread(() =>
+        {
+            for (int i = 0; i < 40; i++)
+            {
+                try { Directory.Delete(dir, true); break; } catch { Thread.Sleep(250); }
+            }
+            // "Extract All" makes VoiceMeeterThemes\VoiceMeeterThemes: remove the empty outer folder too
+            string parent = Path.GetDirectoryName(dir.TrimEnd('\\'));
+            if (parent != null && Path.GetFileName(parent).StartsWith("VoiceMeeterThemes", StringComparison.OrdinalIgnoreCase))
+                for (int i = 0; i < 20; i++)
+                {
+                    try { if (!Directory.Exists(parent)) break; if (!Directory.EnumerateFileSystemEntries(parent).Any()) { Directory.Delete(parent); break; } } catch { }
+                    Thread.Sleep(250);   // the inner folder can take a moment to disappear
+                }
+        }) { IsBackground = false }.Start();
+    }
 }
 
 // ---------- look: soft colours, rounded shapes, glow ----------
@@ -334,7 +461,7 @@ class MainForm : Form
     readonly Panel bar, fill, news;
     readonly Dictionary<string, Tile> cards = new Dictionary<string, Tile>();
     List<ThemeInfo> catalog = new List<ThemeInfo>();
-    bool showMine; string selected, current, vmDir, newsLink, newsId;
+    bool showMine; string selected, current, vmDir, newsLink, newsId, updateZip;
 
     public MainForm()
     {
@@ -365,7 +492,7 @@ class MainForm : Form
         newsText = new Label { Location = new Point(12, 4), Size = new Size(312, 32), ForeColor = UI.Text, Font = new Font("Segoe UI Semibold", 9f), TextAlign = ContentAlignment.MiddleLeft, UseMnemonic = false };
         newsBtn = new RoundButton { Text = "Open", Location = new Point(330, 5), Size = new Size(104, 30), Fill = UI.Blue, Font = new Font("Segoe UI Semibold", 9f), Radius = 8 };
         newsClose = new RoundButton { Text = "\u2715", Location = new Point(440, 5), Size = new Size(30, 30), Fill = Color.FromArgb(40, 44, 80), Font = new Font("Segoe UI", 8.5f), Radius = 8 };
-        newsBtn.Click += (s, e) => { if (newsLink != null) App.Open(newsLink); };
+        newsBtn.Click += (s, e) => { if (updateZip != null) StartUpdate(); else if (newsLink != null) App.Open(newsLink); };
         newsClose.Click += (s, e) => { news.Visible = false; if (newsId != null) Remember(newsId); };
         news.Controls.AddRange(new Control[] { newsText, newsBtn, newsClose }); Controls.Add(news); news.BringToFront();
 
@@ -396,10 +523,14 @@ class MainForm : Form
         // start on "My themes" when this package brings your own theme (VoiceMeeter Customizer download) or yours is on
         ThemeInfo packMine = catalog.FirstOrDefault(t => t.Mine && t.Dir.StartsWith(PackThemes, StringComparison.OrdinalIgnoreCase));
         ThemeInfo cur = catalog.FirstOrDefault(t => t.Name == current);
-        if (packMine != null) { ShowTab(true); Pick(packMine.Name); }
+        ThemeInfo asked = App.SelectOnStart == null ? null : catalog.FirstOrDefault(t => t.Name == App.SelectOnStart);
+        if (asked != null) { ShowTab(asked.Mine); Pick(asked.Name); }
+        else if (packMine != null) { ShowTab(true); Pick(packMine.Name); }
         else if (cur != null) { ShowTab(cur.Mine); Pick(cur.Name); }
         else ShowTab(false);
         tabs.Select(showMine ? 1 : 0, false);
+        if (App.Installed) { status.ForeColor = UI.Green; status.Text = "Installed! Open VoiceMeeter Themes any time from your Desktop or the Start menu."; }
+        if (App.Updated) { status.ForeColor = UI.Green; status.Text = "Updated to v" + App.Version + ". Enjoy!"; }
 
         // fade in, then look for updates / news
         var fade = new System.Windows.Forms.Timer { Interval = 15 };
@@ -732,8 +863,14 @@ class MainForm : Form
                     Version latest; string tag = Regex.Replace(Regex.Replace((string)rel["tag_name"], "^[vV]", ""), "[^0-9.].*$", "");
                     if (Version.TryParse(tag, out latest) && latest > Version.Parse(App.Version))
                     {
-                        string url = (string)rel["html_url"];
-                        BeginInvoke(new Action(() => ShowNews("New version v" + tag + " is out! You have v" + App.Version + ".", "Download", url, null, Color.FromArgb(52, 44, 16), UI.Gold)));
+                        string url = (string)rel["html_url"], zip = null;
+                        var assets = rel.ContainsKey("assets") ? rel["assets"] as System.Collections.ArrayList : null;
+                        if (assets != null) foreach (Dictionary<string, object> a in assets) if (Get(a, "name") == "VoiceMeeterThemes.zip") zip = Get(a, "browser_download_url");
+                        BeginInvoke(new Action(() =>
+                        {
+                            ShowNews("New version v" + tag + " is out! You have v" + App.Version + ".", zip != null ? "Update now" : "Download", url, null, Color.FromArgb(52, 44, 16), UI.Gold);
+                            updateZip = zip;
+                        }));
                         return;   // the update is the most important message
                     }
                 }
@@ -756,6 +893,38 @@ class MainForm : Form
             }
         }
         catch { }   // offline: no banner
+    }
+    // download the new version, put it over this one and restart (no browser, no zip to extract)
+    void StartUpdate()
+    {
+        newsBtn.Enabled = false; newsClose.Enabled = false; newsText.Text = "Downloading the update... 0%";
+        string tmp = Path.Combine(Path.GetTempPath(), "vmt_update_" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(tmp); string zip = Path.Combine(tmp, "VoiceMeeterThemes.zip");
+        var wc = new WebClient(); wc.Headers[HttpRequestHeader.UserAgent] = "VoiceMeeterThemes-App";
+        wc.DownloadProgressChanged += (s, e) => newsText.Text = "Downloading the update... " + e.ProgressPercentage + "%";
+        wc.DownloadFileCompleted += (s, e) =>
+        {
+            wc.Dispose();
+            try
+            {
+                if (e.Error != null) throw e.Error;
+                newsText.Text = "Installing the update..."; Application.DoEvents();
+                string ex = Path.Combine(tmp, "x"); ZipFile.ExtractToDirectory(zip, ex);
+                string pkg = Directory.GetFiles(ex, "VoiceMeeterThemes.exe", SearchOption.AllDirectories).Select(Path.GetDirectoryName).FirstOrDefault();
+                if (pkg == null) throw new Exception("The update file looks wrong.");
+                Setup.CopyPackage(pkg); Setup.Shortcuts();
+                string here = AppDomain.CurrentDomain.BaseDirectory;
+                string clean = !Setup.IsInstalled(here) && Setup.IsPackage(here) ? " --cleanup \"" + here.TrimEnd('\\') + "\"" : "";
+                Process.Start(Setup.Exe, "--updated" + clean + (selected != null ? " --select \"" + selected + "\"" : ""));
+                Close();
+            }
+            catch (Exception err)
+            {
+                App.Log(err); newsBtn.Enabled = newsClose.Enabled = true; updateZip = null; newsBtn.Text = "Download";
+                newsText.Text = "Could not update automatically. Download it here:";
+            }
+        };
+        wc.DownloadFileAsync(new Uri(updateZip), zip);
     }
     static string Get(Dictionary<string, object> m, string k) { object v; return m.TryGetValue(k, out v) && v != null ? v.ToString() : null; }
     void ShowNews(string text, string button, string link, string id, Color back, Color btnColor)
