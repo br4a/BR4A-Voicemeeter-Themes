@@ -16,7 +16,7 @@ function Finish($code) { Write-Host ''; Write-Host '  Press any key to close...'
 
 Write-Host ''
 Write-Host '  VoiceMeeter Themes - Installer' -ForegroundColor White
-Write-Host '  by br4a  |  github.com/br4a/Br-voicemeeter-themes' -ForegroundColor DarkGray
+Write-Host '  by br4a  |  github.com/br4a/BR4A-Voicemeeter-Themes' -ForegroundColor DarkGray
 Write-Host ''
 
 # 1. Locate Voicemeeter Chroma config

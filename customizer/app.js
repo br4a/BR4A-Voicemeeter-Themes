@@ -45,7 +45,7 @@ const SLOTS = [
   { key: "teal",      label: "Extra accent",      group: "accent", hint: "Mono, K-buttons, small details" },
 ];
 
-// presets = the 12 themes from github.com/br4a/Br-voicemeeter-themes
+// presets = the 12 themes from github.com/br4a/BR4A-Voicemeeter-Themes
 const PRESETS = {
   original:       ["Voicemeeter original", "#2c3d4d", "#3e5466", "#dfe6ec", "#70c399", "#f8634d", "#f8a04d", "#68e6fa", "#70c399", "#5f707c", "round", 0],
   inferno:        ["Inferno",        "#0a0a0a", "#262626", "#ececec", "#ff1a3c", "#ff4d6d", "#ff7a1a", "#f2f2f2", "#ff1a3c", "#b3001b", "square", 4],
@@ -276,7 +276,7 @@ function buildYaml(template, s, eng) {
     return `${n}:${sp}"${v}"`;
   });
   y = y.replace('"#6f8ca0": *surface2', `"#6f8ca0": "${rgb2hex(eng.at(0.3 + 0.5 * s.labels / 100))}"`);
-  return `# Made with VoiceMeeter Customizer - https://github.com/br4a/Br-voicemeeter-themes\n` + y;
+  return `# Made with VoiceMeeter Customizer - https://github.com/br4a/BR4A-Voicemeeter-Themes\n` + y;
 }
 
 // ---------- BMP (24-bit) + ZIP (stored) writers ----------
@@ -474,7 +474,7 @@ Everything is included (the VoiceMeeter Chroma mod too). Your original Voicemeet
 and "Uninstall" puts everything back. Your theme stays in "My themes" for next time.
 
 Want to show it? Press "Share my theme" in the app and post it on the community page:
-https://github.com/br4a/Br-voicemeeter-themes/discussions/categories/show-and-tell
+https://github.com/br4a/BR4A-Voicemeeter-Themes/discussions/categories/show-and-tell
 
 Made with VoiceMeeter Customizer by br4a - https://github.com/br4a
 `) });
@@ -507,7 +507,7 @@ async function sendToApp() {
     try { await post(); return done(); } catch (e) {}
   }
   btn.disabled = false; btn.textContent = "Add to BR4A Themes";
-  say(`Couldn't reach BR4A Themes. Don't have it yet? <a href="https://github.com/br4a/Br-voicemeeter-themes/releases/latest" target="_blank" rel="noopener">Get BR4A Themes</a> (free), then try again. Or use <b>Download zip instead</b>.`, "bad");
+  say(`Couldn't reach BR4A Themes. Don't have it yet? <a href="https://github.com/br4a/BR4A-Voicemeeter-Themes/releases/latest" target="_blank" rel="noopener">Get BR4A Themes</a> (free), then try again. Or use <b>Download zip instead</b>.`, "bad");
 }
 
 function buildUI() {
