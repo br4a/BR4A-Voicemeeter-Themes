@@ -34,11 +34,19 @@ The installer sets up everything for you. Your original Voicemeeter files and se
 
 ### 🛠️ Make your own theme
 
-Want your own colours? Use **[VoiceMeeter Customizer](https://br4a.github.io/voicemeeter-customizer/)**: pick every colour, choose round or square knobs, preview it on **your own Voicemeeter** (just paste a screenshot) and download your theme for Banana and Potato. No install, it runs in your browser.
+Want your own colours? Use **[VoiceMeeter Customizer](https://br4a.github.io/voicemeeter-customizer/)**: pick every colour, choose round or square knobs, add your own pictures, preview it on **your own Voicemeeter** (just paste a screenshot) and download your theme for Banana and Potato. No install, it runs in your browser.
 
 Prefer to use it offline? Download **[VoiceMeeterCustomizer.zip](https://github.com/br4a/voicemeeter-customizer/releases/latest/download/VoiceMeeterCustomizer.zip)**, extract it and open `index.html`.
 
 [![VoiceMeeter Customizer](https://raw.githubusercontent.com/br4a/voicemeeter-customizer/main/docs/demo.gif)](https://br4a.github.io/voicemeeter-customizer/)
+
+Add your own pictures too: click **+ Add image** or **+ Add banner** right on the preview.
+
+![Add your own pictures](https://raw.githubusercontent.com/br4a/voicemeeter-customizer/main/docs/pictures.gif)
+
+Voicemeeter shows the **Voice** picture on every channel. **Right-click** a channel's panel in Voicemeeter to switch it to **Position** or **Modulation** and show a different picture.
+
+![Right-click the panel to change the picture](https://raw.githubusercontent.com/br4a/voicemeeter-customizer/main/docs/right_click.gif)
 
 ## 🎨 Themes
 
@@ -141,6 +149,9 @@ Tested on Windows 11, on the latest Voicemeeter versions.
 > - Very old Windows 10 versions that were never updated may not run the installer. Update Windows first.
 >
 > If something doesn't work, press **Uninstall** to put everything back and [open an issue](../../issues) so it can be fixed.
+
+> [!NOTE]
+> **Where is your Voicemeeter?** The installer finds Voicemeeter in its default folder (`C:\Program Files (x86)\VB\Voicemeeter`) or in the folder you picked when you installed it. It can't find it if you **moved** the Voicemeeter folder yourself after installing, or if you use a **portable copy** (copied, not installed). In that case, install Voicemeeter again in the folder you want.
 
 ## 🐞 Known issues
 
