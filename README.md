@@ -8,6 +8,7 @@
   <img src="https://img.shields.io/badge/install-one%20click-39ff14?style=for-the-badge&labelColor=1a1a1a" alt="One-click install">
   <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-3ea6ff?style=for-the-badge" alt="Windows 10 and 11">
   <img src="https://img.shields.io/badge/license-MIT-e8b923?style=for-the-badge" alt="MIT">
+  <a href="https://github.com/br4a/voicemeeter-themes/discussions/categories/show-and-tell"><img src="https://img.shields.io/badge/community-themes-46c48c?style=for-the-badge" alt="Community themes"></a>
 </p>
 
 <h3 align="center">Tired of the same old blue mixer? 💙 ➜ 🔥<br>Give your Voicemeeter some personality.</h3>
@@ -31,6 +32,9 @@ Download **[VoiceMeeterThemes.zip](https://github.com/br4a/voicemeeter-themes/re
 ![Installer: pick a theme and press Apply](screenshots/installer_demo.gif)
 
 The app sets up everything for you. Your original Voicemeeter files and settings are never changed, and **Uninstall** puts everything back.
+
+<h3 align="center">🌍 <a href="https://github.com/br4a/voicemeeter-themes/discussions/categories/show-and-tell">Community themes</a>: find themes people made, and share yours</h3>
+<p align="center">The project is brand new, so there may not be many themes there yet.<br>Didn't find one you like? Make your own and be one of the first to share it! :)</p>
 
 ### 📱 The app: BR4A Themes
 
@@ -89,6 +93,9 @@ Screenshots of every theme on both editions are in the [`screenshots`](screensho
 ## 🌍 Community themes
 
 <h3 align="center">👉 <a href="https://github.com/br4a/voicemeeter-themes/discussions/categories/show-and-tell">See the themes people shared</a></h3>
+
+> [!TIP]
+> The project is brand new, so you may not find many themes there yet. That's your chance: make one in [VoiceMeeter Customizer](https://br4a.github.io/voicemeeter-customizer/), share it, and help other people find a look they love! :)
 
 - **Get a theme:** download its `.zip` from the post, open the app > **My themes** > **Add theme**, then press **Apply**.
 - **Share yours:** apply your theme in the app and press **Share my theme**. The app copies a picture of your theme, puts the theme file on your Desktop and opens the post with its name and colours already filled in. Paste the picture, drop the file, and post. (You need a free GitHub account.)
