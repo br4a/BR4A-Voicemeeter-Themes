@@ -46,12 +46,13 @@ Voicemeeter shows the **Voice** picture on every channel. **Right-click** a chan
 
 ![Right-click the panel to change the picture](https://raw.githubusercontent.com/br4a/voicemeeter-customizer/main/docs/right_click.gif)
 
+<h2 align="center">👉 <a href="https://github.com/br4a/voicemeeter-customizer">Get VoiceMeeter Customizer here</a></h2>
+<p align="center"><b>Use it online or download it from its page:</b><br><a href="https://github.com/br4a/voicemeeter-customizer">github.com/br4a/voicemeeter-customizer</a></p>
+
 > [!IMPORTANT]
 > **Known issue: the same picture shows on all 5 channels.** This is how Voicemeeter itself works, not a bug in the Customizer. Voicemeeter draws every channel's pan panel from the picture of its mode, so all channels in **Voice** mode show the Voice picture.
 > **Right-click** a channel's panel in Voicemeeter to switch it to **Position** or **Modulation** and show a different picture (up to 3 different pictures).
 > A way to give each channel its own picture may come in a future update.
-
-👉 Want to make or edit your own theme? Everything is on the **[VoiceMeeter Customizer page](https://github.com/br4a/voicemeeter-customizer)**: how it works, the downloads and the updates.
 
 ## 🎨 Themes
 
