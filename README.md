@@ -32,7 +32,7 @@ Download **[VoiceMeeterThemes.zip](https://github.com/br4a/voicemeeter-themes/re
 
 The app sets up everything for you. Your original Voicemeeter files and settings are never changed, and **Uninstall** puts everything back.
 
-### 📱 The app
+### 📱 The app: BR4A Themes
 
 - **Ready themes:** all the themes above, one click to apply.
 - **My themes:** every theme you made or added, kept for next time.

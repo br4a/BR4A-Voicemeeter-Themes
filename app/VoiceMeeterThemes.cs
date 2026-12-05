@@ -20,16 +20,16 @@ using System.Web.Script.Serialization;
 using System.Windows.Forms;
 using Microsoft.Win32;
 
-[assembly: System.Reflection.AssemblyTitle("VoiceMeeter Themes")]
-[assembly: System.Reflection.AssemblyProduct("VoiceMeeter Themes")]
+[assembly: System.Reflection.AssemblyTitle("BR4A Themes")]
+[assembly: System.Reflection.AssemblyProduct("BR4A Themes")]
 [assembly: System.Reflection.AssemblyCompany("br4a")]
 [assembly: System.Reflection.AssemblyCopyright("(c) 2026 br4a - MIT License")]
-[assembly: System.Reflection.AssemblyVersion("1.1.2.0")]
-[assembly: System.Reflection.AssemblyFileVersion("1.1.2.0")]
+[assembly: System.Reflection.AssemblyVersion("1.1.3.0")]
+[assembly: System.Reflection.AssemblyFileVersion("1.1.3.0")]
 
 static class App
 {
-    public const string Version = "1.1.2";
+    public const string Version = "1.1.3";
     public const string Repo = "br4a/voicemeeter-themes";
     public const string RepoUrl = "https://github.com/br4a/voicemeeter-themes";
     public const string CustomizerUrl = "https://br4a.github.io/voicemeeter-customizer/";
@@ -81,7 +81,7 @@ static class App
         string log = Path.Combine(Path.GetTempPath(), "VoiceMeeterThemes_app_log.txt");
         try { File.AppendAllText(log, DateTime.Now.ToString("s") + " " + ex + Environment.NewLine); } catch { }
         MessageBox.Show("Something went wrong:\n\n" + (ex == null ? "unknown error" : ex.Message) + "\n\nDetails saved to:\n" + log,
-                        "VoiceMeeter Themes", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                        "BR4A Themes", MessageBoxButtons.OK, MessageBoxIcon.Error);
     }
     public static string Title(string name)
     {
@@ -154,15 +154,16 @@ static class Setup
     {
         foreach (string folder in new[] { Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), Environment.GetFolderPath(Environment.SpecialFolder.Programs) })
         {
+            try { File.Delete(Path.Combine(folder, "VoiceMeeter Themes.lnk")); } catch { }   // the old name
             try
             {
                 Type t = Type.GetTypeFromProgID("WScript.Shell"); object sh = Activator.CreateInstance(t);
-                object lnk = t.InvokeMember("CreateShortcut", System.Reflection.BindingFlags.InvokeMethod, null, sh, new object[] { Path.Combine(folder, "VoiceMeeter Themes.lnk") });
+                object lnk = t.InvokeMember("CreateShortcut", System.Reflection.BindingFlags.InvokeMethod, null, sh, new object[] { Path.Combine(folder, "BR4A Themes.lnk") });
                 Type lt = lnk.GetType(); var set = System.Reflection.BindingFlags.SetProperty;
                 lt.InvokeMember("TargetPath", set, null, lnk, new object[] { Exe });
                 lt.InvokeMember("WorkingDirectory", set, null, lnk, new object[] { InstallDir });
                 lt.InvokeMember("IconLocation", set, null, lnk, new object[] { Exe + ",0" });
-                lt.InvokeMember("Description", set, null, lnk, new object[] { "VoiceMeeter Themes by br4a" });
+                lt.InvokeMember("Description", set, null, lnk, new object[] { "BR4A Themes by br4a" });
                 lt.InvokeMember("Save", System.Reflection.BindingFlags.InvokeMethod, null, lnk, null);
             }
             catch (Exception ex) { App.Log(ex); }
@@ -358,6 +359,30 @@ class LinkChip : Smooth
     protected override void Dispose(bool d) { if (d) back.Dispose(); base.Dispose(d); }
 }
 
+// red caution box: this is not an official VB-Audio product
+class Caution : Control
+{
+    public Caution() { SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.UserPaint, true); }
+    protected override void OnPaint(PaintEventArgs e)
+    {
+        var g = e.Graphics; g.SmoothingMode = SmoothingMode.AntiAlias; g.Clear(Parent.BackColor);
+        using (var p = UI.Round(new RectangleF(0.5f, 0.5f, Width - 1.5f, Height - 1.5f), 7))
+        {
+            using (var br = new SolidBrush(UI.Alpha(UI.Red, 34))) g.FillPath(br, p);
+            using (var pen = new Pen(UI.Alpha(UI.Red, 170), 1.2f)) g.DrawPath(pen, p);
+        }
+        float cx = 15, cy = Height / 2f;   // warning triangle
+        using (var tri = new GraphicsPath())
+        {
+            tri.AddPolygon(new[] { new PointF(cx, cy - 7), new PointF(cx + 7.5f, cy + 6), new PointF(cx - 7.5f, cy + 6) });
+            using (var br = new SolidBrush(UI.Red)) g.FillPath(br, tri);
+        }
+        using (var pen = new Pen(Color.White, 1.6f) { StartCap = LineCap.Round, EndCap = LineCap.Round }) g.DrawLine(pen, cx, cy - 2.5f, cx, cy + 1.5f);
+        using (var br = new SolidBrush(Color.White)) g.FillEllipse(br, cx - 0.9f, cy + 3f, 1.8f, 1.8f);
+        TextRenderer.DrawText(g, Text, Font, new Rectangle(30, 0, Width - 34, Height), Color.FromArgb(255, 170, 180), TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix);
+    }
+}
+
 // two tabs with a highlight that slides between them
 class Tabs : Smooth
 {
@@ -502,16 +527,17 @@ class MainForm : Form
 
     public MainForm()
     {
-        Text = "VoiceMeeter Themes  -  by br4a"; BackColor = UI.Bg; ForeColor = UI.Text; DoubleBuffered = true;
+        Text = "BR4A Themes  -  by br4a"; BackColor = UI.Bg; ForeColor = UI.Text; DoubleBuffered = true;
         StartPosition = FormStartPosition.CenterScreen; FormBorderStyle = FormBorderStyle.FixedSingle; MaximizeBox = false;
-        ClientSize = new Size(1010, 690); Font = new Font("Segoe UI", 10f); Opacity = 0;
+        ClientSize = new Size(1010, 704); Font = new Font("Segoe UI", 10f); Opacity = 0;
         try { Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); } catch { }
         AllowDrop = true; DragEnter += OnDragEnter; DragDrop += OnDragDrop;
 
-        Controls.Add(new Label { Text = "VoiceMeeter Themes", Font = new Font("Segoe UI Semibold", 17f), Location = new Point(22, 12), AutoSize = true, ForeColor = UI.Text });
-        var gh = new LinkChip { Kind = "github", Label = "by br4a", Location = new Point(270, 19), Size = new Size(98, 26), Font = new Font("Segoe UI Semibold", 9.5f) };
+        var head = new Label { Text = "BR4A Themes", Font = new Font("Segoe UI Semibold", 17f), Location = new Point(22, 12), AutoSize = true, ForeColor = UI.Text };
+        Controls.Add(head); int hx = 22 + head.PreferredWidth + 14;
+        var gh = new LinkChip { Kind = "github", Label = "by br4a", Location = new Point(hx, 19), Size = new Size(98, 26), Font = new Font("Segoe UI Semibold", 9.5f) };
         gh.Click += (s, e) => App.Open("https://github.com/br4a");
-        var dc = new LinkChip { Kind = "discord", Label = "eightevils", Location = new Point(374, 19), Size = new Size(118, 26), Font = new Font("Segoe UI Semibold", 9.5f) };
+        var dc = new LinkChip { Kind = "discord", Label = "eightevils", Location = new Point(hx + 104, 19), Size = new Size(118, 26), Font = new Font("Segoe UI Semibold", 9.5f) };
         dc.Click += (s, e) => { try { Clipboard.SetText("eightevils"); dc.Flash("Copied!"); } catch { } };
         new ToolTip().SetToolTip(gh, "github.com/br4a"); new ToolTip().SetToolTip(dc, "Discord: eightevils (click to copy)");
         Controls.AddRange(new Control[] { gh, dc });
@@ -538,6 +564,7 @@ class MainForm : Form
         status = new Label { Location = new Point(24, 620), Size = new Size(330, 44), ForeColor = UI.Muted, Font = new Font("Segoe UI", 9.5f), UseMnemonic = false,
                              Text = "Voicemeeter restarts for a few seconds when you apply a theme." };
         Controls.Add(status);
+        Controls.Add(new Caution { Text = "Unofficial tool by br4a. Not made by or affiliated with VB-Audio.", Location = new Point(24, 670), Size = new Size(470, 26), Font = new Font("Segoe UI Semibold", 8.5f) });
 
         btnShare = new RoundButton { Text = "Share my theme", Sub = "Let everyone use your design ✨", Location = new Point(362, 620), Size = new Size(220, 44), Fill = UI.Bg, Border = UI.Blue, Font = new Font("Segoe UI Semibold", 10f), Visible = false };
         btnShare.Click += (s, e) => Share(selected);
@@ -566,7 +593,7 @@ class MainForm : Form
         else if (cur != null) { ShowTab(cur.Mine); Pick(cur.Name); }
         else ShowTab(false);
         tabs.Select(showMine ? 1 : 0, false);
-        if (App.Installed) { status.ForeColor = UI.Green; status.Text = "Installed! Open VoiceMeeter Themes any time from your Desktop or the Start menu."; }
+        if (App.Installed) { status.ForeColor = UI.Green; status.Text = "Installed! Open BR4A Themes any time from your Desktop or the Start menu."; }
         if (App.Updated) { status.ForeColor = UI.Green; status.Text = "Updated to v" + App.Version + ". Enjoy!"; }
 
         // fade in, then look for updates / news
@@ -667,7 +694,7 @@ class MainForm : Form
         var shown = catalog.Where(t => t.Mine == mine).ToList();
         foreach (var t in shown) flow.Controls.Add(ThemeTile(t));
         if (!mine && shown.Count == 0)
-            flow.Controls.Add(ActionTile("down", "Get the ready themes", "Download VoiceMeeter Themes", UI.Red, () => App.Open(App.RepoUrl + "/releases/latest")));
+            flow.Controls.Add(ActionTile("down", "Get the ready themes", "Download BR4A Themes", UI.Red, () => App.Open(App.RepoUrl + "/releases/latest")));
         flow.ResumeLayout();
         if (selected != null && cards.ContainsKey(selected)) Pick(selected); else { selected = null; UpdateButtons(); }
     }
@@ -738,13 +765,13 @@ class MainForm : Form
             btnRestore.Enabled = true;
         }
         catch (OperationCanceledException) { }
-        catch (Exception ex) { SetBusy(false, "Something went wrong. Nothing else was changed."); status.ForeColor = UI.Red; MessageBox.Show(ex.Message, "VoiceMeeter Themes", MessageBoxButtons.OK, MessageBoxIcon.Error); }
+        catch (Exception ex) { SetBusy(false, "Something went wrong. Nothing else was changed."); status.ForeColor = UI.Red; MessageBox.Show(ex.Message, "BR4A Themes", MessageBoxButtons.OK, MessageBoxIcon.Error); }
         UpdateButtons();
     }
     void Uninstall()
     {
-        if (MessageBox.Show("Uninstall VoiceMeeter Themes?\n\nVoicemeeter goes back to its normal look and the files this app added are removed.\nYour own themes (My themes) and your Voicemeeter settings are kept.",
-                            "VoiceMeeter Themes", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
+        if (MessageBox.Show("Uninstall BR4A Themes?\n\nVoicemeeter goes back to its normal look and the files this app added are removed.\nYour own themes (My themes) and your Voicemeeter settings are kept.",
+                            "BR4A Themes", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
         try
         {
             RunEngine("-Restore", "Putting Voicemeeter back to normal...");
@@ -752,7 +779,7 @@ class MainForm : Form
             current = null; LoadCatalog(); ShowTab(showMine); btnRestore.Enabled = false;
         }
         catch (OperationCanceledException) { }
-        catch (Exception ex) { SetBusy(false, "Could not uninstall."); MessageBox.Show(ex.Message, "VoiceMeeter Themes", MessageBoxButtons.OK, MessageBoxIcon.Error); }
+        catch (Exception ex) { SetBusy(false, "Could not uninstall."); MessageBox.Show(ex.Message, "BR4A Themes", MessageBoxButtons.OK, MessageBoxIcon.Error); }
     }
 
     // ---------- add a theme (zip from the community page or from VoiceMeeter Customizer) ----------
@@ -777,9 +804,9 @@ class MainForm : Form
         foreach (string z in zips)
         {
             try { added.AddRange(ImportZip(z)); }
-            catch (Exception ex) { MessageBox.Show("Could not add " + Path.GetFileName(z) + ":\n\n" + ex.Message, "VoiceMeeter Themes", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
+            catch (Exception ex) { MessageBox.Show("Could not add " + Path.GetFileName(z) + ":\n\n" + ex.Message, "BR4A Themes", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
         }
-        if (added.Count == 0) { if (zips.Length > 0) MessageBox.Show("No theme was found in that zip.", "VoiceMeeter Themes", MessageBoxButtons.OK, MessageBoxIcon.Information); return; }
+        if (added.Count == 0) { if (zips.Length > 0) MessageBox.Show("No theme was found in that zip.", "BR4A Themes", MessageBoxButtons.OK, MessageBoxIcon.Information); return; }
         LoadCatalog(); ShowTab(true); tabs.Select(1, true); Pick(added[0]);
         status.ForeColor = UI.Green;
         status.Text = "Added: " + string.Join(", ", added.Select(App.Title)) + ". Press Apply to use it.";
@@ -860,7 +887,7 @@ class MainForm : Form
             "**Screenshot:** _(click here and press Ctrl+V, the picture of your theme is already copied)_\n\n\n" +
             "**Theme file:** _(drag " + Path.GetFileName(zip) + " from your Desktop here)_\n\n\n" +
             "**About my theme:** _(write anything you like)_\n\n\n" +
-            "---\n_Get it: download the zip above, open **VoiceMeeter Themes** > **My themes** > **Add theme**. Made with [VoiceMeeter Themes](" + App.RepoUrl + ")._\n";
+            "---\n_Get it: download the zip above, open **BR4A Themes** > **My themes** > **Add theme**. Made with [BR4A Themes](" + App.RepoUrl + ")._\n";
         App.Open(App.ShareUrl + "&title=" + Uri.EscapeDataString(App.Title(name)) + "&body=" + Uri.EscapeDataString(body));
         try { Process.Start("explorer.exe", "/select,\"" + zip + "\""); } catch { }
         MessageBox.Show("Your theme is ready to share!\n\n" +
