@@ -8,6 +8,10 @@
   "customizer": "https://br4a.github.io/voicemeeter-customizer/",
   "messages": [
     {
+      "id": "2026-12-05-hello",
+      "text": "الو 👋"
+    },
+    {
       "id": "2026-12-05-community",
       "text": "New: share your theme and get themes made by other people!",
       "link": "https://github.com/br4a/voicemeeter-themes/discussions/categories/show-and-tell",
