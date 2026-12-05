@@ -1,0 +1,577 @@
+// VoiceMeeter Customizer - by br4a
+// Recolours the CC0 Catppuccin Mocha atlas for VoiceMeeter Chroma in the browser and exports a ready theme.
+"use strict";
+
+// Areas of bg.bmp, as [x, y, w, h, live]. live = 1 when the same spot can also be edited on a screenshot of a running Voicemeeter.
+// pics: picture slots (p1..p3 are the pan panel modes). lines: divider lines the Clean style removes.
+// logo: the VB-Audio logo (Clean removes it). titles: section titles you can fade, brighten or recolour.
+const STRIPS_P = [[0, 157], [160, 317], [320, 476], [479, 636], [639, 795]];
+const EDITIONS = {
+  potato: { files: ["bg", "bg_cassette", "bg_settings"], knobs: [[875, 708, 920, 753], [995, 708, 1040, 753]], w: 1645,
+    pics: { p1: [7, 130, 144, 127], p2: [167, 130, 144, 127], p3: [327, 130, 144, 127],
+            top: [600, 3, 420, 40], corner: [1458, 42, 180, 60] },
+    lines: [[157, 49, 4, 699, 1], [317, 49, 4, 699, 1], [476, 49, 4, 699, 1], [636, 49, 4, 699, 1], [795, 49, 4, 699, 1], [1132, 49, 4, 699, 1],
+      ...[1201, 1263, 1325, 1387, 1452, 1514, 1576].map(x => [x, 308, 1, 441, 1]), [1452, 105, 1, 191, 1],
+      [1144, 300, 185, 4, 1], [1448, 300, 188, 4, 1], [1461, 82, 40, 4, 1], [1592, 82, 40, 4, 1], [1142, 761, 126, 1, 1], [1320, 761, 129, 1, 1], [1456, 761, 68, 1, 1], [1569, 761, 60, 1, 1]],
+    logo: [[727, 6, 114, 26, 0]],
+    titles: [[905, 50, 115, 14, 0], [1244, 4, 102, 23, 0], [1506, 73, 82, 14, 1], [1459, 163, 155, 14, 1], [1459, 181, 52, 13, 1],
+      [1459, 221, 52, 13, 1], [1332, 290, 114, 14, 1], [1269, 753, 50, 11, 1], [1524, 753, 42, 11, 1], [1145, 382, 495, 11, 1],
+      ...STRIPS_P.flatMap(([a, b]) => [[a + 3, 337, b - a - 5, 51, 0], [a + 3, 409, b - a - 5, 51, 0]])] },
+  banana: { files: ["bg", "bg_cassette", "bg_settings"], knobs: [[24, 286, 69, 331], [184, 286, 229, 331]], w: 1024,
+    pics: { p1: [7, 130, 144, 127], p2: [167, 130, 144, 127], p3: [327, 130, 144, 127], top: [250, 3, 440, 42], corner: [925, 40, 92, 74] },
+    lines: [[157, 45, 4, 552, 1], [317, 45, 4, 552, 1], [476, 45, 4, 552, 1], [700, 50, 4, 547, 1],
+      ...[769, 831, 893, 955].map(x => [x, 301, 1, 296, 1]), [712, 293, 91, 4, 1], [921, 293, 91, 4, 1], [710, 611, 297, 3, 1]],
+    logo: [[457, 7, 114, 26, 0]],
+    titles: [[531, 51, 114, 14, 0], [818, 50, 98, 14, 0], [805, 284, 114, 14, 1], [776, 604, 50, 11, 1], [934, 604, 42, 11, 1],
+      [48, 263, 66, 12, 0], [208, 263, 66, 12, 0], [368, 263, 66, 12, 0]] },
+};
+// The pan panel of a channel shows the picture of its mode (right-click the panel in Voicemeeter to switch mode):
+// p2 = Voice / Color Panel (the default), p1 = Position / 3D Panel, p3 = Modulation / Fx panel.
+const PIC_SLOTS = [["voice", "Voice"], ["position", "Position"], ["modulation", "Modulation"], ["top", "Top"], ["corner", "Corner"]];
+const SLOT_OF = { p1: "position", p2: "voice", p3: "modulation" };
+const slotOf = k => SLOT_OF[k] || k;
+const picFor = k => pics[slotOf(k)];
+
+// colour slots the user edits
+const SLOTS = [
+  { key: "bg",        label: "Background",        group: "base" },
+  { key: "panel",     label: "Panels & borders",  group: "base" },
+  { key: "text",      label: "Text",              group: "base" },
+  { key: "primary",   label: "Main accent",       group: "accent", hint: "Active buttons, faders, highlights" },
+  { key: "secondary", label: "Second accent",     group: "accent", hint: "Mute, record, alerts" },
+  { key: "peach",     label: "Warm accent",       group: "accent", hint: "Solo and warm details" },
+  { key: "yellow",    label: "Bus buttons",       group: "accent", hint: "A1-A5 / B1-B3 routing buttons" },
+  { key: "green",     label: "Meters",            group: "accent", hint: "Level meters and play" },
+  { key: "teal",      label: "Extra accent",      group: "accent", hint: "Mono, K-buttons, small details" },
+];
+
+// presets = the 12 themes from github.com/br4a/voicemeeter-themes
+const PRESETS = {
+  original:       ["Voicemeeter original", "#2c3d4d", "#3e5466", "#dfe6ec", "#70c399", "#f8634d", "#f8a04d", "#68e6fa", "#70c399", "#5f707c", "round", 0],
+  inferno:        ["Inferno",        "#0a0a0a", "#262626", "#ececec", "#ff1a3c", "#ff4d6d", "#ff7a1a", "#f2f2f2", "#ff1a3c", "#b3001b", "square", 4],
+  crimson_night:  ["Crimson Night",  "#0d0707", "#2b1818", "#e8dede", "#c1121f", "#e5383b", "#8d0f1c", "#d9d9d9", "#e5383b", "#660708", "square", 12],
+  ronin:          ["Ronin",          "#0f0f0f", "#303030", "#f0f0f0", "#f5f5f5", "#ff2d2d", "#ff2d2d", "#ff2d2d", "#ff2d2d", "#9e9e9e", "square", 4],
+  midnight_ocean: ["Midnight Ocean", "#08101f", "#1b2b4a", "#e3ecff", "#3ea6ff", "#7dd3fc", "#ff8f6b", "#ffd166", "#2dd4bf", "#60a5fa", "square", 12],
+  toxic:          ["Toxic",          "#070a07", "#1c271c", "#e3ffe3", "#39ff14", "#b6ff3b", "#ffe600", "#e8ffd0", "#39ff14", "#00c853", "square", 4],
+  synthwave:      ["Synthwave",      "#120a24", "#2c1f52", "#f3eaff", "#ff2bd6", "#00f0ff", "#ff9e3d", "#fcee0a", "#00f0ff", "#7b5cff", "square", 12],
+  gold_rush:      ["Gold Rush",      "#0b0a08", "#29251b", "#fff6dc", "#e8b923", "#f5d76e", "#ff8c42", "#fff1b8", "#c9a227", "#8c6d1f", "square", 4],
+  arctic:         ["Arctic",         "#0e1418", "#26333c", "#f2f8fb", "#9be7ff", "#ffffff", "#ffb4a2", "#e0f7ff", "#7ee8c8", "#5fb4d4", "square", 12],
+  sakura:         ["Sakura",         "#140c12", "#33212e", "#fff0f6", "#ff9ec7", "#ffc2d9", "#ffb38a", "#fff1c9", "#b8f2c8", "#d8a7ff", "round", 0],
+  amethyst:       ["Amethyst",       "#0d0b12", "#271f36", "#f1ebff", "#9d4edd", "#c77dff", "#ff7eb6", "#e0aaff", "#7b2cbf", "#5a189a", "square", 4],
+  ember:          ["Ember",          "#0c0a09", "#2a2320", "#fff3ea", "#ff6b00", "#ff9e40", "#ff3d00", "#ffd180", "#ffab40", "#bf360c", "square", 12],
+  mono:           ["Mono",           "#0c0c0c", "#262626", "#efefef", "#ffffff", "#cfcfcf", "#a8a8a8", "#e6e6e6", "#bdbdbd", "#7a7a7a", "square", 4],
+  noir:           ["Noir (clean)",   "#000000", "#1e1e1e", "#f5f5f5", "#ffffff", "#d6d6d6", "#bdbdbd", "#ffffff", "#e6e6e6", "#8a8a8a", "square", 4, "clean"],
+};
+
+// ---------- colour helpers ----------
+const hex2rgb = h => { h = h.replace("#", ""); return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)]; };
+const rgb2hex = c => "#" + c.map(v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, "0")).join("");
+const mix = (a, b, t) => [0, 1, 2].map(i => a[i] + (b[i] - a[i]) * t);
+function rgb2hsv(r, g, b) {
+  r /= 255; g /= 255; b /= 255;
+  const mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn;
+  let h = 0;
+  if (d) { h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; h *= 60; if (h < 0) h += 360; }
+  return [h, mx ? d / mx : 0, mx];
+}
+
+// ---------- the recolour engine (same logic as the Python builder used for the 12 themes) ----------
+class Engine {
+  constructor(s) {
+    const bg = hex2rgb(s.bg), panel = hex2rgb(s.panel), text = hex2rgb(s.text);
+    this.ramp = [[0, [0, 0, 0]], [0.12, bg], [0.2, mix(bg, panel, 0.45)], [0.35, panel], [0.5, mix(panel, text, 0.12)],
+                 [0.65, mix(panel, text, 0.45)], [0.86, text], [1, [255, 255, 255]]];
+    this.acc = {}; for (const k of ["primary", "secondary", "peach", "yellow", "green", "teal"]) this.acc[k] = hex2rgb(s[k]);
+    this.cache = new Map();
+  }
+  at(l) {
+    l = Math.max(0, Math.min(1, l));
+    for (let i = 0; i < this.ramp.length - 1; i++) {
+      const [l0, c0] = this.ramp[i], [l1, c1] = this.ramp[i + 1];
+      if (l <= l1) return mix(c0, c1, l1 > l0 ? (l - l0) / (l1 - l0) : 0);
+    }
+    return this.ramp[this.ramp.length - 1][1];
+  }
+  accent(key, s, v) {
+    const a = this.acc[key], k = Math.min(1, Math.max(0, (s - 0.12) / 0.35)) * Math.min(1, v / 0.85);
+    return mix(this.at(0.12 + 0.5 * v * (1 - k)), a, k);
+  }
+  px(r, g, b) {
+    const id = (r << 16) | (g << 8) | b; let o = this.cache.get(id);
+    if (o) return o;
+    const [h, s, v] = rgb2hsv(r, g, b), lum = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
+    let c;
+    if (this.fromDefault) {          // screenshot of Voicemeeter's own default (blue/slate) look
+      if (s < 0.18 || (h >= 185 && h <= 235 && s < 0.55) || v < 0.12) c = this.at(Math.min(1, Math.pow(lum, 0.9) * 1.15));
+      else if (h >= 95 && h < 175) c = this.accent("primary", s, v);
+      else if (h >= 330 || h < 30) c = this.accent("secondary", s, v);
+      else if (h >= 175 && h < 200) c = this.accent("teal", s, v);
+      else if (h >= 30 && h < 95) c = this.accent("yellow", s, v);
+      else c = this.at(lum * 1.15);
+      o = c.map(Math.round); this.cache.set(id, o); return o;
+    }
+    if (s < 0.16 || (h >= 200 && h < 275 && s < 0.42 && v < 0.6) || (h >= 210 && h < 245 && s < 0.22)) c = this.at(lum);
+    else if (h >= 215 && h < 290) c = this.accent("primary", s, v);
+    else if (h >= 290 || h < 15) c = this.accent("secondary", s, v);
+    else if (h < 35) c = this.accent("peach", s, v);
+    else if (h < 70) c = this.accent("yellow", s, v);
+    else if (h < 160) c = this.accent("green", s, v);
+    else c = this.accent("teal", s, v);
+    o = c.map(Math.round); this.cache.set(id, o); return o;
+  }
+  recolor(src) {   // src: ImageData -> new ImageData
+    const out = new ImageData(src.width, src.height), a = src.data, b = out.data;
+    for (let i = 0; i < a.length; i += 4) { const c = this.px(a[i], a[i + 1], a[i + 2]); b[i] = c[0]; b[i + 1] = c[1]; b[i + 2] = c[2]; b[i + 3] = 255; }
+    return out;
+  }
+}
+
+// draw square / rounded knobs over the round knob sprites
+function drawKnobs(ctx, edition, s, eng) {
+  if (s.knob === "round") return;
+  const cols = [eng.at(0.45), eng.acc.primary], r = s.knob === "square" ? Number(s.radius) : 0;
+  EDITIONS[edition].knobs.forEach(([x0, y0, x1, y1], i) => {
+    ctx.fillStyle = rgb2hex(eng.at(0.12)); ctx.fillRect(x0 - 1, y0 - 1, x1 - x0 + 3, y1 - y0 + 3);
+    ctx.strokeStyle = rgb2hex(cols[i]); ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.roundRect(x0 + 2.5, y0 + 2.5, x1 - x0 - 4, y1 - y0 - 4, r); ctx.stroke();
+  });
+}
+
+// ---------- Clean style + pictures ----------
+// for wide slots: slide the crop window to the part of the picture with the most detail (eyes, faces, text)
+function smartCrop(img, sw, sh) {
+  const W = 96, H = Math.max(2, Math.round(img.height * W / img.width)), c = document.createElement("canvas"); c.width = W; c.height = H;
+  const x = c.getContext("2d", { willReadFrequently: true }); x.drawImage(img, 0, 0, W, H); const d = x.getImageData(0, 0, W, H).data;
+  const L = i => 0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2], k = W / img.width;
+  const e = new Float32Array(W * H);
+  for (let j = 1; j < H - 1; j++) for (let i = 1; i < W - 1; i++) { const o = (j * W + i) * 4; e[j * W + i] = Math.abs(L(o + 4) - L(o - 4)) + Math.abs(L(o + W * 4) - L(o - W * 4)); }
+  const cw = Math.max(1, Math.round(sw * k)), ch = Math.max(1, Math.round(sh * k)); let best = -1, bx = 0, by = 0;
+  for (let y0 = 0; y0 + ch <= H; y0++) for (let x0 = 0; x0 + cw <= W; x0 += 2) {
+    let sum = 0; for (let j = y0; j < y0 + ch; j++) for (let i = x0; i < x0 + cw; i++) sum += e[j * W + i];
+    sum *= 1 - 0.25 * Math.abs((x0 + cw / 2) / W - 0.5);                     // prefer the middle a little
+    if (sum > best) { best = sum; bx = x0; by = y0; }
+  }
+  return [Math.min(img.width - sw, bx / k), Math.min(img.height - sh, by / k)];
+}
+// fill the box with the picture (cropped, never stretched). A very bright picture is faded into the background
+// so whatever Voicemeeter draws on top (the pan cross and the dot you drag) stays easy to see; a dark one is left alone.
+function drawCover(ctx, img, x, y, w, h, r, target, bg, anchor = 0.3) {
+  const s = Math.max(w / img.width, h / img.height), sw = w / s, sh = h / s; const [sx, sy] = anchor === "smart" ? smartCrop(img, sw, sh) : [(img.width - sw) / 2, (img.height - sh) * anchor];
+  const m = document.createElement("canvas"); m.width = 32; m.height = 32; const mx = m.getContext("2d", { willReadFrequently: true });
+  mx.drawImage(img, sx, sy, sw, sh, 0, 0, 32, 32); const d = mx.getImageData(0, 0, 32, 32).data;
+  const ls = []; for (let i = 0; i < d.length; i += 4) ls.push((0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2]) / 255);
+  ls.sort((p, q) => p - q); const lum = ls[Math.floor(ls.length * 0.85)];   // how bright the bright parts are
+  ctx.save(); ctx.beginPath(); ctx.roundRect(x, y, w, h, r); ctx.clip();
+  ctx.fillStyle = bg; ctx.fillRect(x, y, w, h);
+  ctx.globalAlpha = Math.max(0.35, Math.min(1, target / Math.max(lum, 0.01)));
+  ctx.drawImage(img, sx, sy, sw, sh, x, y, w, h); ctx.restore();
+}
+function decorate(ctx, edition, eng) {          // on the theme sheet / exported bg.bmp
+  const E = EDITIONS[edition], bg = rgb2hex(eng.at(0.12));
+  if (state.style === "clean") { ctx.fillStyle = bg; for (const [x, y, w, h] of [...E.lines, ...E.logo]) ctx.fillRect(x, y, w, h); }
+  if (titlesChanged()) for (const r of E.titles) restyleTitle(ctx, base[edition].bg, r, r, hex2rgb(bg));
+  for (const [k, r] of Object.entries(E.pics)) {
+    const img = picFor(k); if (!img) continue;
+    drawCover(ctx, img, r[0], r[1], r[2], r[3], k.startsWith("p") ? 6 : 4, k.startsWith("p") ? 0.45 : 0.75, bg, k.startsWith("p") ? 0.3 : "smart");
+    if (k.startsWith("p")) panelMarks(ctx, base[edition].bg, r, hex2rgb(state.text));
+  }
+}
+// section titles (SPECIAL FX, EXTERNAL FX, Send, MASTER SECTION...): redraw the letters in your colour and strength
+const titlesChanged = () => state.titles !== 100 || !!state.titleColor;
+function restyleTitle(ctx, src, [sx, sy, w, h], [x, y], bgc) {
+  const L = (d, i) => 0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2], s = src.data, hist = new Map();
+  for (let j = 0; j < h; j += 2) for (let i = 0; i < w; i += 2) { const v = Math.round(L(s, ((sy + j) * src.width + sx + i) * 4)); hist.set(v, (hist.get(v) || 0) + 1); }
+  const fill = [...hist].sort((a, b) => b[1] - a[1])[0][0], col = hex2rgb(state.titleColor || state.text), k = state.titles / 100;
+  const out = ctx.getImageData(x, y, w, h), o = out.data;
+  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
+    const a = Math.min(1, Math.max(0, (L(s, ((sy + j) * src.width + sx + i) * 4) - fill - 25) / 70)) * k;
+    const q = (j * w + i) * 4; for (let c = 0; c < 3; c++) o[q + c] = bgc[c] + (col[c] - bgc[c]) * a;
+  }
+  ctx.putImageData(out, x, y);
+}
+// put the panel's own drawing (POSITION / 3D Panel, the arc, the grid, L R, Lo Hi) back on top of the picture
+function panelMarks(ctx, src, [x, y, w, h], col) {
+  const L = (d, i) => 0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2], hist = new Map(), s = src.data;
+  for (let j = 0; j < h; j += 3) for (let i = 0; i < w; i += 3) { const v = Math.round(L(s, ((y + j) * src.width + x + i) * 4)); hist.set(v, (hist.get(v) || 0) + 1); }
+  const fill = [...hist].sort((a, b) => b[1] - a[1])[0][0];      // the panel's plain background
+  const out = ctx.getImageData(x, y, w, h), o = out.data;
+  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
+    const a = Math.min(0.9, Math.max(0, (L(s, ((y + j) * src.width + x + i) * 4) - fill - 4) / 40));
+    if (!a) continue;
+    const q = (j * w + i) * 4; for (let c = 0; c < 3; c++) o[q + c] = o[q + c] + (col[c] - o[q + c]) * a;
+  }
+  ctx.putImageData(out, x, y);
+}
+function shotMap(shot) {                          // which edition a screenshot shows, and how bg.bmp maps onto it
+  const ed = Object.keys(EDITIONS).find(e => Math.abs(shot.width - EDITIONS[e].w) / EDITIONS[e].w < 0.03) ||
+             Object.keys(EDITIONS).find(e => Math.abs(shot.width / EDITIONS[e].w - Math.round(shot.width / EDITIONS[e].w * 4) / 4) < 0.01);
+  if (!ed) return null;
+  const E = EDITIONS[ed], s = shot.width / (E.w - 7);
+  return { E, s, m: ([x, y, w, h]) => [Math.round((x - 3) * s), Math.round((y - 3) * s), Math.round(w * s), Math.round(h * s)] };
+}
+// preview only: an "+ Add image" / "+ Add banner" box on every empty picture spot (click it to pick a picture)
+let hotspots = [];
+const MODE_NAME = { voice: "Voice", position: "Position", modulation: "Modulation" };
+function drawHints(ctx, E, s, m, live) {
+  hotspots = [];
+  for (const [k, r] of Object.entries(E.pics)) {
+    const slot = slotOf(k), [x, y, w, h] = m(r); hotspots.push({ slot, x, y, w, h });
+    if (pics[slot]) continue;
+    ctx.save(); ctx.beginPath(); ctx.roundRect(x + 1, y + 1, w - 2, h - 2, 6 * s);
+    ctx.fillStyle = "rgba(0,0,0,.93)"; ctx.fill(); ctx.setLineDash([5 * s, 4 * s]); ctx.lineWidth = 1.5 * s; ctx.strokeStyle = "rgba(255,255,255,.8)"; ctx.stroke();
+    ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillStyle = "#fff";
+    const label = MODE_NAME[slot] ? "+ Add image" : "+ Add banner", size = MODE_NAME[slot] ? `${MODE_NAME[slot]}  ·  ${r[2]}×${r[3]}` : `${r[2]}×${r[3]}`, two = h > 50 * s;
+    ctx.font = `600 ${Math.round((two ? 14 : 12) * s)}px "Segoe UI", sans-serif`;
+    ctx.fillText(two ? label : `${label}  ·  ${size}`, x + w / 2, y + h / 2 - (two ? 8 * s : 0));
+    if (two) { ctx.font = `${Math.round(11 * s)}px "Segoe UI", sans-serif`; ctx.fillStyle = "rgba(255,255,255,.7)"; ctx.fillText(size, x + w / 2, y + h / 2 + 10 * s); }
+    ctx.restore();
+  }
+}
+function decorateShot(ctx, shot, eng) {         // on a screenshot of a running Voicemeeter
+  const map = shotMap(shot); if (!map) return;
+  const { E, s, m } = map;
+  const sample = (x, y) => { const d = ctx.getImageData(Math.max(0, x), y, 1, 1).data; return [d[0], d[1], d[2]]; };
+  if (state.style === "clean") for (const r of E.lines) if (r[4]) {
+    const [x, y, w, h] = m(r), d = sample(x - 3, y + (h >> 1)); ctx.fillStyle = rgb2hex(d); ctx.fillRect(x, y, w, h);
+  }
+  if (titlesChanged()) for (const r of E.titles) if (r[4]) { const [x, y, w, h] = m(r); restyleTitle(ctx, shot, [x, y, w, h], [x, y], sample(x - 3, y + (h >> 1))); }
+  for (const [k, r] of Object.entries(E.pics)) {
+    const img = picFor(k); if (!img) continue;
+    const [x, y, w, h] = m(r), live = ctx.getImageData(x, y, w, h);
+    drawCover(ctx, img, x, y, w, h, 6 * s, k.startsWith("p") ? 0.45 : 0.75, rgb2hex(eng.at(0.12)), k.startsWith("p") ? 0.3 : "smart");
+    if (!k.startsWith("p")) continue;
+    // Voicemeeter draws the pan panel (labels, cross, dot) on top of the picture: keep those bright pixels
+    const orig = shot.data, out = ctx.getImageData(x, y, w, h);
+    for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
+      const o = ((y + j) * shot.width + x + i) * 4, l = 0.2126 * orig[o] + 0.7152 * orig[o + 1] + 0.0722 * orig[o + 2];
+      if (l > 72) { const q = (j * w + i) * 4; out.data[q] = live.data[q]; out.data[q + 1] = live.data[q + 1]; out.data[q + 2] = live.data[q + 2]; }
+    }
+    ctx.putImageData(out, x, y);
+  }
+}
+function coloursFromPicture(img) {              // a matching palette: darkest, lightest and the strongest colours
+  const c = document.createElement("canvas"); c.width = c.height = 64; const x = c.getContext("2d"); x.drawImage(img, 0, 0, 64, 64);
+  const d = x.getImageData(0, 0, 64, 64).data, px = [], bins = Array.from({ length: 12 }, () => ({ w: 0, c: [0, 0, 0] }));
+  for (let i = 0; i < d.length; i += 4) {
+    const r = d[i], g = d[i + 1], b = d[i + 2], [h, s, v] = rgb2hsv(r, g, b); px.push([0.2126 * r + 0.7152 * g + 0.0722 * b, [r, g, b]]);
+    if (s > 0.45 && v > 0.3) { const B = bins[Math.floor(h / 30) % 12], w = s * v; B.w += w; B.c = B.c.map((t, j) => t + [r, g, b][j] * w); }
+  }
+  px.sort((a, b) => a[0] - b[0]);
+  const avg = arr => [0, 1, 2].map(j => arr.reduce((t, p) => t + p[1][j], 0) / arr.length);
+  const dark = avg(px.slice(0, px.length / 20)), light = avg(px.slice(-px.length / 10));
+  const ranked = bins.map((B, i) => ({ i, w: B.w, c: B.w ? B.c.map(t => t / B.w) : null })).filter(B => B.w > 4).sort((a, b) => b.w - a.w);
+  const p1 = ranked[0]?.c || light, second = ranked.find(B => B.w > ranked[0].w * 0.5 && Math.min(Math.abs(B.i - ranked[0].i), 12 - Math.abs(B.i - ranked[0].i)) >= 2);
+  const p2 = second?.c || light, bg = mix(dark, [0, 0, 0], 0.7);
+  return { bg: rgb2hex(bg), panel: rgb2hex(mix(mix(bg, [255, 255, 255], 0.1), p1, 0.12)), text: rgb2hex(mix(light, [255, 255, 255], 0.3)),
+    raw: false, primary: rgb2hex(p1), secondary: rgb2hex(p2), peach: rgb2hex(p2), yellow: rgb2hex(mix(light, [255, 255, 255], 0.3)), green: rgb2hex(p1), teal: rgb2hex(mix(p1, light, 0.4)) };
+}
+
+// ---------- colors.yaml ----------
+function buildYaml(template, s, eng) {
+  const grey = { text: .86, subtext1: .74, subtext0: .62, overlay2: .5, overlay1: .42, overlay0: .34, surface2: .28, surface1: .22, surface0: .17, base: .12, mantle: .08, crust: .04 };
+  const accOf = { mauve: "primary", lavender: "primary", blue: "primary", pink: "secondary", red: "secondary", maroon: "secondary", flamingo: "secondary",
+                  rosewater: "secondary", peach: "peach", yellow: "yellow", green: "green", teal: "teal", sky: "teal", sapphire: "teal" };
+  let y = template.replace(/(\w+):(\s+&\w+\s+)"(#[0-9a-fA-F]{6})"/g, (m, n, sp, old) => {
+    const v = n in grey ? rgb2hex(eng.at(grey[n])) : n in accOf ? s[accOf[n]] : old;
+    return `${n}:${sp}"${v}"`;
+  });
+  y = y.replace('"#6f8ca0": *surface2', `"#6f8ca0": "${rgb2hex(eng.at(0.3 + 0.5 * s.labels / 100))}"`);
+  return `# Made with VoiceMeeter Customizer - https://github.com/br4a/voicemeeter-themes\n` + y;
+}
+
+// ---------- BMP (24-bit) + ZIP (stored) writers ----------
+function toBmp(imgData) {
+  const w = imgData.width, h = imgData.height, rowLen = Math.ceil(w * 3 / 4) * 4, size = 54 + rowLen * h;
+  const buf = new Uint8Array(size), dv = new DataView(buf.buffer);
+  buf[0] = 0x42; buf[1] = 0x4d; dv.setUint32(2, size, true); dv.setUint32(10, 54, true); dv.setUint32(14, 40, true);
+  dv.setInt32(18, w, true); dv.setInt32(22, h, true); dv.setUint16(26, 1, true); dv.setUint16(28, 24, true); dv.setUint32(34, rowLen * h, true);
+  const d = imgData.data;
+  for (let y = 0; y < h; y++) {
+    let o = 54 + (h - 1 - y) * rowLen;
+    for (let x = 0; x < w; x++) { const i = (y * w + x) * 4; buf[o++] = d[i + 2]; buf[o++] = d[i + 1]; buf[o++] = d[i]; }
+  }
+  return buf;
+}
+const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+const crc32 = b => { let c = 0xffffffff; for (let i = 0; i < b.length; i++) c = CRC[(c ^ b[i]) & 0xff] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; };
+async function deflate(data) {      // raw DEFLATE via the browser; falls back to storing
+  if (typeof CompressionStream === "undefined") return null;
+  const cs = new CompressionStream("deflate-raw"), w = cs.writable.getWriter(); w.write(data); w.close();
+  return new Uint8Array(await new Response(cs.readable).arrayBuffer());
+}
+async function makeZip(files) {   // files: [{name, data:Uint8Array}]
+  const enc = new TextEncoder(), parts = [], central = []; let offset = 0;
+  for (const f of files) {
+    const name = enc.encode(f.name), crc = crc32(f.data), packed = await deflate(f.data);
+    const useDeflate = packed && packed.length < f.data.length, body = useDeflate ? packed : f.data, method = useDeflate ? 8 : 0;
+    const lh = new Uint8Array(30 + name.length), dv = new DataView(lh.buffer);
+    dv.setUint32(0, 0x04034b50, true); dv.setUint16(4, 20, true); dv.setUint16(6, 0x0800, true); dv.setUint16(8, method, true); dv.setUint32(14, crc, true);
+    dv.setUint32(18, body.length, true); dv.setUint32(22, f.data.length, true); dv.setUint16(26, name.length, true); lh.set(name, 30);
+    const ch = new Uint8Array(46 + name.length), cv = new DataView(ch.buffer);
+    cv.setUint32(0, 0x02014b50, true); cv.setUint16(4, 20, true); cv.setUint16(6, 20, true); cv.setUint16(8, 0x0800, true); cv.setUint16(10, method, true); cv.setUint32(16, crc, true);
+    cv.setUint32(20, body.length, true); cv.setUint32(24, f.data.length, true); cv.setUint16(28, name.length, true); cv.setUint32(42, offset, true); ch.set(name, 46);
+    parts.push(lh, body); central.push(ch); offset += lh.length + body.length;
+  }
+  const cdSize = central.reduce((a, c) => a + c.length, 0), end = new Uint8Array(22), ev = new DataView(end.buffer);
+  ev.setUint32(0, 0x06054b50, true); ev.setUint16(8, files.length, true); ev.setUint16(10, files.length, true); ev.setUint32(12, cdSize, true); ev.setUint32(16, offset, true);
+  return new Blob([...parts, ...central, end], { type: "application/zip" });
+}
+
+// ---------- app ----------
+const state = { edition: "potato", knob: "square", radius: 4, labels: 52, style: "classic", titles: 100, titleColor: null };
+const pics = {};          // pics[slot] = HTMLImageElement the user picked
+const base = {};          // base[edition][file] = ImageData
+let template = "";
+
+function loadImage(url) { return new Promise((ok, err) => { const i = new Image(); i.onload = () => ok(i); i.onerror = err; i.src = url; }); }
+async function loadBase() {
+  template = await (await fetch("assets/base/colors.template.yaml")).text();
+  for (const ed of Object.keys(EDITIONS)) {
+    base[ed] = {};
+    for (const f of EDITIONS[ed].files) {
+      const img = await loadImage(`assets/base/${ed}/${f}.png`), c = document.createElement("canvas");
+      c.width = img.width; c.height = img.height; const x = c.getContext("2d"); x.drawImage(img, 0, 0);
+      base[ed][f] = x.getImageData(0, 0, img.width, img.height);
+    }
+  }
+}
+function render(edition, file, eng) {
+  const src = base[edition][file], c = document.createElement("canvas"); c.width = src.width; c.height = src.height;
+  const x = c.getContext("2d"); x.putImageData(eng.recolor(src), 0, 0);
+  if (file === "bg") { drawKnobs(x, edition, state, eng); decorate(x, edition, eng); }
+  return c;
+}
+// ---------- "use my Voicemeeter": recolour a screenshot the user pastes / drops ----------
+let custom = null;   // { data: ImageData, fromDefault: bool }
+function detectDefault(img) {     // Voicemeeter's default look is slate blue (~#2c3d4d), Catppuccin is violet-grey (~#1e1e2e)
+  let slate = 0, cat = 0; const d = img.data;
+  for (let i = 0; i < d.length; i += 4 * 37) {
+    const [h, s, v] = rgb2hsv(d[i], d[i + 1], d[i + 2]);
+    if (h >= 195 && h <= 225 && s > 0.25 && s < 0.6 && v > 0.15 && v < 0.45) slate++;
+    if (h >= 225 && h <= 255 && s > 0.2 && s < 0.45 && v > 0.1 && v < 0.3) cat++;
+  }
+  return slate > cat;
+}
+async function useScreenshot(blob) {
+  if (!blob || !blob.type.startsWith("image/")) return;
+  const img = await loadImage(URL.createObjectURL(blob)), c = document.createElement("canvas");
+  c.width = img.width; c.height = img.height; const x = c.getContext("2d"); x.drawImage(img, 0, 0);
+  const data = x.getImageData(0, 0, img.width, img.height);
+  custom = lastShot = { data, fromDefault: detectDefault(data) };
+  showShotMode();
+}
+let lastShot = null;   // the last Voicemeeter image (the sample or your own), so you can always switch back to it
+function showShotMode() {
+  document.getElementById("mode").textContent = `Previewing your Voicemeeter (${custom.fromDefault ? "default look" : "Catppuccin look"} detected)`;
+  const b = document.getElementById("sheetBtn"); b.hidden = false; b.textContent = "Show theme sheet"; refresh();
+}
+function initScreenshotInput() {
+  document.addEventListener("paste", e => { const it = [...(e.clipboardData?.items || [])].find(i => i.type.startsWith("image/")); if (it) useScreenshot(it.getAsFile()); });
+  const stage = document.getElementById("stage");
+  stage.addEventListener("dragover", e => { e.preventDefault(); stage.classList.add("drop"); });
+  stage.addEventListener("dragleave", () => stage.classList.remove("drop"));
+  stage.addEventListener("drop", e => { e.preventDefault(); stage.classList.remove("drop"); useScreenshot(e.dataTransfer.files[0]); });
+  document.getElementById("file").addEventListener("change", e => useScreenshot(e.target.files[0]));
+  document.getElementById("sheetBtn").addEventListener("click", () => {   // toggles between the theme sheet and your Voicemeeter
+    if (custom) {
+      custom = null; document.getElementById("sheetBtn").textContent = "Show my Voicemeeter";
+      document.getElementById("mode").textContent = "Previewing the theme sheet"; refresh();
+    } else if (lastShot) { custom = lastShot; showShotMode(); }
+  });
+}
+
+let pending = 0, cleanPreview = null;   // the preview without the "+ Add" hints (used for the installer thumbnail)
+function keepClean(c) { cleanPreview = document.createElement("canvas"); cleanPreview.width = c.width; cleanPreview.height = c.height; cleanPreview.getContext("2d").drawImage(c, 0, 0); }
+function refresh() {
+  cancelAnimationFrame(pending);
+  pending = requestAnimationFrame(() => {
+    const canvas = document.getElementById("preview");
+    if (custom) {
+      const eng = new Engine(state); eng.fromDefault = custom.fromDefault;
+      canvas.width = custom.data.width; canvas.height = custom.data.height; const cx = canvas.getContext("2d", { willReadFrequently: true });
+      cx.putImageData(state.raw ? custom.data : eng.recolor(custom.data), 0, 0); decorateShot(cx, custom.data, eng);   // raw = Voicemeeter's own colours until you change one
+      keepClean(canvas); const map = shotMap(custom.data); if (map) drawHints(cx, map.E, map.s, map.m, true); else hotspots = [];
+      return;
+    }
+    const eng = new Engine(state), out = render(state.edition, "bg", eng);
+    canvas.width = out.width; canvas.height = out.height; canvas.getContext("2d").drawImage(out, 0, 0);
+    keepClean(canvas); drawHints(canvas.getContext("2d"), EDITIONS[state.edition], 1, r => r);
+    document.querySelectorAll("[data-swatch]").forEach(el => el.style.background = state[el.dataset.swatch]);
+  });
+}
+function applyPreset(key) {
+  const p = PRESETS[key]; SLOTS.forEach((s, i) => state[s.key] = p[i + 1]); state.knob = p[10]; state.radius = p[11]; state.style = p[12] || "classic"; state.titleColor = null;
+  state.raw = key === "original"; syncInputs(); refresh();
+}
+function syncInputs() {
+  SLOTS.forEach(s => { const el = document.getElementById("c_" + s.key); if (el) el.value = state[s.key]; });
+  document.querySelectorAll('input[name="knob"]').forEach(r => r.checked = r.value === state.knob);
+  document.getElementById("radius").value = state.radius; document.getElementById("labels").value = state.labels;
+  document.getElementById("radiusRow").style.opacity = state.knob === "square" ? 1 : .35;
+  document.querySelectorAll('input[name="style"]').forEach(r => r.checked = r.value === state.style);
+  document.querySelectorAll(".pic").forEach(el => {
+    const k = el.dataset.pic; el.classList.toggle("set", !!pics[k]);
+    el.querySelector("i").style.backgroundImage = pics[k] ? `url("${pics[k].src}")` : "";
+    const r = EDITIONS[state.edition].pics[MODE_NAME[k] ? "p1" : k]; el.querySelector("small").textContent = `${r[2]} × ${r[3]}`;
+  });
+  document.getElementById("matchPic").disabled = !Object.keys(pics).length;
+  document.getElementById("titles").value = state.titles; document.getElementById("titleColor").value = state.titleColor || state.text;
+}
+function randomTheme() {
+  const hue = Math.random() * 360, hsl = (h, s, l) => { const c = document.createElement("canvas").getContext("2d"); c.fillStyle = `hsl(${h},${s}%,${l}%)`; return c.fillStyle; };
+  const dark = Math.random() < .5 ? 0 : 6;
+  Object.assign(state, {
+    bg: hsl(hue, 20, 3 + dark), panel: hsl(hue, 18, 15 + dark), text: hsl(hue, 25, 92),
+    primary: hsl(hue, 95, 58), secondary: hsl((hue + 330) % 360, 90, 65), peach: hsl((hue + 30) % 360, 95, 60),
+    yellow: hsl((hue + 180) % 360, 70, 75), green: hsl(hue, 90, 55), teal: hsl((hue + 200) % 360, 80, 45),
+    knob: ["square", "square", "round"][Math.floor(Math.random() * 3)], radius: [0, 4, 8, 12][Math.floor(Math.random() * 4)], raw: false,
+  });
+  syncInputs(); refresh();
+}
+const INSTALLER_FILES = ["VoiceMeeterThemes.exe", "Install.bat", "VoicemeeterThemes.ps1", "vendor/vmchroma/addimport32.exe", "vendor/vmchroma/addimport64.exe",
+  "vendor/vmchroma/vmchroma32.dll", "vendor/vmchroma/vmchroma64.dll", "vendor/vmchroma/vmchroma.yaml", "vendor/vmchroma/LICENSE.txt", "vendor/vmchroma/SOURCE.txt"];
+const themeName = () => document.getElementById("name").value.toLowerCase().replace(/[^a-z0-9_]+/g, "_").replace(/^_+|_+$/g, "");
+// a theme needs a name before it is added or downloaded
+function needName() {
+  const el = document.getElementById("name"), msg = document.getElementById("nameMsg");
+  if (themeName()) { el.classList.remove("need"); msg.hidden = true; return false; }
+  el.classList.add("need"); msg.hidden = false; el.focus(); el.scrollIntoView({ block: "center", behavior: "smooth" });
+  return true;
+}
+// the theme itself: colors.yaml, the images for Banana and Potato, and a small picture for the app
+async function themeFiles(name) {
+  const eng = new Engine(state), enc = new TextEncoder(), root = "", files = [];
+  files.push({ name: `${root}themes/${name}/colors.yaml`, data: enc.encode(buildYaml(template, state, eng)) });
+  for (const ed of Object.keys(EDITIONS)) for (const f of EDITIONS[ed].files) {
+    const c = render(ed, f, eng); files.push({ name: `${root}themes/${name}/${ed}/${f}.bmp`, data: toBmp(c.getContext("2d").getImageData(0, 0, c.width, c.height)) });
+  }
+  // thumbnail for the installer window
+  const pc = cleanPreview || document.getElementById("preview"), tc = document.createElement("canvas"); tc.width = 300; tc.height = Math.round(pc.height * 300 / pc.width);
+  tc.getContext("2d").drawImage(pc, 0, 0, tc.width, tc.height);
+  const thumb = await new Promise(r => tc.toBlob(r, "image/jpeg", 0.88));
+  files.push({ name: `${root}installer/thumbs/${name}.jpg`, data: new Uint8Array(await thumb.arrayBuffer()) });
+  return files;
+}
+async function exportTheme() {
+  if (needName()) return;
+  const btn = document.getElementById("export"), name = themeName(), enc = new TextEncoder(), root = "", files = [];
+  btn.disabled = true; btn.textContent = "Building...";
+  await new Promise(r => setTimeout(r, 30));
+  // the BR4A Themes app + the bundled VoiceMeeter Chroma mod (same package as VoiceMeeter Themes)
+  for (const f of INSTALLER_FILES) {
+    // the app, its engine and the theme mod live in the main folder of this repository
+    const dest = f === "VoicemeeterThemes.ps1" ? "installer/VoicemeeterThemes.ps1" : f;
+    const data = new Uint8Array(await (await fetch(`../${dest}`)).arrayBuffer());
+    files.push({ name: root + dest, data });
+  }
+  files.push(...await themeFiles(name));
+  files.push({ name: `${root}HOW_TO_INSTALL.txt`, data: enc.encode(
+`1. Extract this zip (right-click > Extract All).
+2. Double-click VoiceMeeterThemes.exe (or Install.bat).
+3. Your theme "${name}" is already selected in "My themes". Press Apply and click Yes. Done!
+
+Everything is included (the VoiceMeeter Chroma mod too). Your original Voicemeeter files are never changed,
+and "Uninstall" puts everything back. Your theme stays in "My themes" for next time.
+
+Want to show it? Press "Share my theme" in the app and post it on the community page:
+https://github.com/br4a/voicemeeter-themes/discussions/categories/show-and-tell
+
+Made with VoiceMeeter Customizer by br4a - https://github.com/br4a
+`) });
+  const a = document.createElement("a"); a.href = URL.createObjectURL(await makeZip(files)); a.download = `${name}.zip`; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  btn.disabled = false; btn.textContent = "Download zip instead";
+}
+
+// ---------- send the theme straight into the BR4A Themes app (it listens on this PC only) ----------
+const APP_URL = "http://127.0.0.1:47321";
+async function sendToApp() {
+  if (needName()) return;
+  const btn = document.getElementById("sendApp"), msg = document.getElementById("appMsg"), name = themeName();
+  const say = (html, cls) => { msg.innerHTML = html; msg.className = "note " + (cls || ""); };
+  btn.disabled = true; btn.textContent = "Building your theme..."; say("");
+  await new Promise(r => setTimeout(r, 30));
+  const blob = await makeZip(await themeFiles(name));
+  const post = async () => { const r = await fetch(APP_URL + "/add", { method: "POST", body: blob, headers: { "Content-Type": "application/zip" } }); if (!r.ok) throw new Error(); return r.json(); };
+  const done = () => {
+    btn.textContent = "Added to BR4A Themes ✓"; btn.classList.add("ok");
+    say(`<b>${name}</b> is in BR4A Themes &gt; <b>My themes</b>. Press <b>Apply</b> there.`, "good");
+    setTimeout(() => { btn.disabled = false; btn.classList.remove("ok"); btn.textContent = "Add to BR4A Themes"; }, 3500);
+  };
+  try { await post(); return done(); } catch (e) {}
+  // the app is closed: ask Windows to open it, then keep trying for a moment
+  btn.textContent = "Opening BR4A Themes..."; say("If your browser asks to open <b>BR4A Themes</b>, click <b>Open</b>.");
+  location.href = "br4athemes://open";
+  for (let i = 0; i < 25; i++) {
+    await new Promise(r => setTimeout(r, 800));
+    try { await post(); return done(); } catch (e) {}
+  }
+  btn.disabled = false; btn.textContent = "Add to BR4A Themes";
+  say(`Couldn't reach BR4A Themes. Don't have it yet? <a href="https://github.com/br4a/voicemeeter-themes/releases/latest" target="_blank" rel="noopener">Get BR4A Themes</a> (free), then try again. Or use <b>Download zip instead</b>.`, "bad");
+}
+
+function buildUI() {
+  const base = document.getElementById("baseColors"), acc = document.getElementById("accentColors");
+  for (const s of SLOTS) {
+    const row = document.createElement("label"); row.className = "slot"; row.title = s.hint || "";
+    row.innerHTML = `<input type="color" id="c_${s.key}"><span><b>${s.label}</b>${s.hint ? `<small>${s.hint}</small>` : ""}</span>`;
+    row.querySelector("input").addEventListener("input", e => { state[s.key] = e.target.value; state.raw = false; refresh(); });
+    (s.group === "base" ? base : acc).appendChild(row);
+  }
+  const sel = document.getElementById("preset");
+  for (const [k, p] of Object.entries(PRESETS)) sel.add(new Option(p[0], k));
+  sel.addEventListener("change", () => applyPreset(sel.value));
+  document.querySelectorAll('input[name="knob"]').forEach(r => r.addEventListener("change", () => { state.knob = r.value; syncInputs(); refresh(); }));
+  document.getElementById("radius").addEventListener("input", e => { state.radius = +e.target.value; refresh(); });
+  document.getElementById("labels").addEventListener("input", e => { state.labels = +e.target.value; refresh(); });
+  document.querySelectorAll("[data-edition]").forEach(b => b.addEventListener("click", () => {
+    state.edition = b.dataset.edition; document.querySelectorAll("[data-edition]").forEach(x => x.classList.toggle("on", x === b)); syncInputs(); refresh();
+  }));
+  document.getElementById("random").addEventListener("click", randomTheme);
+  document.querySelectorAll('input[name="style"]').forEach(r => r.addEventListener("change", () => { state.style = r.value; refresh(); }));
+  document.getElementById("titles").addEventListener("input", e => { state.titles = +e.target.value; refresh(); });
+  document.getElementById("titleColor").addEventListener("input", e => { state.titleColor = e.target.value; refresh(); });
+  const grid = document.getElementById("pics");
+  for (const [k, label] of PIC_SLOTS) {
+    const el = document.createElement("label"); el.className = "pic"; el.dataset.pic = k; el.title = `Add a picture to ${label}`;
+    el.innerHTML = `<i></i><span>${label}<small></small></span><button type="button" title="Remove">✕</button><input type="file" accept="image/*" hidden>`;
+    el.querySelector("input").addEventListener("change", async e => {
+      const f = e.target.files[0]; if (!f) return;
+      const first = !Object.keys(pics).length; pics[k] = await loadImage(URL.createObjectURL(f)); e.target.value = "";
+      if (first) Object.assign(state, coloursFromPicture(pics[k]));   // first picture: colours that match it
+      syncInputs(); refresh();
+    });
+    el.querySelector("button").addEventListener("click", e => { e.preventDefault(); delete pics[k]; syncInputs(); refresh(); });
+    grid.appendChild(el);
+  }
+  const prev = document.getElementById("preview"), hit = e => {
+    const r = prev.getBoundingClientRect(), x = (e.clientX - r.left) * prev.width / r.width, y = (e.clientY - r.top) * prev.height / r.height;
+    return hotspots.find(h => x >= h.x && x < h.x + h.w && y >= h.y && y < h.y + h.h);
+  };
+  prev.addEventListener("mousemove", e => prev.style.cursor = hit(e) ? "pointer" : "");
+  prev.addEventListener("click", e => { const h = hit(e); if (h) document.querySelector(`.pic[data-pic="${h.slot}"] input`).click(); });
+  document.getElementById("matchPic").addEventListener("click", () => {
+    const k = PIC_SLOTS.map(p => p[0]).find(k => pics[k]); if (k) { Object.assign(state, coloursFromPicture(pics[k])); syncInputs(); refresh(); }
+  });
+  document.getElementById("export").addEventListener("click", exportTheme);
+  document.getElementById("sendApp").addEventListener("click", sendToApp);
+  document.getElementById("name").addEventListener("input", () => { if (themeName()) { document.getElementById("name").classList.remove("need"); document.getElementById("nameMsg").hidden = true; } });
+}
+
+(async () => {
+  buildUI();
+  try { await loadBase(); } catch (e) {
+    document.getElementById("stage").innerHTML = `<p class="err">Could not load the base images. Open this page from a web server (GitHub Pages or <code>python -m http.server</code>), not as a local file.</p>`;
+    return;
+  }
+  document.getElementById("loading").remove();
+  initScreenshotInput();
+  applyPreset("original");   // start from how Voicemeeter really looks
+  // default preview: a real Voicemeeter screenshot (falls back to the theme sheet if missing)
+  try { const r = await fetch("assets/sample_voicemeeter.png"); if (r.ok) await useScreenshot(await r.blob()); } catch (e) {}
+  window.studio = { state, pics, loadImage, coloursFromPicture, randomTheme, syncInputs, refresh, showSheet: () => { if (custom) document.getElementById("sheetBtn").click(); } };
+  if (new URLSearchParams(location.search).has("demo")) {
+    await new Promise(ok => { const s = document.createElement("script"); s.src = "demo.js"; s.onload = ok; document.body.appendChild(s); });
+    await window.runDemo();
+  }
+})();

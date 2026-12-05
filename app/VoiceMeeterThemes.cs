@@ -34,7 +34,7 @@ static class App
     public const string Repo = "br4a/voicemeeter-themes";
     public const string RepoUrl = "https://github.com/br4a/voicemeeter-themes";
     // these can be changed from announcements.json in the repository (no app update needed)
-    public static string CustomizerUrl = "https://br4a.github.io/voicemeeter-customizer/";
+    public static string CustomizerUrl = "https://br4a.github.io/voicemeeter-themes/customizer/";
     public static string CommunityUrl = "https://github.com/br4a/voicemeeter-themes/discussions/categories/show-and-tell";
     public static string GithubUrl = "https://github.com/br4a", Discord = "eightevils";
     public const string ShareUrl = "https://github.com/br4a/voicemeeter-themes/discussions/new?category=show-and-tell";
