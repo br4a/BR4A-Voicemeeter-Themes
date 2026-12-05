@@ -24,12 +24,12 @@ using Microsoft.Win32;
 [assembly: System.Reflection.AssemblyProduct("VoiceMeeter Themes")]
 [assembly: System.Reflection.AssemblyCompany("br4a")]
 [assembly: System.Reflection.AssemblyCopyright("(c) 2026 br4a - MIT License")]
-[assembly: System.Reflection.AssemblyVersion("1.1.1.0")]
-[assembly: System.Reflection.AssemblyFileVersion("1.1.1.0")]
+[assembly: System.Reflection.AssemblyVersion("1.1.2.0")]
+[assembly: System.Reflection.AssemblyFileVersion("1.1.2.0")]
 
 static class App
 {
-    public const string Version = "1.1.1";
+    public const string Version = "1.1.2";
     public const string Repo = "br4a/voicemeeter-themes";
     public const string RepoUrl = "https://github.com/br4a/voicemeeter-themes";
     public const string CustomizerUrl = "https://br4a.github.io/voicemeeter-customizer/";
@@ -55,6 +55,7 @@ static class App
         {
             try { File.Delete(Setup.Exe + ".old"); } catch { }
             if (cleanup != null) Setup.CleanupLater(cleanup);
+            if (Installed || Updated) new Thread(() => { Thread.Sleep(2500); Setup.CleanDownloads(cleanup); }) { IsBackground = true }.Start();
         }
         else if (Setup.IsPackage(here))
         {
@@ -166,6 +167,42 @@ static class Setup
             }
             catch (Exception ex) { App.Log(ex); }
         }
+    }
+    [DllImport("shell32.dll")] static extern int SHGetKnownFolderPath([MarshalAs(UnmanagedType.LPStruct)] Guid id, uint flags, IntPtr token, out IntPtr path);
+    static string Downloads()
+    {
+        IntPtr p; if (SHGetKnownFolderPath(new Guid("374DE290-123F-4565-9164-39C4925E467B"), 0, IntPtr.Zero, out p) != 0) return null;
+        try { return Marshal.PtrToStringUni(p); } finally { Marshal.FreeCoTaskMem(p); }
+    }
+    // old copies in Downloads (zips and extracted folders of VoiceMeeter Themes, any version) go to the Recycle Bin
+    public static void CleanDownloads(string keep)
+    {
+        string dl = Downloads(); if (dl == null || !Directory.Exists(dl)) return;
+        foreach (string z in Directory.GetFiles(dl, "VoiceMeeterThemes*.zip"))
+        {
+            try
+            {
+                bool ours; using (var a = ZipFile.OpenRead(z)) ours = a.Entries.Any(e => e.FullName.EndsWith("installer/VoicemeeterThemes.ps1", StringComparison.OrdinalIgnoreCase));
+                if (ours) Microsoft.VisualBasic.FileIO.FileSystem.DeleteFile(z, Microsoft.VisualBasic.FileIO.UIOption.OnlyErrorDialogs, Microsoft.VisualBasic.FileIO.RecycleOption.SendToRecycleBin);
+            }
+            catch (Exception ex) { App.Log(ex); }
+        }
+        foreach (string d in Directory.GetDirectories(dl, "VoiceMeeterThemes*"))
+        {
+            try
+            {
+                // the package itself, or "Extract All" style VoiceMeeterThemes\VoiceMeeterThemes
+                bool ours = OldPackage(d) || Directory.GetDirectories(d).Any(OldPackage) && Directory.GetFileSystemEntries(d).Length == 1;
+                if (!ours || (keep != null && Norm(keep).StartsWith(Norm(d), StringComparison.OrdinalIgnoreCase))) continue;
+                Microsoft.VisualBasic.FileIO.FileSystem.DeleteDirectory(d, Microsoft.VisualBasic.FileIO.UIOption.OnlyErrorDialogs, Microsoft.VisualBasic.FileIO.RecycleOption.SendToRecycleBin);
+            }
+            catch (Exception ex) { App.Log(ex); }
+        }
+    }
+    static bool OldPackage(string d)   // any version of the download: has the engine, never the source repository
+    {
+        return File.Exists(Path.Combine(d, "installer", "VoicemeeterThemes.ps1")) && File.Exists(Path.Combine(d, "Install.bat"))
+            && !Directory.Exists(Path.Combine(d, ".git")) && !Directory.Exists(Path.Combine(d, "app"));
     }
     // remove the folder the zip was extracted to, once the copy that ran from it has closed
     public static void CleanupLater(string dir)
