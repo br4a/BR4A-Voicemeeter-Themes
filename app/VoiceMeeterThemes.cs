@@ -1,4 +1,4 @@
-// VoiceMeeter Themes - by br4a - https://github.com/br4a/voicemeeter-themes
+// VoiceMeeter Themes - by br4a - https://github.com/br4a/Br-voicemeeter-themes
 // The app: pick a ready theme or one of your own, add themes made by other people, design your own and share it.
 // Applying and uninstalling is done by the bundled engine (installer\VoicemeeterThemes.ps1, the same one Install.bat used),
 // so the original Voicemeeter files are never changed. Updates and announcements are read from the GitHub repository.
@@ -31,14 +31,14 @@ using Microsoft.Win32;
 static class App
 {
     public const string Version = "1.1.0";
-    public const string Repo = "br4a/voicemeeter-themes";
-    public const string RepoUrl = "https://github.com/br4a/voicemeeter-themes";
+    public const string Repo = "br4a/Br-voicemeeter-themes";
+    public const string RepoUrl = "https://github.com/br4a/Br-voicemeeter-themes";
     // these can be changed from announcements.json in the repository (no app update needed)
-    public static string CustomizerUrl = "https://br4a.github.io/voicemeeter-themes/customizer/";
-    public static string CommunityUrl = "https://github.com/br4a/voicemeeter-themes/discussions/categories/show-and-tell";
+    public static string CustomizerUrl = "https://br4a.github.io/Br-voicemeeter-themes/customizer/";
+    public static string CommunityUrl = "https://github.com/br4a/Br-voicemeeter-themes/discussions/categories/show-and-tell";
     public static string GithubUrl = "https://github.com/br4a", Discord = "eightevils";
-    public const string ShareUrl = "https://github.com/br4a/voicemeeter-themes/discussions/new?category=show-and-tell";
-    public const string NewsUrl = "https://raw.githubusercontent.com/br4a/voicemeeter-themes/main/announcements.json";
+    public const string ShareUrl = "https://github.com/br4a/Br-voicemeeter-themes/discussions/new?category=show-and-tell";
+    public const string NewsUrl = "https://raw.githubusercontent.com/br4a/Br-voicemeeter-themes/main/announcements.json";
     public static readonly string[] Builtin = { "inferno", "crimson_night", "ronin", "midnight_ocean", "toxic", "synthwave",
                                                 "gold_rush", "arctic", "sakura", "amethyst", "ember", "mono", "catppuccin_mocha" };
 

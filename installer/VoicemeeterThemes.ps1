@@ -1,5 +1,5 @@
 ﻿# VoiceMeeter Themes - all-in-one installer
-# by br4a - https://github.com/br4a/voicemeeter-themes
+# by br4a - https://github.com/br4a/Br-voicemeeter-themes
 #
 # What it does (after you pick a theme):
 #   1. Closes Voicemeeter.
@@ -23,7 +23,7 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 $AppVersion  = '1.1.0'                                     # bump this with every release (tag v<AppVersion>)
-$ReleaseRepo = 'br4a/voicemeeter-themes'
+$ReleaseRepo = 'br4a/Br-voicemeeter-themes'
 $LogFile = Join-Path $env:TEMP 'VoicemeeterThemes_log.txt'
 trap {
     # any unexpected error: write it to a log file and show it instead of closing silently

@@ -8,7 +8,7 @@
   <img src="https://img.shields.io/badge/install-one%20click-39ff14?style=for-the-badge&labelColor=1a1a1a" alt="One-click install">
   <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-3ea6ff?style=for-the-badge" alt="Windows 10 and 11">
   <img src="https://img.shields.io/badge/license-MIT-e8b923?style=for-the-badge" alt="MIT">
-  <a href="https://github.com/br4a/voicemeeter-themes/discussions/categories/show-and-tell"><img src="https://img.shields.io/badge/community-themes-46c48c?style=for-the-badge" alt="Community themes"></a>
+  <a href="https://github.com/br4a/Br-voicemeeter-themes/discussions/categories/show-and-tell"><img src="https://img.shields.io/badge/community-themes-46c48c?style=for-the-badge" alt="Community themes"></a>
 </p>
 
 <h3 align="center">Tired of the same old blue mixer? 💙 ➜ 🔥<br>Give your Voicemeeter some personality.</h3>
@@ -27,13 +27,13 @@
 
 ### ⚡ Install in one click
 
-Download **[VoiceMeeterThemes.zip](https://github.com/br4a/voicemeeter-themes/releases/latest/download/VoiceMeeterThemes.zip)**, extract it and double-click **`VoiceMeeterThemes.exe`**. Pick a theme and press **Apply**. That's it.
+Download **[VoiceMeeterThemes.zip](https://github.com/br4a/Br-voicemeeter-themes/releases/latest/download/VoiceMeeterThemes.zip)**, extract it and double-click **`VoiceMeeterThemes.exe`**. Pick a theme and press **Apply**. That's it.
 
 ![Installer: pick a theme and press Apply](screenshots/installer_demo.gif)
 
 The app sets up everything for you. Your original Voicemeeter files and settings are never changed, and **Uninstall** puts everything back.
 
-<h3 align="center">🌍 <a href="https://github.com/br4a/voicemeeter-themes/discussions/categories/show-and-tell">Community themes</a>: find themes people made, and share yours</h3>
+<h3 align="center">🌍 <a href="https://github.com/br4a/Br-voicemeeter-themes/discussions/categories/show-and-tell">Community themes</a>: find themes people made, and share yours</h3>
 <p align="center">The project is brand new, so there may not be many themes there yet.<br>Didn't find one you like? Make your own and be one of the first to share it! :)</p>
 
 ### 📱 The app: BR4A Themes
@@ -48,9 +48,9 @@ The app sets up everything for you. Your original Voicemeeter files and settings
 
 ### 🛠️ Make your own theme
 
-Want your own colours? Use **[VoiceMeeter Customizer](https://br4a.github.io/voicemeeter-themes/customizer/)**: pick every colour, choose round or square knobs, add your own pictures, preview it on **your own Voicemeeter** (just paste a screenshot) and download your theme for Banana and Potato.
+Want your own colours? Use **[VoiceMeeter Customizer](https://br4a.github.io/Br-voicemeeter-themes/customizer/)**: pick every colour, choose round or square knobs, add your own pictures, preview it on **your own Voicemeeter** (just paste a screenshot) and download your theme for Banana and Potato.
 
-[![VoiceMeeter Customizer](customizer/docs/demo.gif)](https://br4a.github.io/voicemeeter-themes/customizer/)
+[![VoiceMeeter Customizer](customizer/docs/demo.gif)](https://br4a.github.io/Br-voicemeeter-themes/customizer/)
 
 Add your own pictures too: click **+ Add image** or **+ Add banner** right on the preview.
 
@@ -60,7 +60,7 @@ Voicemeeter shows the **Voice** picture on every channel. **Right-click** a chan
 
 ![Right-click the panel to change the picture](customizer/docs/right_click.gif)
 
-<h2 align="center">👉 <a href="https://br4a.github.io/voicemeeter-themes/customizer/">Open VoiceMeeter Customizer</a></h2>
+<h2 align="center">👉 <a href="https://br4a.github.io/Br-voicemeeter-themes/customizer/">Open VoiceMeeter Customizer</a></h2>
 <p align="center">It runs in your browser. Design your theme, press <b>Add to BR4A Themes</b>, and it shows up in the app.</p>
 
 > [!IMPORTANT]
@@ -86,23 +86,23 @@ Voicemeeter shows the **Voice** picture on every channel. **Right-click** a chan
 | <img src="https://img.shields.io/badge/%20-%20-bdbdbd?style=flat-square" height="14" alt=""> 🖤 **Mono** | Minimal grayscale, no colour at all | Square | [Potato](screenshots/potato_mono.png) · [Banana](screenshots/banana_mono.png) |
 | <img src="https://img.shields.io/badge/%20-%20-cba6f7?style=flat-square" height="14" alt=""> 🐱 **Catppuccin Mocha** | The original pastel theme by [emkaix](https://github.com/emkaix/voicemeeter-theme-catppuccin-mocha) (Banana and Potato) | Round | [Original](https://github.com/emkaix/voicemeeter-theme-catppuccin-mocha) |
 
-All the themes come in one download: **[VoiceMeeterThemes.zip](https://github.com/br4a/voicemeeter-themes/releases/latest/download/VoiceMeeterThemes.zip)**. You pick the one you want in the app.
+All the themes come in one download: **[VoiceMeeterThemes.zip](https://github.com/br4a/Br-voicemeeter-themes/releases/latest/download/VoiceMeeterThemes.zip)**. You pick the one you want in the app.
 
 Screenshots of every theme on both editions are in the [`screenshots`](screenshots) folder, or in the [preview gallery](gallery.html) (download the repo and open `gallery.html`).
 
 ## 🌍 Community themes
 
-<h3 align="center">👉 <a href="https://github.com/br4a/voicemeeter-themes/discussions/categories/show-and-tell">See the themes people shared</a></h3>
+<h3 align="center">👉 <a href="https://github.com/br4a/Br-voicemeeter-themes/discussions/categories/show-and-tell">See the themes people shared</a></h3>
 
 > [!TIP]
-> The project is brand new, so you may not find many themes there yet. That's your chance: make one in [VoiceMeeter Customizer](https://br4a.github.io/voicemeeter-themes/customizer/), share it, and help other people find a look they love! :)
+> The project is brand new, so you may not find many themes there yet. That's your chance: make one in [VoiceMeeter Customizer](https://br4a.github.io/Br-voicemeeter-themes/customizer/), share it, and help other people find a look they love! :)
 
 - **Get a theme:** download its `.zip` from the post, open the app > **My themes** > **Add theme**, then press **Apply**.
 - **Share yours:** apply your theme in the app and press **Share my theme**. The app copies a picture of your theme, puts the theme file on your Desktop and opens the post with its name and colours already filled in. Paste the picture, drop the file, and post. (You need a free GitHub account.)
 
 ## 🚀 Easy install
 
-1. Download **[VoiceMeeterThemes.zip](https://github.com/br4a/voicemeeter-themes/releases/latest/download/VoiceMeeterThemes.zip)** and extract it (right-click > **Extract All**).
+1. Download **[VoiceMeeterThemes.zip](https://github.com/br4a/Br-voicemeeter-themes/releases/latest/download/VoiceMeeterThemes.zip)** and extract it (right-click > **Extract All**).
 2. Double-click **`VoiceMeeterThemes.exe`** (or `Install.bat`).
 3. Click a theme and press **Apply**, then **Yes** when Windows asks for permission. Voicemeeter restarts with the new theme.
 
@@ -128,7 +128,7 @@ Run it again any time to switch themes. **Uninstall** puts Voicemeeter back to n
 Prefer to install it yourself instead of using the one-click app? No problem, you can do it by hand: 👇
 
 1. Install the [VoiceMeeter Chroma](https://github.com/emkaix/voicemeeter-chroma) mod by following its *Getting Started* steps.
-2. Download **[VoiceMeeterThemes.zip](https://github.com/br4a/voicemeeter-themes/releases/latest/download/VoiceMeeterThemes.zip)** and extract it.
+2. Download **[VoiceMeeterThemes.zip](https://github.com/br4a/Br-voicemeeter-themes/releases/latest/download/VoiceMeeterThemes.zip)** and extract it.
 3. Open the `themes` folder inside it and copy the theme you want (for example `inferno`) to `C:\Users\<USER>\Documents\Voicemeeter\themes\`.
 
    > [!TIP]
@@ -199,7 +199,7 @@ This one comes from Voicemeeter itself:
 That's it. Pick a theme, hit **Apply**, and enjoy a mixer that finally looks like **your** setup. 🎧
 
 - 🔁 **Switch whenever you want.** Open the app again and try another one. Different mood, different theme.
-- 🎨 **Don't stop at the presets.** Mix your own colours in [VoiceMeeter Customizer](https://br4a.github.io/voicemeeter-themes/customizer/) and make it 100% yours.
+- 🎨 **Don't stop at the presets.** Mix your own colours in [VoiceMeeter Customizer](https://br4a.github.io/Br-voicemeeter-themes/customizer/) and make it 100% yours.
 - 📸 **Show it off!** Made a setup you love? Share a screenshot in [Issues](../../issues), I'd love to see it.
 - ⭐ **Like it?** A star on the repo helps other people find it.
 
