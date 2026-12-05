@@ -12,6 +12,7 @@ using System.IO;
 using System.IO.Compression;
 using System.Linq;
 using System.Net;
+using System.Net.Sockets;
 using System.Runtime.InteropServices;
 using System.Text;
 using System.Text.RegularExpressions;
@@ -24,12 +25,12 @@ using Microsoft.Win32;
 [assembly: System.Reflection.AssemblyProduct("BR4A Themes")]
 [assembly: System.Reflection.AssemblyCompany("br4a")]
 [assembly: System.Reflection.AssemblyCopyright("(c) 2026 br4a - MIT License")]
-[assembly: System.Reflection.AssemblyVersion("1.1.4.0")]
-[assembly: System.Reflection.AssemblyFileVersion("1.1.4.0")]
+[assembly: System.Reflection.AssemblyVersion("1.2.0.0")]
+[assembly: System.Reflection.AssemblyFileVersion("1.2.0.0")]
 
 static class App
 {
-    public const string Version = "1.1.4";
+    public const string Version = "1.2.0";
     public const string Repo = "br4a/voicemeeter-themes";
     public const string RepoUrl = "https://github.com/br4a/voicemeeter-themes";
     // these can be changed from announcements.json in the repository (no app update needed)
@@ -71,7 +72,13 @@ static class App
             }
             catch (Exception ex) { Log(ex); }   // could not install: just run from here
         }
+        // one window only: a second start (shortcut, or the website opening br4athemes://) just brings the open one to the front
+        bool fresh; var one = new Mutex(true, "BR4AThemes_single_instance", out fresh);
+        if (!fresh && !(Installed || Updated)) { Bridge.Ping("/focus"); return; }
+        if (!fresh) { try { one.WaitOne(8000); } catch (AbandonedMutexException) { } }   // the old copy is closing after an update
+        if (Setup.IsInstalled(here)) Setup.RegisterProtocol();
         try { Application.Run(new MainForm()); } catch (Exception ex) { Fail(ex); }
+        GC.KeepAlive(one);
     }
     static string Arg(string[] a, string name) { int i = Array.IndexOf(a, name); return i >= 0 && i + 1 < a.Length ? a[i + 1] : null; }
     public static void Log(Exception ex)
@@ -164,6 +171,20 @@ static class Setup
         foreach (string f in Directory.GetFiles(src)) SafeCopy(f, Path.Combine(dst, Path.GetFileName(f)));
         foreach (string d in Directory.GetDirectories(src)) CopyDir(d, Path.Combine(dst, Path.GetFileName(d)));
     }
+    // br4athemes:// links (from VoiceMeeter Customizer) open this app
+    public static void RegisterProtocol()
+    {
+        try
+        {
+            using (var k = Registry.CurrentUser.CreateSubKey(@"Software\Classes\br4athemes"))
+            {
+                k.SetValue("", "URL:BR4A Themes"); k.SetValue("URL Protocol", "");
+                using (var i = k.CreateSubKey("DefaultIcon")) i.SetValue("", "\"" + Exe + "\",0");
+                using (var c = k.CreateSubKey(@"shell\open\command")) c.SetValue("", "\"" + Exe + "\" \"%1\"");
+            }
+        }
+        catch (Exception ex) { App.Log(ex); }
+    }
     public static void Shortcuts()
     {
         foreach (string folder in new[] { Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), Environment.GetFolderPath(Environment.SpecialFolder.Programs) })
@@ -238,6 +259,75 @@ static class Setup
                     Thread.Sleep(250);   // the inner folder can take a moment to disappear
                 }
         }) { IsBackground = false }.Start();
+    }
+}
+
+// ---------- the website talks to the app: http://127.0.0.1:47321 (only on this PC, only from VoiceMeeter Customizer) ----------
+static class Bridge
+{
+    public const int Port = 47321;
+    public static Func<byte[], List<string>> OnTheme;   // set by the window: adds a theme zip, returns the names
+    public static Action OnFocus;
+    public static void Ping(string path)
+    {
+        try { using (var c = new TcpClient()) { c.Connect(IPAddress.Loopback, Port); var b = Encoding.ASCII.GetBytes("GET " + path + " HTTP/1.1\r\nHost: 127.0.0.1\r\n\r\n"); c.GetStream().Write(b, 0, b.Length); c.GetStream().ReadByte(); } } catch { }
+    }
+    public static void Start()
+    {
+        new Thread(() =>
+        {
+            TcpListener l;
+            try { l = new TcpListener(IPAddress.Loopback, Port); l.Start(); } catch (Exception ex) { App.Log(ex); return; }
+            while (true)
+            {
+                try { var c = l.AcceptTcpClient(); ThreadPool.QueueUserWorkItem(_ => Handle(c)); } catch { Thread.Sleep(200); }
+            }
+        }) { IsBackground = true }.Start();
+    }
+    static bool Allowed(string origin)
+    {
+        if (origin == null || origin == "null") return true;   // the offline Customizer (index.html opened from a folder)
+        return origin == "https://br4a.github.io" || Regex.IsMatch(origin, "^http://(localhost|127\\.0\\.0\\.1)(:\\d+)?$");
+    }
+    static void Handle(TcpClient c)
+    {
+        using (c)
+        {
+            try
+            {
+                var s = c.GetStream(); s.ReadTimeout = 15000;
+                var head = new List<byte>(); int b;
+                while ((b = s.ReadByte()) >= 0) { head.Add((byte)b); int n = head.Count; if (n >= 4 && head[n - 4] == 13 && head[n - 3] == 10 && head[n - 2] == 13 && head[n - 1] == 10) break; if (n > 16384) return; }
+                string[] lines = Encoding.ASCII.GetString(head.ToArray()).Split(new[] { "\r\n" }, StringSplitOptions.None);
+                string[] first = lines[0].Split(' '); if (first.Length < 2) return;
+                string method = first[0], path = first[1].Split('?')[0];
+                var h = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+                foreach (string ln in lines.Skip(1)) { int i = ln.IndexOf(':'); if (i > 0) h[ln.Substring(0, i).Trim()] = ln.Substring(i + 1).Trim(); }
+                string origin; h.TryGetValue("Origin", out origin);
+                string cors = "Access-Control-Allow-Origin: " + (origin ?? "*") + "\r\nAccess-Control-Allow-Methods: GET, POST, OPTIONS\r\nAccess-Control-Allow-Headers: Content-Type\r\nAccess-Control-Allow-Private-Network: true\r\nVary: Origin\r\n";
+                Action<int, string> reply = (code, body) =>
+                {
+                    byte[] bb = Encoding.UTF8.GetBytes(body ?? "");
+                    byte[] hh = Encoding.ASCII.GetBytes("HTTP/1.1 " + code + (code == 200 ? " OK" : code == 204 ? " No Content" : " Error") + "\r\n" + cors +
+                        "Content-Type: application/json\r\nContent-Length: " + bb.Length + "\r\nConnection: close\r\n\r\n");
+                    s.Write(hh, 0, hh.Length); s.Write(bb, 0, bb.Length);
+                };
+                if (method == "OPTIONS") { reply(204, ""); return; }
+                if (!Allowed(origin)) { reply(403, "{\"error\":\"not allowed\"}"); return; }
+                if (path == "/ping") { reply(200, "{\"app\":\"BR4A Themes\",\"version\":\"" + App.Version + "\"}"); return; }
+                if (path == "/focus") { if (OnFocus != null) OnFocus(); reply(200, "{}"); return; }
+                if (path == "/add" && method == "POST")
+                {
+                    string cl; int len; if (!h.TryGetValue("Content-Length", out cl) || !int.TryParse(cl, out len) || len <= 0 || len > 80000000) { reply(400, "{\"error\":\"no theme\"}"); return; }
+                    byte[] body = new byte[len]; int got = 0; while (got < len) { int r = s.Read(body, got, len - got); if (r <= 0) break; got += r; }
+                    var names = OnTheme != null ? OnTheme(body) : new List<string>();
+                    reply(names.Count > 0 ? 200 : 400, "{\"added\":[" + string.Join(",", names.Select(x => "\"" + x + "\"")) + "]}");
+                    return;
+                }
+                reply(404, "{}");
+            }
+            catch (Exception ex) { App.Log(ex); }
+        }
     }
 }
 
@@ -538,24 +628,33 @@ class MainForm : Form
     readonly Dictionary<string, Tile> cards = new Dictionary<string, Tile>();
     List<ThemeInfo> catalog = new List<ThemeInfo>();
     bool showMine; string selected, current, vmDir, newsLink, newsId, updateZip;
-    Caution caution; LinkChip discordChip, githubChip; readonly ToolTip tips = new ToolTip();
+    Caution caution; LinkChip discordChip, githubChip; Label head; readonly ToolTip tips = new ToolTip();
+    // title + the two chips after it, sized to their text
+    void LayoutHeader()
+    {
+        int x = 22 + head.PreferredWidth + 14;
+        foreach (var chip in new[] { githubChip, discordChip })
+        {
+            chip.Width = chip.Height + 14 + TextRenderer.MeasureText(chip.Label, chip.Font).Width; chip.Left = x; x += chip.Width + 8; chip.Invalidate();
+        }
+    }
 
     public MainForm()
     {
-        Text = "BR4A Themes  -  by br4a"; BackColor = UI.Bg; ForeColor = UI.Text; DoubleBuffered = true;
+        Text = "BR4A Themes"; BackColor = UI.Bg; ForeColor = UI.Text; DoubleBuffered = true;
         StartPosition = FormStartPosition.CenterScreen; FormBorderStyle = FormBorderStyle.FixedSingle; MaximizeBox = false;
         ClientSize = new Size(1010, 704); Font = new Font("Segoe UI", 10f); Opacity = 0;
         try { Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); } catch { }
         AllowDrop = true; DragEnter += OnDragEnter; DragDrop += OnDragDrop;
 
-        var head = new Label { Text = "BR4A Themes", Font = new Font("Segoe UI Semibold", 17f), Location = new Point(22, 12), AutoSize = true, ForeColor = UI.Text };
-        Controls.Add(head); int hx = 22 + head.PreferredWidth + 14;
-        var gh = new LinkChip { Kind = "github", Label = "by br4a", Location = new Point(hx, 19), Size = new Size(98, 26), Font = new Font("Segoe UI Semibold", 9.5f) };
+        head = new Label { Text = "Themes", Font = new Font("Segoe UI Semibold", 17f), Location = new Point(22, 12), AutoSize = true, ForeColor = UI.Text };
+        Controls.Add(head);
+        var gh = new LinkChip { Kind = "github", Label = "Developed by Alzahrani", Location = new Point(140, 19), Size = new Size(190, 26), Font = new Font("Segoe UI Semibold", 9.5f) };
         gh.Click += (s, e) => App.Open(App.GithubUrl);
-        var dc = new LinkChip { Kind = "discord", Label = "eightevils", Location = new Point(hx + 104, 19), Size = new Size(118, 26), Font = new Font("Segoe UI Semibold", 9.5f) };
+        var dc = new LinkChip { Kind = "discord", Label = "eightevils", Location = new Point(340, 19), Size = new Size(118, 26), Font = new Font("Segoe UI Semibold", 9.5f) };
         dc.Click += (s, e) => { try { Clipboard.SetText(App.Discord); dc.Flash("Copied!"); } catch { } };
         tips.SetToolTip(gh, App.GithubUrl.Replace("https://", "")); tips.SetToolTip(dc, "Discord: " + App.Discord + " (click to copy)");
-        discordChip = dc; githubChip = gh;
+        discordChip = dc; githubChip = gh; LayoutHeader();
         Controls.AddRange(new Control[] { gh, dc });
         tabs = new Tabs { Location = new Point(24, 56), Size = new Size(290, 34), Font = new Font("Segoe UI Semibold", 10f) };
         tabs.Changed += i => ShowTab(i == 1); Controls.Add(tabs);
@@ -617,6 +716,15 @@ class MainForm : Form
         var fade = new System.Windows.Forms.Timer { Interval = 15 };
         fade.Tick += (s, e) => { Opacity = Math.Min(1, Opacity + 0.08); if (Opacity >= 1) fade.Stop(); };
         Shown += (s, e) => { fade.Start(); new Thread(CheckOnline) { IsBackground = true }.Start(); };
+        Bridge.OnFocus = () => BeginInvoke(new Action(BringToFront2));
+        Bridge.OnTheme = data =>
+        {
+            string tmp = Path.Combine(Path.GetTempPath(), "vmt_web_" + Guid.NewGuid().ToString("N") + ".zip");
+            File.WriteAllBytes(tmp, data);
+            try { return (List<string>)Invoke(new Func<List<string>>(() => { var r = AddThemes(new[] { tmp }, true); BringToFront2(); return r; })); }
+            finally { try { File.Delete(tmp); } catch { } }
+        };
+        Bridge.Start();
     }
     protected override void OnHandleCreated(EventArgs e)
     {
@@ -815,7 +923,8 @@ class MainForm : Form
         var f = e.Data.GetData(DataFormats.FileDrop) as string[];
         if (f != null) BeginInvoke(new Action(() => AddThemes(f.Where(x => x.EndsWith(".zip", StringComparison.OrdinalIgnoreCase)).ToArray())));
     }
-    void AddThemes(string[] zips)
+    List<string> AddThemes(string[] zips) { return AddThemes(zips, false); }
+    List<string> AddThemes(string[] zips, bool fromWeb)
     {
         var added = new List<string>();
         foreach (string z in zips)
@@ -823,10 +932,16 @@ class MainForm : Form
             try { added.AddRange(ImportZip(z)); }
             catch (Exception ex) { MessageBox.Show("Could not add " + Path.GetFileName(z) + ":\n\n" + ex.Message, "BR4A Themes", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
         }
-        if (added.Count == 0) { if (zips.Length > 0) MessageBox.Show("No theme was found in that zip.", "BR4A Themes", MessageBoxButtons.OK, MessageBoxIcon.Information); return; }
+        if (added.Count == 0) { if (zips.Length > 0 && !fromWeb) MessageBox.Show("No theme was found in that zip.", "BR4A Themes", MessageBoxButtons.OK, MessageBoxIcon.Information); return added; }
         LoadCatalog(); ShowTab(true); tabs.Select(1, true); Pick(added[0]);
         status.ForeColor = UI.Green;
-        status.Text = "Added: " + string.Join(", ", added.Select(App.Title)) + ". Press Apply to use it.";
+        status.Text = (fromWeb ? "Your theme from VoiceMeeter Customizer is here: " : "Added: ") + string.Join(", ", added.Select(App.Title)) + ". Press Apply to use it.";
+        return added;
+    }
+    void BringToFront2()
+    {
+        if (WindowState == FormWindowState.Minimized) WindowState = FormWindowState.Normal;
+        Show(); Activate(); TopMost = true; TopMost = false;
     }
     // only the theme's own files are copied (colors.yaml and the .bmp images); anything else in the zip is ignored
     List<string> ImportZip(string zip)
@@ -1027,6 +1142,10 @@ class MainForm : Form
         if ((v = Get(c, "notice")) != null) { caution.Text = v; caution.Visible = v.Length > 0; caution.Invalidate(); }
         if ((v = Get(c, "shareNote")) != null) { btnShare.Sub = v; btnShare.Invalidate(); }
         if ((v = Get(c, "discord")) != null && v.Length > 0) { App.Discord = v; discordChip.Label = v; tips.SetToolTip(discordChip, "Discord: " + v + " (click to copy)"); discordChip.Invalidate(); }
+        if ((v = Get(c, "title")) != null && v.Length > 0) head.Text = v;
+        if ((v = Get(c, "credit")) != null && v.Length > 0) githubChip.Label = v;
+        if ((v = Get(c, "window")) != null && v.Length > 0) Text = v;
+        LayoutHeader();
         if ((v = Get(c, "github")) != null && v.StartsWith("https://")) { App.GithubUrl = v; tips.SetToolTip(githubChip, v.Replace("https://", "")); }
         if ((v = Get(c, "community")) != null && v.StartsWith("https://")) App.CommunityUrl = v;
         if ((v = Get(c, "customizer")) != null && v.StartsWith("https://")) App.CustomizerUrl = v;
