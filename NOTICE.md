@@ -6,3 +6,5 @@
   unmodified, in `vendor/vmchroma`. It is licensed under GPL-3.0, see `vendor/vmchroma/LICENSE.txt` and `vendor/vmchroma/SOURCE.txt`.
 - Voicemeeter, its name and its user interface are the property of VB-Audio Software (https://vb-audio.com).
   This project is unofficial and not affiliated with or endorsed by VB-Audio Software.
+- The README shows demo GIFs of VoiceMeeter Customizer whose example pictures are Jujutsu Kaisen artwork by Gege Akutami / Shueisha.
+  They are not part of this project, are not covered by the MIT License, and all rights stay with their owners.

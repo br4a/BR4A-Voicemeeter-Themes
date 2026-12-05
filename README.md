@@ -203,3 +203,4 @@ Third-party rights:
 | Original Catppuccin Mocha bitmaps these themes are based on | [emkaix](https://github.com/emkaix/voicemeeter-theme-catppuccin-mocha) | CC0 1.0 (public domain) |
 | VoiceMeeter Chroma mod (included in the installer, unmodified) | [emkaix](https://github.com/emkaix/voicemeeter-chroma) | GPL-3.0 |
 | Voicemeeter, its name and user interface | [VB-Audio Software](https://vb-audio.com) | Proprietary. All rights reserved by VB-Audio |
+| Example pictures in the demo GIFs (Jujutsu Kaisen artwork) | Gege Akutami / Shueisha | Not covered by the MIT License. Shown only to demonstrate the pictures feature. All rights reserved by their owners |
