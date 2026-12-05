@@ -48,7 +48,7 @@ The app sets up everything for you. Your original Voicemeeter files and settings
 
 ### 🛠️ Make your own theme
 
-Want your own colours? Use **[VoiceMeeter Customizer](https://br4a.github.io/voicemeeter-themes/customizer/)**: pick every colour, choose round or square knobs, add your own pictures, preview it on **your own Voicemeeter** (just paste a screenshot) and download your theme for Banana and Potato. No install, it runs in your browser.
+Want your own colours? Use **[VoiceMeeter Customizer](https://br4a.github.io/voicemeeter-themes/customizer/)**: pick every colour, choose round or square knobs, add your own pictures, preview it on **your own Voicemeeter** (just paste a screenshot) and download your theme for Banana and Potato.
 
 [![VoiceMeeter Customizer](customizer/docs/demo.gif)](https://br4a.github.io/voicemeeter-themes/customizer/)
 
