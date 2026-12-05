@@ -36,6 +36,8 @@ The installer sets up everything for you. Your original Voicemeeter files and se
 
 Want your own colours? Use **[VoiceMeeter Customizer](https://br4a.github.io/voicemeeter-customizer/)**: pick every colour, choose round or square knobs, preview it on **your own Voicemeeter** (just paste a screenshot) and download your theme for Banana and Potato. No install, it runs in your browser.
 
+Prefer to use it offline? Download **[VoiceMeeterCustomizer.zip](https://github.com/br4a/voicemeeter-customizer/releases/latest/download/VoiceMeeterCustomizer.zip)**, extract it and open `index.html`.
+
 [![VoiceMeeter Customizer](https://raw.githubusercontent.com/br4a/voicemeeter-customizer/main/docs/demo.gif)](https://br4a.github.io/voicemeeter-customizer/)
 
 ## 🎨 Themes
