@@ -1,0 +1,11 @@
+{
+  "_how": "Messages shown in the VoiceMeeter Themes app (blue bar at the top). The first message a person has not closed yet is shown. Give every message a new id. Optional: link + button, minVersion / maxVersion.",
+  "messages": [
+    {
+      "id": "2026-12-05-community",
+      "text": "New: share your theme and get themes made by other people!",
+      "link": "https://github.com/br4a/voicemeeter-themes/discussions/categories/show-and-tell",
+      "button": "See themes"
+    }
+  ]
+}

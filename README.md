@@ -12,7 +12,7 @@
 
 <h3 align="center">Tired of the same old blue mixer? 💙 ➜ 🔥<br>Give your Voicemeeter some personality.</h3>
 
-**12 hand-tuned themes** for **Voicemeeter Standard**, **Banana** and **Potato**, from neon red to soft sakura pink. Square fader knobs, brighter labels, and a **one-click installer** that does all the work for you. ✨
+**12 hand-tuned themes** for **Voicemeeter Standard**, **Banana** and **Potato**, from neon red to soft sakura pink. Square fader knobs, brighter labels, and a **one-click app** that does all the work for you. ✨ The original **Catppuccin Mocha** is included too.
 
 
 ![All 12 themes on Voicemeeter Potato](screenshots/preview_potato.gif)
@@ -26,11 +26,21 @@
 
 ### ⚡ Install in one click
 
-Download **[VoiceMeeterThemes.zip](https://github.com/br4a/voicemeeter-themes/releases/latest/download/VoiceMeeterThemes.zip)**, extract it and double-click **`Install.bat`**. Pick a theme and press **Apply**. That's it.
+Download **[VoiceMeeterThemes.zip](https://github.com/br4a/voicemeeter-themes/releases/latest/download/VoiceMeeterThemes.zip)**, extract it and double-click **`VoiceMeeterThemes.exe`**. Pick a theme and press **Apply**. That's it.
 
 ![Installer: pick a theme and press Apply](screenshots/installer_demo.gif)
 
-The installer sets up everything for you. Your original Voicemeeter files and settings are never changed, and **Uninstall** puts everything back.
+The app sets up everything for you. Your original Voicemeeter files and settings are never changed, and **Uninstall** puts everything back.
+
+### 📱 The app
+
+- **Ready themes:** all the themes above, one click to apply.
+- **My themes:** every theme you made or added, kept for next time.
+  - **Design a theme:** opens VoiceMeeter Customizer.
+  - **Add theme:** pick a theme `.zip` (or drop it on the window) to add a theme someone shared.
+  - **Community themes:** see the themes other people shared.
+- **Share my theme:** shows your theme to everyone in one click (see [Community themes](#-community-themes)).
+- **Updates and news:** the app tells you when a new version is out.
 
 ### 🛠️ Make your own theme
 
@@ -70,37 +80,45 @@ Voicemeeter shows the **Voice** picture on every channel. **Right-click** a chan
 | <img src="https://img.shields.io/badge/%20-%20-9d4edd?style=flat-square" height="14" alt=""> 💜 **Amethyst** | Charcoal with royal purple | Square | [Potato](screenshots/potato_amethyst.png) · [Banana](screenshots/banana_amethyst.png) |
 | <img src="https://img.shields.io/badge/%20-%20-ff6b00?style=flat-square" height="14" alt=""> 🧡 **Ember** | Charcoal with glowing orange | Rounded | [Potato](screenshots/potato_ember.png) · [Banana](screenshots/banana_ember.png) |
 | <img src="https://img.shields.io/badge/%20-%20-bdbdbd?style=flat-square" height="14" alt=""> 🖤 **Mono** | Minimal grayscale, no colour at all | Square | [Potato](screenshots/potato_mono.png) · [Banana](screenshots/banana_mono.png) |
+| <img src="https://img.shields.io/badge/%20-%20-cba6f7?style=flat-square" height="14" alt=""> 🐱 **Catppuccin Mocha** | The original pastel theme by [emkaix](https://github.com/emkaix/voicemeeter-theme-catppuccin-mocha) (Banana and Potato) | Round | [Original](https://github.com/emkaix/voicemeeter-theme-catppuccin-mocha) |
 
-All 12 themes come in one download: **[VoiceMeeterThemes.zip](https://github.com/br4a/voicemeeter-themes/releases/latest/download/VoiceMeeterThemes.zip)**. You pick the one you want in the installer.
+All the themes come in one download: **[VoiceMeeterThemes.zip](https://github.com/br4a/voicemeeter-themes/releases/latest/download/VoiceMeeterThemes.zip)**. You pick the one you want in the app.
 
 Screenshots of every theme on both editions are in the [`screenshots`](screenshots) folder, or in the [preview gallery](gallery.html) (download the repo and open `gallery.html`).
+
+## 🌍 Community themes
+
+<h3 align="center">👉 <a href="https://github.com/br4a/voicemeeter-themes/discussions/categories/show-and-tell">See the themes people shared</a></h3>
+
+- **Get a theme:** download its `.zip` from the post, open the app > **My themes** > **Add theme**, then press **Apply**.
+- **Share yours:** apply your theme in the app and press **Share my theme**. The app copies a picture of your theme, puts the theme file on your Desktop and opens the post with its name and colours already filled in. Paste the picture, drop the file, and post. (You need a free GitHub account.)
 
 ## 🚀 Easy install
 
 1. Download **[VoiceMeeterThemes.zip](https://github.com/br4a/voicemeeter-themes/releases/latest/download/VoiceMeeterThemes.zip)** and extract it (right-click > **Extract All**).
-2. Double-click **`Install.bat`** and click **Yes** when Windows asks for permission.
-3. Click a theme and press **Apply**. Voicemeeter restarts with the new theme.
+2. Double-click **`VoiceMeeterThemes.exe`** (or `Install.bat`).
+3. Click a theme and press **Apply**, then **Yes** when Windows asks for permission. Voicemeeter restarts with the new theme.
 
-What the installer does:
+What the app does:
 
 - Installs the theme engine for you (see [`vendor/vmchroma`](vendor/vmchroma)).
 - Creates themed copies next to Voicemeeter (`*_vmchroma.exe`) and points your Voicemeeter Start menu, desktop and "Run on Windows startup" entries to them. The original Voicemeeter files are never modified.
 - Copies the themes to your Documents folder (OneDrive included) and sets your choice in `vmchroma.yaml` (a backup is saved as `vmchroma.yaml.bak`).
 - Opens Voicemeeter again as a normal user.
 
-Run it again any time to switch themes. **Uninstall** puts Voicemeeter back to normal and removes everything the installer added.
+Run it again any time to switch themes. **Uninstall** puts Voicemeeter back to normal and removes everything the app added. Your own themes stay in **My themes**.
 
-🔄 **Updated Voicemeeter?** Open `Install.bat` again and press **Apply** once. The installer notices the new Voicemeeter version and tells you.
+🔄 **Updated Voicemeeter?** Open the app again and press **Apply** once. The app notices the new Voicemeeter version and tells you.
 
 > [!NOTE]
-> Extract the zip first. Running `Install.bat` from inside the zip window does not work.
-> Windows or your antivirus may warn you because the mod hooks into Voicemeeter to draw the theme. You can read [`VoicemeeterThemes.ps1`](installer/VoicemeeterThemes.ps1) before running it.
+> Extract the zip first. Running the app from inside the zip window does not work.
+> Windows may say "Windows protected your PC" because the app is not code-signed: click **More info** > **Run anyway**. Your antivirus may also warn you because the mod hooks into Voicemeeter to draw the theme. The full source is here: the app [`app/VoiceMeeterThemes.cs`](app/VoiceMeeterThemes.cs) and the engine [`VoicemeeterThemes.ps1`](installer/VoicemeeterThemes.ps1).
 > If Voicemeeter ever stops opening, press **Uninstall** and restart Windows.
 
 
 ## 🔧 Manual install
 
-Prefer to install it yourself instead of using the one-click `Install.bat`? No problem, you can do it by hand: 👇
+Prefer to install it yourself instead of using the one-click app? No problem, you can do it by hand: 👇
 
 1. Install the [VoiceMeeter Chroma](https://github.com/emkaix/voicemeeter-chroma) mod by following its *Getting Started* steps.
 2. Download **[VoiceMeeterThemes.zip](https://github.com/br4a/voicemeeter-themes/releases/latest/download/VoiceMeeterThemes.zip)** and extract it.
@@ -149,10 +167,10 @@ Prefer to install it yourself instead of using the one-click `Install.bat`? No p
 Tested on Windows 11, on the latest Voicemeeter versions.
 
 > [!NOTE]
-> **Windows 10:** not tested yet, but it should work. Everything the installer uses (PowerShell 5.1, .NET) is built into Windows 10, and the theme engine itself supports Windows 10.
+> **Windows 10:** not tested yet, but it should work. Everything the app uses (.NET Framework 4.8, PowerShell 5.1) is built into Windows 10, and the theme engine itself supports Windows 10.
 > A few things you might notice:
-> - With display scaling at 125% or higher, some text in the installer window may look a bit cut off. It still works normally.
-> - Very old Windows 10 versions that were never updated may not run the installer. Update Windows first.
+> - With display scaling at 125% or higher, some text in the app window may look a bit cut off. It still works normally.
+> - Very old Windows 10 versions that were never updated may not run the app. Update Windows first.
 >
 > If something doesn't work, press **Uninstall** to put everything back and [open an issue](../../issues) so it can be fixed.
 
@@ -161,7 +179,7 @@ Tested on Windows 11, on the latest Voicemeeter versions.
 
 ## 🐞 Known issues
 
-These come from the theme engine itself (VoiceMeeter Chroma v0.3.1, the latest version), not from the themes. There is no fixed version yet. If one comes out, VoiceMeeter Themes will be updated and the installer will let you know.
+These come from the theme engine itself (VoiceMeeter Chroma v0.3.1, the latest version), not from the themes. There is no fixed version yet. If one comes out, VoiceMeeter Themes will be updated and the app will let you know.
 
 - **`unable to apply scroll patch` in the log:** harmless, everything else works.
 
@@ -173,7 +191,7 @@ This one comes from Voicemeeter itself:
 
 That's it. Pick a theme, hit **Apply**, and enjoy a mixer that finally looks like **your** setup. 🎧
 
-- 🔁 **Switch whenever you want.** Run `Install.bat` again and try another one. Different mood, different theme.
+- 🔁 **Switch whenever you want.** Open the app again and try another one. Different mood, different theme.
 - 🎨 **Don't stop at the presets.** Mix your own colours in [VoiceMeeter Customizer](https://github.com/br4a/voicemeeter-customizer) and make it 100% yours.
 - 📸 **Show it off!** Made a setup you love? Share a screenshot in [Issues](../../issues), I'd love to see it.
 - ⭐ **Like it?** A star on the repo helps other people find it.
@@ -201,7 +219,7 @@ Third-party rights:
 
 | Component | Owner | License |
 |---|---|---|
-| Original Catppuccin Mocha bitmaps these themes are based on | [emkaix](https://github.com/emkaix/voicemeeter-theme-catppuccin-mocha) | CC0 1.0 (public domain) |
-| VoiceMeeter Chroma mod (included in the installer, unmodified) | [emkaix](https://github.com/emkaix/voicemeeter-chroma) | GPL-3.0 |
+| Original Catppuccin Mocha bitmaps these themes are based on, and the included Catppuccin Mocha theme | [emkaix](https://github.com/emkaix/voicemeeter-theme-catppuccin-mocha) | CC0 1.0 (public domain) |
+| VoiceMeeter Chroma mod (included in the app, unmodified) | [emkaix](https://github.com/emkaix/voicemeeter-chroma) | GPL-3.0 |
 | Voicemeeter, its name and user interface | [VB-Audio Software](https://vb-audio.com) | Proprietary. All rights reserved by VB-Audio |
 | Example pictures in the demo GIFs (Jujutsu Kaisen artwork) | Gege Akutami / Shueisha | Not covered by the MIT License. Shown only to demonstrate the pictures feature. All rights reserved by their owners |

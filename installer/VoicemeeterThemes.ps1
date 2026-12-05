@@ -22,7 +22,7 @@ param(
     [switch]$Elevated
 )
 $ErrorActionPreference = 'Stop'
-$AppVersion  = '1.0.0'                                     # bump this with every release (tag v<AppVersion>)
+$AppVersion  = '1.1.0'                                     # bump this with every release (tag v<AppVersion>)
 $ReleaseRepo = 'br4a/voicemeeter-themes'
 $LogFile = Join-Path $env:TEMP 'VoicemeeterThemes_log.txt'
 trap {
@@ -81,7 +81,7 @@ $VmDocs   = Join-Path $DocumentsPath 'Voicemeeter'
 $CfgPath  = Join-Path $VmDocs 'vmchroma.yaml'
 $Manifest = Join-Path $VmDocs 'voicemeeter-themes.txt'   # what this installer added (used by Uninstall)
 $Themes   = @(Get-ChildItem -LiteralPath $ThemesIn -Directory | Where-Object { Test-Path (Join-Path $_.FullName 'colors.yaml') } | Sort-Object Name)
-$Order    = 'inferno','crimson_night','ronin','midnight_ocean','toxic','synthwave','gold_rush','arctic','sakura','amethyst','ember','mono'
+$Order    = 'inferno','crimson_night','ronin','midnight_ocean','toxic','synthwave','gold_rush','arctic','sakura','amethyst','ember','mono','catppuccin_mocha'
 $Themes   = @($Themes | Sort-Object { $i = [array]::IndexOf($Order, $_.Name); if ($i -lt 0) { 99 } else { $i } })
 
 # ---------- actions ----------
@@ -238,7 +238,8 @@ function Restore-Original {
     }
     if (Test-Path -LiteralPath $Manifest) {
         $m = @(Get-Content -LiteralPath $Manifest)
-        foreach ($t in ($m | Where-Object { $_ -like 'theme:*' })) {
+        # only the ready themes are removed; your own themes (older versions listed them here too) always stay
+        foreach ($t in ($m | Where-Object { $_ -like 'theme:*' -and ($Order -contains ($_ -replace '^theme:', '')) })) {
             $dir = Join-Path (Join-Path $VmDocs 'themes') ($t -replace '^theme:', '')
             if ($dir -and (Test-Path -LiteralPath $dir)) { Remove-Item -LiteralPath $dir -Recurse -Force; $n++ }
         }
@@ -254,7 +255,12 @@ function Invoke-Apply($name) {
     Install-Patch
     & $script:Report 70 'Copying themes...'
     New-Item -ItemType Directory -Force -Path (Join-Path $VmDocs 'themes') | Out-Null
-    foreach ($t in $Themes) { Copy-Item -LiteralPath $t.FullName -Destination (Join-Path $VmDocs 'themes') -Recurse -Force; Add-Manifest "theme:$($t.Name)" }
+    foreach ($t in $Themes) {
+        Copy-Item -LiteralPath $t.FullName -Destination (Join-Path $VmDocs 'themes') -Recurse -Force
+        $th = Join-Path $Thumbs "$($t.Name).jpg"                              # keep the picture for the "My themes" list
+        if (Test-Path -LiteralPath $th) { Copy-Item -LiteralPath $th (Join-Path (Join-Path (Join-Path $VmDocs 'themes') $t.Name) 'preview.jpg') -Force }
+        if ($Order -contains $t.Name) { Add-Manifest "theme:$($t.Name)" }    # your own themes stay after Uninstall
+    }
     & $script:Report 85 'Saving your choice...';  Set-ThemeInConfig $name
     & $script:Report 92 'Starting Voicemeeter...'; Start-Vm $wasRunning
     & $script:Report 100 'Done!'
@@ -263,7 +269,8 @@ function Invoke-Apply($name) {
 # ---------- unattended mode ----------
 if ($Restore) { $w = Stop-Vm; $n = Restore-Original; Start-Vm $w -Original; Write-Output "Uninstalled ($n change(s))."; exit 0 }
 if ($Theme) {
-    if (-not ($Themes | Where-Object Name -eq $Theme)) { Write-Error "Unknown theme '$Theme'."; exit 1 }
+    $mine = Join-Path (Join-Path (Join-Path $VmDocs 'themes') $Theme) 'colors.yaml'   # a theme added in the app (My themes)
+    if (-not ($Themes | Where-Object Name -eq $Theme) -and -not (Test-Path -LiteralPath $mine)) { Write-Error "Unknown theme '$Theme'."; exit 1 }
     Invoke-Apply $Theme; Write-Output "Applied $Theme."; exit 0
 }
 
