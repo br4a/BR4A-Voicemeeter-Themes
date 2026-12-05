@@ -36,10 +36,6 @@ The installer sets up everything for you. Your original Voicemeeter files and se
 
 Want your own colours? Use **[VoiceMeeter Customizer](https://br4a.github.io/voicemeeter-customizer/)**: pick every colour, choose round or square knobs, add your own pictures, preview it on **your own Voicemeeter** (just paste a screenshot) and download your theme for Banana and Potato. No install, it runs in your browser.
 
-📂 Repository: **[github.com/br4a/voicemeeter-customizer](https://github.com/br4a/voicemeeter-customizer)**
-
-Prefer to use it offline? Download **[VoiceMeeterCustomizer.zip](https://github.com/br4a/voicemeeter-customizer/releases/latest/download/VoiceMeeterCustomizer.zip)**, extract it and open `index.html`.
-
 [![VoiceMeeter Customizer](https://raw.githubusercontent.com/br4a/voicemeeter-customizer/main/docs/demo.gif)](https://br4a.github.io/voicemeeter-customizer/)
 
 Add your own pictures too: click **+ Add image** or **+ Add banner** right on the preview.
@@ -54,6 +50,8 @@ Voicemeeter shows the **Voice** picture on every channel. **Right-click** a chan
 > **Known issue: the same picture shows on all 5 channels.** This is how Voicemeeter itself works, not a bug in the Customizer. Voicemeeter draws every channel's pan panel from the picture of its mode, so all channels in **Voice** mode show the Voice picture.
 > **Right-click** a channel's panel in Voicemeeter to switch it to **Position** or **Modulation** and show a different picture (up to 3 different pictures).
 > A way to give each channel its own picture may come in a future update.
+
+👉 Want to make or edit your own theme? Everything is on the **[VoiceMeeter Customizer page](https://github.com/br4a/voicemeeter-customizer)**: how it works, the downloads and the updates.
 
 ## 🎨 Themes
 
