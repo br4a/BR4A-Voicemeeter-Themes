@@ -1,5 +1,11 @@
 {
-  "_how": "Messages shown in the VoiceMeeter Themes app (blue bar at the top). The first message a person has not closed yet is shown. Give every message a new id. Optional: link + button, minVersion / maxVersion.",
+  "_how": "Edit this file on GitHub to change the app for everyone, no update needed. notice = the red box (empty hides it). shareNote = small line under Share my theme. discord = name copied by the Discord button. github / community / customizer = links. messages = blue news bar: the first one a person has not closed is shown; give every message a new id (optional: link, button, minVersion, maxVersion).",
+  "notice": "Unofficial tool by br4a. Not made by or affiliated with VB-Audio.",
+  "shareNote": "Let everyone use your design ✨",
+  "discord": "eightevils",
+  "github": "https://github.com/br4a",
+  "community": "https://github.com/br4a/voicemeeter-themes/discussions/categories/show-and-tell",
+  "customizer": "https://br4a.github.io/voicemeeter-customizer/",
   "messages": [
     {
       "id": "2026-12-05-community",

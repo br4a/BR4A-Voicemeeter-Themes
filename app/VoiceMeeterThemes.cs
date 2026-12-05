@@ -24,16 +24,18 @@ using Microsoft.Win32;
 [assembly: System.Reflection.AssemblyProduct("BR4A Themes")]
 [assembly: System.Reflection.AssemblyCompany("br4a")]
 [assembly: System.Reflection.AssemblyCopyright("(c) 2026 br4a - MIT License")]
-[assembly: System.Reflection.AssemblyVersion("1.1.3.0")]
-[assembly: System.Reflection.AssemblyFileVersion("1.1.3.0")]
+[assembly: System.Reflection.AssemblyVersion("1.1.4.0")]
+[assembly: System.Reflection.AssemblyFileVersion("1.1.4.0")]
 
 static class App
 {
-    public const string Version = "1.1.3";
+    public const string Version = "1.1.4";
     public const string Repo = "br4a/voicemeeter-themes";
     public const string RepoUrl = "https://github.com/br4a/voicemeeter-themes";
-    public const string CustomizerUrl = "https://br4a.github.io/voicemeeter-customizer/";
-    public const string CommunityUrl = "https://github.com/br4a/voicemeeter-themes/discussions/categories/show-and-tell";
+    // these can be changed from announcements.json in the repository (no app update needed)
+    public static string CustomizerUrl = "https://br4a.github.io/voicemeeter-customizer/";
+    public static string CommunityUrl = "https://github.com/br4a/voicemeeter-themes/discussions/categories/show-and-tell";
+    public static string GithubUrl = "https://github.com/br4a", Discord = "eightevils";
     public const string ShareUrl = "https://github.com/br4a/voicemeeter-themes/discussions/new?category=show-and-tell";
     public const string NewsUrl = "https://raw.githubusercontent.com/br4a/voicemeeter-themes/main/announcements.json";
     public static readonly string[] Builtin = { "inferno", "crimson_night", "ronin", "midnight_ocean", "toxic", "synthwave",
@@ -125,7 +127,7 @@ static class Setup
                     try { if (File.Exists(dst + ".old")) File.Delete(dst + ".old"); } catch { }
                     try { File.Move(dst, dst + ".old"); } catch { }
                 }
-                File.Copy(f, dst, true);
+                SafeCopy(f, dst);
             }
             CopyDir(Path.Combine(src, "installer"), Path.Combine(InstallDir, "installer"));
             CopyDir(Path.Combine(src, "vendor"), Path.Combine(InstallDir, "vendor"));
@@ -139,15 +141,27 @@ static class Setup
             {   // your own theme goes to "My themes"
                 CopyDir(d, Path.Combine(MyThemes, n));
                 string jpg = Path.Combine(src, "installer", "thumbs", n + ".jpg");
-                if (File.Exists(jpg)) File.Copy(jpg, Path.Combine(MyThemes, n, "preview.jpg"), true);
+                if (File.Exists(jpg)) SafeCopy(jpg, Path.Combine(MyThemes, n, "preview.jpg"));
             }
         }
+    }
+    // overwrite even read-only files (some zip tools mark files read-only), and never leave the copy read-only
+    static void SafeCopy(string src, string dst)
+    {
+        if (File.Exists(dst)) File.SetAttributes(dst, FileAttributes.Normal);
+        File.Copy(src, dst, true); File.SetAttributes(dst, FileAttributes.Normal);
+    }
+    // version of the installed engine; it differs from the app's when an update stopped half way
+    public static string EngineVersion()
+    {
+        try { var m = Regex.Match(File.ReadAllText(Path.Combine(InstallDir, "installer", "VoicemeeterThemes.ps1")), "\\$AppVersion\\s*=\\s*'([0-9.]+)'"); return m.Success ? m.Groups[1].Value : null; }
+        catch { return null; }
     }
     static void CopyDir(string src, string dst)
     {
         if (!Directory.Exists(src)) return;
         Directory.CreateDirectory(dst);
-        foreach (string f in Directory.GetFiles(src)) File.Copy(f, Path.Combine(dst, Path.GetFileName(f)), true);
+        foreach (string f in Directory.GetFiles(src)) SafeCopy(f, Path.Combine(dst, Path.GetFileName(f)));
         foreach (string d in Directory.GetDirectories(src)) CopyDir(d, Path.Combine(dst, Path.GetFileName(d)));
     }
     public static void Shortcuts()
@@ -524,6 +538,7 @@ class MainForm : Form
     readonly Dictionary<string, Tile> cards = new Dictionary<string, Tile>();
     List<ThemeInfo> catalog = new List<ThemeInfo>();
     bool showMine; string selected, current, vmDir, newsLink, newsId, updateZip;
+    Caution caution; LinkChip discordChip, githubChip; readonly ToolTip tips = new ToolTip();
 
     public MainForm()
     {
@@ -536,10 +551,11 @@ class MainForm : Form
         var head = new Label { Text = "BR4A Themes", Font = new Font("Segoe UI Semibold", 17f), Location = new Point(22, 12), AutoSize = true, ForeColor = UI.Text };
         Controls.Add(head); int hx = 22 + head.PreferredWidth + 14;
         var gh = new LinkChip { Kind = "github", Label = "by br4a", Location = new Point(hx, 19), Size = new Size(98, 26), Font = new Font("Segoe UI Semibold", 9.5f) };
-        gh.Click += (s, e) => App.Open("https://github.com/br4a");
+        gh.Click += (s, e) => App.Open(App.GithubUrl);
         var dc = new LinkChip { Kind = "discord", Label = "eightevils", Location = new Point(hx + 104, 19), Size = new Size(118, 26), Font = new Font("Segoe UI Semibold", 9.5f) };
-        dc.Click += (s, e) => { try { Clipboard.SetText("eightevils"); dc.Flash("Copied!"); } catch { } };
-        new ToolTip().SetToolTip(gh, "github.com/br4a"); new ToolTip().SetToolTip(dc, "Discord: eightevils (click to copy)");
+        dc.Click += (s, e) => { try { Clipboard.SetText(App.Discord); dc.Flash("Copied!"); } catch { } };
+        tips.SetToolTip(gh, App.GithubUrl.Replace("https://", "")); tips.SetToolTip(dc, "Discord: " + App.Discord + " (click to copy)");
+        discordChip = dc; githubChip = gh;
         Controls.AddRange(new Control[] { gh, dc });
         tabs = new Tabs { Location = new Point(24, 56), Size = new Size(290, 34), Font = new Font("Segoe UI Semibold", 10f) };
         tabs.Changed += i => ShowTab(i == 1); Controls.Add(tabs);
@@ -564,7 +580,7 @@ class MainForm : Form
         status = new Label { Location = new Point(24, 620), Size = new Size(330, 44), ForeColor = UI.Muted, Font = new Font("Segoe UI", 9.5f), UseMnemonic = false,
                              Text = "Voicemeeter restarts for a few seconds when you apply a theme." };
         Controls.Add(status);
-        Controls.Add(new Caution { Text = "Unofficial tool by br4a. Not made by or affiliated with VB-Audio.", Location = new Point(24, 670), Size = new Size(470, 26), Font = new Font("Segoe UI Semibold", 8.5f) });
+        Controls.Add(caution = new Caution { Text = "Unofficial tool by br4a. Not made by or affiliated with VB-Audio.", Location = new Point(24, 670), Size = new Size(470, 26), Font = new Font("Segoe UI Semibold", 8.5f) });
 
         btnShare = new RoundButton { Text = "Share my theme", Sub = "Let everyone use your design ✨", Location = new Point(362, 620), Size = new Size(220, 44), Fill = UI.Bg, Border = UI.Blue, Font = new Font("Segoe UI Semibold", 10f), Visible = false };
         btnShare.Click += (s, e) => Share(selected);
@@ -574,6 +590,7 @@ class MainForm : Form
         btnApply.Click += (s, e) => Apply();
         Controls.AddRange(new Control[] { btnShare, btnRestore, btnApply });
 
+        try { if (File.Exists(ConfigCache)) ApplyConfig(new JavaScriptSerializer().Deserialize<Dictionary<string, object>>(File.ReadAllText(ConfigCache))); } catch { }
         vmDir = FindVoicemeeter();
         string[] eds = Editions(vmDir);
         sub.Text = eds.Length > 0 ? "Found: Voicemeeter " + string.Join(" + ", eds) + "   |   Your Voicemeeter settings are not changed."
@@ -925,6 +942,14 @@ class MainForm : Form
                 {
                     var rel = js.Deserialize<Dictionary<string, object>>(wc.DownloadString("https://api.github.com/repos/" + App.Repo + "/releases/latest"));
                     Version latest; string tag = Regex.Replace(Regex.Replace((string)rel["tag_name"], "^[vV]", ""), "[^0-9.].*$", "");
+                    string engine = Setup.IsInstalled(root) ? Setup.EngineVersion() : App.Version;
+                    bool repair = Version.TryParse(tag, out latest) && latest == Version.Parse(App.Version) && engine != null && engine != App.Version;
+                    if (repair)   // an earlier update stopped half way: finish it now
+                    {
+                        string fix = null; var fa = rel.ContainsKey("assets") ? rel["assets"] as System.Collections.ArrayList : null;
+                        if (fa != null) foreach (Dictionary<string, object> a in fa) if (Get(a, "name") == "VoiceMeeterThemes.zip") fix = Get(a, "browser_download_url");
+                        if (fix != null) { BeginInvoke(new Action(() => { ShowNews("Finishing the update...", "", null, null, Color.FromArgb(52, 44, 16), UI.Gold); updateZip = fix; StartUpdate(); })); return; }
+                    }
                     if (Version.TryParse(tag, out latest) && latest > Version.Parse(App.Version))
                     {
                         string url = (string)rel["html_url"], zip = null;
@@ -940,7 +965,10 @@ class MainForm : Form
                 }
                 catch { }
                 wc.Headers[HttpRequestHeader.UserAgent] = "VoiceMeeterThemes-App";
-                var news = js.Deserialize<Dictionary<string, object>>(wc.DownloadString(App.NewsUrl + "?t=" + DateTime.UtcNow.Ticks));
+                string raw = wc.DownloadString(App.NewsUrl + "?t=" + DateTime.UtcNow.Ticks);
+                var news = js.Deserialize<Dictionary<string, object>>(raw);
+                BeginInvoke(new Action(() => ApplyConfig(news)));
+                try { Directory.CreateDirectory(Settings); File.WriteAllText(ConfigCache, raw); } catch { }
                 var msgs = news.ContainsKey("messages") ? news["messages"] as System.Collections.ArrayList : null;
                 if (msgs == null) return;
                 foreach (Dictionary<string, object> m in msgs)
@@ -989,6 +1017,19 @@ class MainForm : Form
             }
         };
         wc.DownloadFileAsync(new Uri(updateZip), zip);
+    }
+    string ConfigCache { get { return Path.Combine(Settings, "config.json"); } }
+    // texts and links you can change in announcements.json on GitHub; every app picks them up the next time it opens
+    void ApplyConfig(Dictionary<string, object> c)
+    {
+        if (c == null) return;
+        string v;
+        if ((v = Get(c, "notice")) != null) { caution.Text = v; caution.Visible = v.Length > 0; caution.Invalidate(); }
+        if ((v = Get(c, "shareNote")) != null) { btnShare.Sub = v; btnShare.Invalidate(); }
+        if ((v = Get(c, "discord")) != null && v.Length > 0) { App.Discord = v; discordChip.Label = v; tips.SetToolTip(discordChip, "Discord: " + v + " (click to copy)"); discordChip.Invalidate(); }
+        if ((v = Get(c, "github")) != null && v.StartsWith("https://")) { App.GithubUrl = v; tips.SetToolTip(githubChip, v.Replace("https://", "")); }
+        if ((v = Get(c, "community")) != null && v.StartsWith("https://")) App.CommunityUrl = v;
+        if ((v = Get(c, "customizer")) != null && v.StartsWith("https://")) App.CustomizerUrl = v;
     }
     static string Get(Dictionary<string, object> m, string k) { object v; return m.TryGetValue(k, out v) && v != null ? v.ToString() : null; }
     void ShowNews(string text, string button, string link, string id, Color back, Color btnColor)
