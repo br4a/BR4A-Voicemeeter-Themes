@@ -13,6 +13,10 @@
 
 <h3 align="center">Tired of the same old blue mixer? 💙 ➜ 🔥<br>Give your Voicemeeter some personality.</h3>
 
+<p align="center">
+  <img src="screenshots/promo.gif" alt="BR4A Themes in 25 seconds" width="300">
+</p>
+
 **12 hand-tuned themes** for **Voicemeeter Standard**, **Banana** and **Potato**, from neon red to soft sakura pink. Square fader knobs, brighter labels, and a **one-click app** that does all the work for you. ✨ The original **Catppuccin Mocha** is included too.
 
 
