@@ -8,6 +8,7 @@
 const STRIPS_P = [[0, 157], [160, 317], [320, 476], [479, 636], [639, 795]];
 const EDITIONS = {
   potato: { files: ["bg", "bg_cassette", "bg_settings"], knobs: [[875, 708, 920, 753], [995, 708, 1040, 753]], w: 1645,
+    caps: [[936, 716, 979, 744], [1056, 716, 1099, 744], [917, 386, 952, 408], [974, 386, 1010, 408]],
     pics: { p1: [7, 130, 144, 127], p2: [167, 130, 144, 127], p3: [327, 130, 144, 127],
             top: [600, 3, 420, 40], corner: [1458, 42, 180, 60] },
     lines: [[157, 49, 4, 699, 1], [317, 49, 4, 699, 1], [476, 49, 4, 699, 1], [636, 49, 4, 699, 1], [795, 49, 4, 699, 1], [1132, 49, 4, 699, 1],
@@ -18,6 +19,7 @@ const EDITIONS = {
       [1459, 221, 52, 13, 1], [1332, 290, 114, 14, 1], [1269, 753, 50, 11, 1], [1524, 753, 42, 11, 1], [1145, 382, 495, 11, 1],
       ...STRIPS_P.flatMap(([a, b]) => [[a + 3, 337, b - a - 5, 51, 0], [a + 3, 409, b - a - 5, 51, 0]])] },
   banana: { files: ["bg", "bg_cassette", "bg_settings"], knobs: [[24, 286, 69, 331], [184, 286, 229, 331]], w: 1024,
+    caps: [[95, 294, 138, 322], [420, 294, 463, 322], [598, 386, 633, 408], [653, 386, 688, 408]],
     pics: { p1: [7, 130, 144, 127], p2: [167, 130, 144, 127], p3: [327, 130, 144, 127], top: [250, 3, 440, 42], corner: [925, 40, 92, 74] },
     lines: [[157, 45, 4, 552, 1], [317, 45, 4, 552, 1], [476, 45, 4, 552, 1], [700, 50, 4, 547, 1],
       ...[769, 831, 893, 955].map(x => [x, 301, 1, 296, 1]), [712, 293, 91, 4, 1], [921, 293, 91, 4, 1], [710, 611, 297, 3, 1]],
@@ -76,6 +78,11 @@ function rgb2hsv(r, g, b) {
 }
 
 // ---------- the recolour engine (same logic as the Python builder used for the 12 themes) ----------
+// Catppuccin Mocha names in colors.yaml -> where they go (the same table builds colors.yaml and colours the preview)
+const GREY = { text: .86, subtext1: .74, subtext0: .62, overlay2: .5, overlay1: .42, overlay0: .34, surface2: .28, surface1: .22, surface0: .17, base: .12, mantle: .08, crust: .04 };
+const ACC_OF = { mauve: "primary", lavender: "primary", blue: "primary", pink: "secondary", red: "secondary", maroon: "secondary", flamingo: "secondary",
+                 rosewater: "secondary", peach: "peach", yellow: "yellow", green: "green", teal: "teal", sky: "teal", sapphire: "teal" };
+let PALETTE = new Map();   // exact Catppuccin colour -> its name (filled from colors.template.yaml)
 class Engine {
   constructor(s) {
     const bg = hex2rgb(s.bg), panel = hex2rgb(s.panel), text = hex2rgb(s.text);
@@ -110,7 +117,10 @@ class Engine {
       else c = this.at(lum * 1.15);
       o = c.map(Math.round); this.cache.set(id, o); return o;
     }
-    if (s < 0.16 || (h >= 200 && h < 275 && s < 0.42 && v < 0.6) || (h >= 210 && h < 245 && s < 0.22)) c = this.at(lum);
+    const name = PALETTE.get(id);   // exactly a palette colour: give it the same value colors.yaml gets, so the preview matches Voicemeeter
+    if (name && name in GREY) c = this.at(GREY[name]);
+    else if (name && name in ACC_OF) c = this.acc[ACC_OF[name]];
+    else if (s < 0.16 || (h >= 200 && h < 275 && s < 0.42 && v < 0.6) || (h >= 210 && h < 245 && s < 0.22)) c = this.at(lum);
     else if (h >= 215 && h < 290) c = this.accent("primary", s, v);
     else if (h >= 290 || h < 15) c = this.accent("secondary", s, v);
     else if (h < 35) c = this.accent("peach", s, v);
@@ -135,6 +145,27 @@ function drawKnobs(ctx, edition, s, eng) {
     ctx.strokeStyle = rgb2hex(cols[i]); ctx.lineWidth = 3;
     ctx.beginPath(); ctx.roundRect(x0 + 2.5, y0 + 2.5, x1 - x0 - 4, y1 - y0 - 4, r); ctx.stroke();
   });
+}
+
+// the fader handles follow the knob shape: Round keeps Voicemeeter's own handles, Square = the corner roundness you pick
+function drawCaps(ctx, edition, s) {
+  if (s.knob === "round") return;
+  for (const [ax0, ay0, ax1, ay1] of EDITIONS[edition].caps || []) {
+    const ox = ax0 - 8, oy = ay0 - 6, w = ax1 - ax0 + 17, h = ay1 - ay0 + 13, d = ctx.getImageData(ox, oy, w, h).data;
+    const at = (x, y) => { const i = ((y - oy) * w + (x - ox)) * 4; return [d[i], d[i + 1], d[i + 2]]; };
+    const dist = (a, b) => Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) + Math.abs(a[2] - b[2]);
+    const cy = (ay0 + ay1) >> 1, bg = at(ox, cy), on = (x, y) => dist(at(x, y), bg) > 40;
+    let L = ox; while (L < ox + w - 1 && !on(L, cy)) L++;
+    let R = ox + w - 1; while (R > L && !on(R, cy)) R--;
+    const col = L + 5; let T = oy; while (T < oy + h - 1 && !on(col, T)) T++;
+    let B = oy + h - 1; while (B > T && !on(col, B)) B--;
+    if (R - L < 20 || B - T < 12) continue;
+    const line = at(L + 1, cy), fill = at((L + R) >> 1, cy), lw = 2;
+    const r = s.knob === "round" ? (B - T + 1) / 2 : Math.min(Number(s.radius), (B - T + 1) / 2);
+    ctx.fillStyle = rgb2hex(bg); ctx.fillRect(L, T, R - L + 1, B - T + 1);
+    ctx.beginPath(); ctx.roundRect(L + lw / 2, T + lw / 2, R - L + 1 - lw, B - T + 1 - lw, Math.max(0, r - lw / 2));
+    ctx.fillStyle = rgb2hex(fill); ctx.fill(); ctx.strokeStyle = rgb2hex(line); ctx.lineWidth = lw; ctx.stroke();
+  }
 }
 
 // ---------- Clean style + pictures ----------
@@ -268,9 +299,7 @@ function coloursFromPicture(img) {              // a matching palette: darkest, 
 
 // ---------- colors.yaml ----------
 function buildYaml(template, s, eng) {
-  const grey = { text: .86, subtext1: .74, subtext0: .62, overlay2: .5, overlay1: .42, overlay0: .34, surface2: .28, surface1: .22, surface0: .17, base: .12, mantle: .08, crust: .04 };
-  const accOf = { mauve: "primary", lavender: "primary", blue: "primary", pink: "secondary", red: "secondary", maroon: "secondary", flamingo: "secondary",
-                  rosewater: "secondary", peach: "peach", yellow: "yellow", green: "green", teal: "teal", sky: "teal", sapphire: "teal" };
+  const grey = GREY, accOf = ACC_OF;
   let y = template.replace(/(\w+):(\s+&\w+\s+)"(#[0-9a-fA-F]{6})"/g, (m, n, sp, old) => {
     const v = n in grey ? rgb2hex(eng.at(grey[n])) : n in accOf ? s[accOf[n]] : old;
     return `${n}:${sp}"${v}"`;
@@ -326,6 +355,7 @@ let template = "";
 function loadImage(url) { return new Promise((ok, err) => { const i = new Image(); i.onload = () => ok(i); i.onerror = err; i.src = url; }); }
 async function loadBase() {
   template = await (await fetch("assets/base/colors.template.yaml")).text();
+  for (const m of template.matchAll(/(\w+):\s+&\w+\s+"(#[0-9a-fA-F]{6})"/g)) { const [r, g, b] = hex2rgb(m[2]); if (!PALETTE.has((r << 16) | (g << 8) | b)) PALETTE.set((r << 16) | (g << 8) | b, m[1]); }
   for (const ed of Object.keys(EDITIONS)) {
     base[ed] = {};
     for (const f of EDITIONS[ed].files) {
@@ -338,7 +368,7 @@ async function loadBase() {
 function render(edition, file, eng) {
   const src = base[edition][file], c = document.createElement("canvas"); c.width = src.width; c.height = src.height;
   const x = c.getContext("2d"); x.putImageData(eng.recolor(src), 0, 0);
-  if (file === "bg") { drawKnobs(x, edition, state, eng); decorate(x, edition, eng); }
+  if (file === "bg") { drawKnobs(x, edition, state, eng); drawCaps(x, edition, state); decorate(x, edition, eng); }
   return c;
 }
 // ---------- "use my Voicemeeter": recolour a screenshot the user pastes / drops ----------
@@ -376,7 +406,7 @@ function initScreenshotInput() {
     if (custom) {
       custom = null; document.getElementById("sheetBtn").textContent = "Show my Voicemeeter";
       document.getElementById("mode").textContent = "Previewing the theme sheet"; refresh();
-    } else if (lastShot) { custom = lastShot; showShotMode(); }
+    } else if (lastShot) { custom = lastShot; if (lastShot.sample) showEdition(); else showShotMode(); }
   });
 }
 
@@ -389,7 +419,7 @@ function refresh() {
     if (custom) {
       const eng = new Engine(state); eng.fromDefault = custom.fromDefault;
       canvas.width = custom.data.width; canvas.height = custom.data.height; const cx = canvas.getContext("2d", { willReadFrequently: true });
-      cx.putImageData(state.raw ? custom.data : eng.recolor(custom.data), 0, 0); decorateShot(cx, custom.data, eng);   // raw = Voicemeeter's own colours until you change one
+      cx.putImageData(state.raw && custom.fromDefault && !custom.sample ? custom.data : eng.recolor(custom.data), 0, 0); decorateShot(cx, custom.data, eng); if (custom.sample) shapeSample(cx, state.edition, state, eng);   // raw = Voicemeeter's own colours until you change one
       keepClean(canvas); const map = shotMap(custom.data); if (map) drawHints(cx, map.E, map.s, map.m, true); else hotspots = [];
       return;
     }
@@ -398,6 +428,47 @@ function refresh() {
     keepClean(canvas); drawHints(canvas.getContext("2d"), EDITIONS[state.edition], 1, r => r);
     document.querySelectorAll("[data-swatch]").forEach(el => el.style.background = state[el.dataset.swatch]);
   });
+}
+// every edition has a real screenshot (Voicemeeter running the Catppuccin theme the Customizer starts from),
+// coloured the same way as the theme files, so the preview shows what you really get
+const samples = {};
+// where the knobs and fader handles are on the two sample screenshots (found once with the atlas sprites)
+const SAMPLE_SPOTS = {"potato":{"knobs":[[808,128,853,173],[919,128,964,173],[1030,128,1075,173],[851,170,896,215],[962,170,1007,215],[1073,170,1118,215],[808,212,853,257],[919,212,964,257],[1030,212,1075,257]],"caps":[[211,544,258,572],[371,544,418,572],[530,544,577,572],[689,544,736,572],[915,582,962,610],[1025,662,1072,690],[51,540,98,568],[805,542,852,570],[1222,618,1261,640],[1284,618,1323,640],[1346,618,1385,640],[1408,618,1447,640],[1473,618,1512,640],[1535,618,1574,640],[1597,618,1636,640],[1160,599,1199,621]]},"banana":{"knobs":[[489,128,534,173],[600,128,645,173],[532,170,577,215],[643,170,688,215],[489,212,534,257],[600,212,645,257]],"caps":[[51,395,98,423],[211,395,258,423],[371,395,418,423],[487,395,534,423],[598,395,645,423],[728,469,767,491],[790,469,829,491],[852,469,891,491],[914,469,953,491],[976,469,1015,491]]}};
+// preview: give the knobs and handles on the sample the shape the theme files will have
+function shapeSample(ctx, ed, s, eng) {
+  if (s.knob === "round") return;
+  const sp = SAMPLE_SPOTS[ed]; if (!sp) return;
+  const px = (x, y) => { const d = ctx.getImageData(x, y, 1, 1).data; return rgb2hex([d[0], d[1], d[2]]); };
+  for (const [x0, y0, x1, y1] of sp.knobs) {             // same drawing as drawKnobs, keeping the value dot Voicemeeter draws inside
+    const w = x1 - x0, h = y1 - y0, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, line = px(x0 + 1, Math.round(cy)), inner = ctx.getImageData(x0, y0, w + 1, h + 1);
+    ctx.fillStyle = rgb2hex(eng.at(0.12)); ctx.fillRect(x0 - 1, y0 - 1, w + 3, h + 3);
+    const keep = ctx.getImageData(x0, y0, w + 1, h + 1), rIn = w / 2 - 5;
+    for (let j = 0; j <= h; j++) for (let i = 0; i <= w; i++) if ((i - w / 2) ** 2 + (j - h / 2) ** 2 < rIn * rIn) { const q = (j * (w + 1) + i) * 4; for (let c = 0; c < 4; c++) keep.data[q + c] = inner.data[q + c]; }
+    ctx.putImageData(keep, x0, y0);
+    ctx.strokeStyle = line; ctx.lineWidth = 3; ctx.beginPath(); ctx.roundRect(x0 + 2.5, y0 + 2.5, w - 4, h - 4, Number(s.radius)); ctx.stroke();
+  }
+  for (const [L, T, R, B] of sp.caps) {                    // corners only: the value Voicemeeter writes inside stays
+    const cy = (T + B) >> 1, bg = px(L - 2, cy), line = px(L + 1, cy), r = Math.min(Number(s.radius), (B - T + 1) / 2);
+    ctx.save(); ctx.beginPath(); ctx.rect(L, T, R - L + 1, B - T + 1); ctx.roundRect(L + 1, T + 1, R - L - 1, B - T - 1, Math.max(0, r - 1));
+    ctx.fillStyle = bg; ctx.fill("evenodd"); ctx.restore();
+    ctx.strokeStyle = line; ctx.lineWidth = 2; ctx.beginPath(); ctx.roundRect(L + 1, T + 1, R - L - 1, B - T - 1, Math.max(0, r - 1)); ctx.stroke();
+  }
+}
+async function showEdition() {
+  const ed = state.edition;
+  if (custom && !custom.sample) {                                   // your own screenshot: keep it while it is this edition
+    const m = shotMap(custom.data); if (m && m.E === EDITIONS[ed]) return refresh();
+  }
+  try {
+    if (!samples[ed]) {
+      const img = await loadImage(`assets/sample_${ed}.png`), c = document.createElement("canvas"); c.width = img.width; c.height = img.height;
+      const x = c.getContext("2d"); x.drawImage(img, 0, 0); samples[ed] = { data: x.getImageData(0, 0, img.width, img.height), fromDefault: false, sample: true };
+    }
+    custom = lastShot = samples[ed];
+    document.getElementById("mode").textContent = "Previewing Voicemeeter " + ed[0].toUpperCase() + ed.slice(1);
+    const b = document.getElementById("sheetBtn"); b.hidden = false; b.textContent = "Show theme sheet";
+  } catch (e) { custom = null; }
+  refresh();
 }
 function applyPreset(key) {
   const p = PRESETS[key]; SLOTS.forEach((s, i) => state[s.key] = p[i + 1]); state.knob = p[10]; state.radius = p[11]; state.style = p[12] || "classic"; state.titleColor = null;
@@ -525,7 +596,8 @@ function buildUI() {
   document.getElementById("radius").addEventListener("input", e => { state.radius = +e.target.value; refresh(); });
   document.getElementById("labels").addEventListener("input", e => { state.labels = +e.target.value; refresh(); });
   document.querySelectorAll("[data-edition]").forEach(b => b.addEventListener("click", () => {
-    state.edition = b.dataset.edition; document.querySelectorAll("[data-edition]").forEach(x => x.classList.toggle("on", x === b)); syncInputs(); refresh();
+    state.edition = b.dataset.edition; document.querySelectorAll("[data-edition]").forEach(x => x.classList.toggle("on", x === b)); syncInputs();
+    showEdition();
   }));
   document.getElementById("random").addEventListener("click", randomTheme);
   document.querySelectorAll('input[name="style"]').forEach(r => r.addEventListener("change", () => { state.style = r.value; refresh(); }));
@@ -568,7 +640,7 @@ function buildUI() {
   initScreenshotInput();
   applyPreset("original");   // start from how Voicemeeter really looks
   // default preview: a real Voicemeeter screenshot (falls back to the theme sheet if missing)
-  try { const r = await fetch("assets/sample_voicemeeter.png"); if (r.ok) await useScreenshot(await r.blob()); } catch (e) {}
+  await showEdition();
   window.studio = { state, pics, loadImage, coloursFromPicture, randomTheme, syncInputs, refresh, showSheet: () => { if (custom) document.getElementById("sheetBtn").click(); } };
   if (new URLSearchParams(location.search).has("demo")) {
     await new Promise(ok => { const s = document.createElement("script"); s.src = "demo.js"; s.onload = ok; document.body.appendChild(s); });
