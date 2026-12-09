@@ -1,21 +1,19 @@
 <p align="center">
-  <img src="screenshots/banner.png" alt="VoiceMeeter Themes" width="100%">
+  <img src="screenshots/promo.gif" alt="BR4A Themes overview" width="100%">
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/themes-12-ff1a3c?style=for-the-badge" alt="12 themes">
-  <img src="https://img.shields.io/badge/Voicemeeter-Standard%20%7C%20Banana%20%7C%20Potato-9d4edd?style=for-the-badge" alt="Standard, Banana and Potato">
-  <img src="https://img.shields.io/badge/install-one%20click-39ff14?style=for-the-badge&labelColor=1a1a1a" alt="One-click install">
-  <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-3ea6ff?style=for-the-badge" alt="Windows 10 and 11">
-  <img src="https://img.shields.io/badge/license-MIT-e8b923?style=for-the-badge" alt="MIT">
-  <a href="https://github.com/br4a/BR4A-Voicemeeter-Themes/discussions/categories/show-and-tell"><img src="https://img.shields.io/badge/community-themes-46c48c?style=for-the-badge" alt="Community themes"></a>
+  <img src="screenshots/badges/themes.svg" alt="12 themes">
+  <img src="screenshots/badges/voicemeeter.svg" alt="Voicemeeter Standard, Banana and Potato">
+  <img src="screenshots/badges/install.svg" alt="One-click install">
+  <br>
+  <img src="screenshots/badges/windows.svg" alt="Windows 10 and 11">
+  <img src="screenshots/badges/free.svg" alt="Free, MIT license">
+  <a href="https://github.com/br4a/BR4A-Voicemeeter-Themes/discussions/categories/show-and-tell"><img src="screenshots/badges/community.svg" alt="Community themes"></a>
 </p>
 
 <h3 align="center">Tired of the same old blue mixer? 💙 ➜ 🔥<br>Give your Voicemeeter some personality.</h3>
 
-<p align="center">
-  <img src="screenshots/promo.gif" alt="BR4A Themes overview" width="800">
-</p>
 
 **12 hand-tuned themes** for **Voicemeeter Standard**, **Banana** and **Potato**, from neon red to soft sakura pink. Square fader knobs, brighter labels, and a **one-click app** that does all the work for you. ✨ The original **Catppuccin Mocha** is included too.
 
