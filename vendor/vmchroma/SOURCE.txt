@@ -6,7 +6,7 @@ License:         GNU General Public License v3.0 (see LICENSE.txt)
 vmchroma32.dll and vmchroma64.dll are built from a modified version of VoiceMeeter Chroma v0.3.1.
 The change: a theme can give every channel its own picture (BMP files in the theme's "slots" folder).
 Everything else works exactly like the original.
-Complete source code of the modified version: https://github.com/br4a/voicemeeter-chroma (commit 5d8b437)
+Complete source code of the modified version: https://github.com/br4a/voicemeeter-chroma (commit 6753b88)
 
 addimport32.exe, addimport64.exe and vmchroma.yaml are the unmodified files from the official v0.3.1 release
 (https://github.com/emkaix/voicemeeter-chroma/releases/tag/v0.3.1). All files here are redistributed under the GPL-3.0.
