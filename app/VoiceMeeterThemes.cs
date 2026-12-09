@@ -1275,7 +1275,6 @@ class MainForm : Form
                 if (!offline && err == null)
                 {
                     SetBusy(false, ""); status.ForeColor = UI.Green; status.Text = "Sent! " + title + " is now in Community for everyone.";
-                    MessageBox.Show("Thanks, " + author + "!\n\n" + title + " is now in the Community tab for everyone.", "Share my theme", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 }
                 else if (offline)
                 {
