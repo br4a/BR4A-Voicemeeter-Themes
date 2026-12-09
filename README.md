@@ -33,8 +33,6 @@
 
 Download **[VoiceMeeterThemes.zip](https://github.com/br4a/BR4A-Voicemeeter-Themes/releases/latest/download/VoiceMeeterThemes.zip)**, extract it and double-click **`VoiceMeeterThemes.exe`**. Pick a theme and press **Apply**. That's it.
 
-![Installer: pick a theme and press Apply](screenshots/installer_demo.gif)
-
 The app sets up everything for you. Your original Voicemeeter files and settings are never changed, and **Uninstall** puts everything back.
 
 <h3 align="center">🌍 <a href="https://github.com/br4a/BR4A-Voicemeeter-Themes/discussions/categories/show-and-tell">Community themes</a>: find themes people made, and share yours</h3>
