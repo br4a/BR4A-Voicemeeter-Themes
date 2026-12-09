@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>VoiceMeeter Customizer</title>
 <meta name="description" content="Design your own Voicemeeter Banana / Potato theme for VoiceMeeter Chroma, right in your browser.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Creepster&family=Metal+Mania&family=Orbitron:wght@700&family=Pacifico&family=Permanent+Marker&family=Pirata+One&family=Press+Start+2P&family=UnifrakturMaguntia&display=swap" rel="stylesheet">
 <style>
   :root { color-scheme: dark; --bg:#0b0b0e; --side:#121217; --line:#23232b; --muted:#8b8b97; --acc:#ff1a3c; }
   * { box-sizing: border-box; }
@@ -71,6 +73,7 @@
   .pic.set button { display: block; }
   .pic small { display: block; font-size: 10px; color: #6b6b78; }
   .note.warn { color: #f0c46a; border-left: 3px solid #f0c46a; padding-left: 8px; }
+  .pic[hidden] { display: none !important; }
   input.need { border-color: #ff4d6d !important; box-shadow: 0 0 0 3px #ff4d6d33; }
   .note.good { color: #6fe3a8; } .note.bad { color: #ff9aa8; } .note a { color: #fff; }
   button.big.ok { background: #1f9d55; }
@@ -109,6 +112,10 @@
     </div>
     <div class="slider" id="radiusRow">Corner roundness<input type="range" id="radius" min="0" max="18" step="1"></div>
 
+    <h2>Name</h2>
+    <div class="row" style="gap:8px"><input type="text" id="edName" maxlength="14" placeholder="Potato / Banana" style="flex:1"><select id="edFont" style="flex:1"></select></div>
+    <p class="note" style="margin-top:6px">Your own name instead of <b>Potato</b> / <b>Banana</b> next to VOICE MEETER, in the main accent colour. Leave it empty to keep the original, or add a <b>Name logo</b> picture below.</p>
+
     <h2>Labels</h2>
     <div class="slider">Faint labels (Bass, Treble, Delay...)<input type="range" id="labels" min="0" max="100" step="1"></div>
     <p class="note" style="margin-top:4px">Voicemeeter draws these labels itself, so this setting shows up in Voicemeeter, not in the preview.</p>
@@ -131,7 +138,7 @@
     <div class="pics" id="pics"></div>
     <div style="height:8px"></div>
     <button class="ghost" id="matchPic" style="width:100%">🎨 Match colours to my picture</button>
-    <p class="note" style="margin-top:6px"><b>Voice</b>, <b>Position</b> and <b>Modulation</b> show on the pan panel of each channel, depending on its mode. <b>Right-click the panel in Voicemeeter</b> to switch a channel's mode, so every channel can show a different picture. <b>Top</b> is the banner, <b>Corner</b> sits under the menu. Bright pictures are dimmed so the controls stay visible.</p>
+    <p class="note" style="margin-top:6px"><b>Voice</b>, <b>Position</b> and <b>Modulation</b> show on the pan panel of each channel, depending on its mode. <b>Right-click the panel in Voicemeeter</b> to switch a channel's mode, so every channel can show a different picture. <b>Top</b> is the banner, <b>Corner</b> sits under the menu. <b>Virtual pan</b> is the Front / Rear box of the virtual inputs (one picture for all of them). <b>FX off</b> / <b>FX on</b> are the Reverb and Delay buttons (Potato). <b>Name logo</b> replaces the Potato / Banana name. Bright pictures are dimmed so the controls stay visible.</p>
 
     <h2>Get your theme</h2>
     <input type="text" id="name" placeholder="Theme name, e.g. my_theme" maxlength="32">
@@ -155,6 +162,6 @@
     <span id="loading">Loading...</span><canvas id="preview" aria-label="Theme preview"></canvas>
   </section>
 </main>
-<script src="app.js?v=1.3.1"></script>
+<script src="app.js?v=1.4.0"></script>
 </body>
 </html>

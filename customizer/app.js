@@ -10,7 +10,9 @@ const EDITIONS = {
   potato: { files: ["bg", "bg_cassette", "bg_settings"], knobs: [[875, 708, 920, 753], [995, 708, 1040, 753]], w: 1645,
     caps: [[936, 716, 979, 744], [1056, 716, 1099, 744], [917, 386, 952, 408], [974, 386, 1010, 408]],
     pics: { p1: [7, 130, 144, 127], p2: [167, 130, 144, 127], p3: [327, 130, 144, 127],
-            top: [600, 3, 420, 40], corner: [1458, 42, 180, 60] },
+            top: [600, 3, 420, 40], corner: [1458, 42, 180, 60], pv: [806, 273, 73, 66],
+            fxoff: [1461, 107, 85, 42], fxon: [1551, 107, 85, 42], logo: [127, 4, 100, 28] },
+    name: [127, 4, 100, 28], pvEvery: [0, 110, 220],   // the Front / Rear box repeats on every virtual input
     lines: [[157, 49, 4, 699, 1], [317, 49, 4, 699, 1], [476, 49, 4, 699, 1], [636, 49, 4, 699, 1], [795, 49, 4, 699, 1], [1132, 49, 4, 699, 1],
       ...[1201, 1263, 1325, 1387, 1452, 1514, 1576].map(x => [x, 308, 1, 441, 1]), [1452, 105, 1, 191, 1],
       [1144, 300, 185, 4, 1], [1448, 300, 188, 4, 1], [1461, 82, 40, 4, 1], [1592, 82, 40, 4, 1], [1142, 761, 126, 1, 1], [1320, 761, 129, 1, 1], [1456, 761, 68, 1, 1], [1569, 761, 60, 1, 1]],
@@ -20,7 +22,9 @@ const EDITIONS = {
       ...STRIPS_P.flatMap(([a, b]) => [[a + 3, 337, b - a - 5, 51, 0], [a + 3, 409, b - a - 5, 51, 0]])] },
   banana: { files: ["bg", "bg_cassette", "bg_settings"], knobs: [[24, 286, 69, 331], [184, 286, 229, 331]], w: 1024,
     caps: [[95, 294, 138, 322], [420, 294, 463, 322], [598, 386, 633, 408], [653, 386, 688, 408]],
-    pics: { p1: [7, 130, 144, 127], p2: [167, 130, 144, 127], p3: [327, 130, 144, 127], top: [250, 3, 440, 42], corner: [925, 40, 92, 74] },
+    pics: { p1: [7, 130, 144, 127], p2: [167, 130, 144, 127], p3: [327, 130, 144, 127], top: [250, 3, 440, 42], corner: [925, 40, 92, 74],
+            pv: [487, 273, 73, 66], logo: [127, 4, 70, 28] },
+    name: [127, 4, 70, 28], pvEvery: [0, 110],
     lines: [[157, 45, 4, 552, 1], [317, 45, 4, 552, 1], [476, 45, 4, 552, 1], [700, 50, 4, 547, 1],
       ...[769, 831, 893, 955].map(x => [x, 301, 1, 296, 1]), [712, 293, 91, 4, 1], [921, 293, 91, 4, 1], [710, 611, 297, 3, 1]],
     logo: [[457, 7, 114, 26, 0]],
@@ -29,7 +33,10 @@ const EDITIONS = {
 };
 // The pan panel of a channel shows the picture of its mode (right-click the panel in Voicemeeter to switch mode):
 // p2 = Voice / Color Panel (the default), p1 = Position / 3D Panel, p3 = Modulation / Fx panel.
-const PIC_SLOTS = [["voice", "Voice"], ["position", "Position"], ["modulation", "Modulation"], ["top", "Top"], ["corner", "Corner"]];
+const PIC_SLOTS = [["voice", "Voice"], ["position", "Position"], ["modulation", "Modulation"], ["top", "Top"], ["corner", "Corner"],
+                   ["pv", "Virtual pan"], ["fxoff", "FX off"], ["fxon", "FX on"], ["logo", "Name logo"]];
+// names that can go where "Potato" / "Banana" is written
+const NAME_FONTS = ["UnifrakturMaguntia", "Pirata One", "Metal Mania", "Creepster", "Permanent Marker", "Pacifico", "Orbitron", "Bebas Neue", "Press Start 2P"];
 const SLOT_OF = { p1: "position", p2: "voice", p3: "modulation" };
 const slotOf = k => SLOT_OF[k] || k;
 const picFor = k => pics[slotOf(k)];
@@ -147,25 +154,51 @@ function drawKnobs(ctx, edition, s, eng) {
   });
 }
 
-// the fader handles follow the knob shape: Round keeps Voicemeeter's own handles, Square = the corner roundness you pick
+// the fader handles follow the knob shape: Round = a full circle (like Voicemeeter's own), Square = the corner roundness you pick
+function capBox(get, ax0, ay0, ax1, ay1) {      // the handle's body, plus the little lines above and the tab below it
+  const dist = (a, b) => Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) + Math.abs(a[2] - b[2]);
+  const cy = (ay0 + ay1) >> 1, bg = get(ax0 - 8, cy), on = (x, y) => dist(get(x, y), bg) > 40;
+  let L = ax0 - 8; while (L < ax1 + 8 && !on(L, cy)) L++;
+  let R = ax1 + 8; while (R > L && !on(R, cy)) R--;
+  const col = L + 5; let T = ay0 - 6; while (T < ay1 && !on(col, T)) T++;
+  let B = ay1 + 6; while (B > T && !on(col, B)) B--;
+  const rowOn = y => { for (let x = L; x <= R; x++) if (on(x, y)) return true; return false; };
+  let top = T; while (top > T - 14 && rowOn(top - 1)) top--;
+  let bot = B; while (bot < B + 14 && rowOn(bot + 1)) bot++;
+  return { L, T, R, B, top, bot, bg };
+}
 function drawCaps(ctx, edition, s) {
-  if (s.knob === "round") return;
   for (const [ax0, ay0, ax1, ay1] of EDITIONS[edition].caps || []) {
-    const ox = ax0 - 8, oy = ay0 - 6, w = ax1 - ax0 + 17, h = ay1 - ay0 + 13, d = ctx.getImageData(ox, oy, w, h).data;
-    const at = (x, y) => { const i = ((y - oy) * w + (x - ox)) * 4; return [d[i], d[i + 1], d[i + 2]]; };
-    const dist = (a, b) => Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) + Math.abs(a[2] - b[2]);
-    const cy = (ay0 + ay1) >> 1, bg = at(ox, cy), on = (x, y) => dist(at(x, y), bg) > 40;
-    let L = ox; while (L < ox + w - 1 && !on(L, cy)) L++;
-    let R = ox + w - 1; while (R > L && !on(R, cy)) R--;
-    const col = L + 5; let T = oy; while (T < oy + h - 1 && !on(col, T)) T++;
-    let B = oy + h - 1; while (B > T && !on(col, B)) B--;
+    const ox = ax0 - 10, oy = ay0 - 22, w = ax1 - ax0 + 21, h = ay1 - ay0 + 45, d = ctx.getImageData(ox, oy, w, h).data;
+    const get = (x, y) => { const i = ((y - oy) * w + (x - ox)) * 4; return [d[i], d[i + 1], d[i + 2]]; };
+    const c = capBox(get, ax0, ay0, ax1, ay1), { L, T, R, B, top, bot, bg } = c;
     if (R - L < 20 || B - T < 12) continue;
-    const line = at(L + 1, cy), fill = at((L + R) >> 1, cy), lw = 2;
-    const r = s.knob === "round" ? (B - T + 1) / 2 : Math.min(Number(s.radius), (B - T + 1) / 2);
-    ctx.fillStyle = rgb2hex(bg); ctx.fillRect(L, T, R - L + 1, B - T + 1);
-    ctx.beginPath(); ctx.roundRect(L + lw / 2, T + lw / 2, R - L + 1 - lw, B - T + 1 - lw, Math.max(0, r - lw / 2));
+    const cy = (T + B) / 2, line = get(L + 1, Math.round(cy)), fill = get((L + R) >> 1, Math.round(cy)), lw = 2;
+    ctx.fillStyle = rgb2hex(bg);
+    if (s.knob === "round") {
+      const r = Math.min((R - L + 1) / 2, cy - top + 0.5, bot - cy + 0.5) - 1;
+      ctx.fillRect(L - 1, top, R - L + 3, bot - top + 1);
+      ctx.beginPath(); ctx.arc((L + R + 1) / 2, cy + 0.5, r, 0, Math.PI * 2);
+    } else {
+      ctx.fillRect(L, T, R - L + 1, B - T + 1);
+      ctx.beginPath(); ctx.roundRect(L + lw / 2, T + lw / 2, R - L + 1 - lw, B - T + 1 - lw, Math.max(0, Math.min(Number(s.radius), (B - T + 1) / 2) - lw / 2));
+    }
     ctx.fillStyle = rgb2hex(fill); ctx.fill(); ctx.strokeStyle = rgb2hex(line); ctx.lineWidth = lw; ctx.stroke();
   }
+}
+// your own name where "Potato" / "Banana" is written (a Name logo picture wins over the text)
+function drawName(ctx, E, eng, rect) {
+  const txt = (state.edName || "").trim(); if (!txt || pics.logo || !E.name) return;
+  const [x, y, w, h] = rect || E.name, font = state.edFont || NAME_FONTS[0];
+  ctx.fillStyle = rgb2hex(eng.at(0.12)); ctx.fillRect(x, y, w, h);
+  let size = h; ctx.font = `${size}px "${font}"`;
+  while (size > 8 && ctx.measureText(txt).width > w - 4) { size--; ctx.font = `${size}px "${font}"`; }
+  ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
+  ctx.fillStyle = rgb2hex(eng.acc.primary); ctx.textBaseline = "middle"; ctx.fillText(txt, x + 2, y + h / 2 + 1); ctx.restore();
+}
+function drawLogo(ctx, img, x, y, w, h, bg) {   // the whole logo, never cropped
+  const k = Math.min(w / img.width, h / img.height), dw = img.width * k, dh = img.height * k;
+  ctx.fillStyle = bg; ctx.fillRect(x, y, w, h); ctx.drawImage(img, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh);
 }
 
 // ---------- Clean style + pictures ----------
@@ -203,9 +236,11 @@ function decorate(ctx, edition, eng) {          // on the theme sheet / exported
   if (titlesChanged()) for (const r of E.titles) restyleTitle(ctx, base[edition].bg, r, r, hex2rgb(bg));
   for (const [k, r] of Object.entries(E.pics)) {
     const img = picFor(k); if (!img) continue;
+    if (k === "logo") { drawLogo(ctx, img, r[0], r[1], r[2], r[3], bg); continue; }
     drawCover(ctx, img, r[0], r[1], r[2], r[3], k.startsWith("p") ? 6 : 4, k.startsWith("p") ? 0.45 : 0.75, bg, k.startsWith("p") ? 0.3 : "smart");
     if (k.startsWith("p")) panelMarks(ctx, base[edition].bg, r, hex2rgb(state.text));
   }
+  drawName(ctx, E, eng);
 }
 // section titles (SPECIAL FX, EXTERNAL FX, Send, MASTER SECTION...): redraw the letters in your colour and strength
 const titlesChanged = () => state.titles !== 100 || !!state.titleColor;
@@ -221,13 +256,13 @@ function restyleTitle(ctx, src, [sx, sy, w, h], [x, y], bgc) {
   ctx.putImageData(out, x, y);
 }
 // put the panel's own drawing (POSITION / 3D Panel, the arc, the grid, L R, Lo Hi) back on top of the picture
-function panelMarks(ctx, src, [x, y, w, h], col) {
+function panelMarks(ctx, src, [x, y, w, h], col, sdx = 0) {   // sdx: the panel on the sheet is this far to the left
   const L = (d, i) => 0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2], hist = new Map(), s = src.data;
-  for (let j = 0; j < h; j += 3) for (let i = 0; i < w; i += 3) { const v = Math.round(L(s, ((y + j) * src.width + x + i) * 4)); hist.set(v, (hist.get(v) || 0) + 1); }
+  for (let j = 0; j < h; j += 3) for (let i = 0; i < w; i += 3) { const v = Math.round(L(s, ((y + j) * src.width + x - sdx + i) * 4)); hist.set(v, (hist.get(v) || 0) + 1); }
   const fill = [...hist].sort((a, b) => b[1] - a[1])[0][0];      // the panel's plain background
   const out = ctx.getImageData(x, y, w, h), o = out.data;
   for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
-    const a = Math.min(0.9, Math.max(0, (L(s, ((y + j) * src.width + x + i) * 4) - fill - 4) / 40));
+    const a = Math.min(0.9, Math.max(0, (L(s, ((y + j) * src.width + x - sdx + i) * 4) - fill - 4) / 40));
     if (!a) continue;
     const q = (j * w + i) * 4; for (let c = 0; c < 3; c++) o[q + c] = o[q + c] + (col[c] - o[q + c]) * a;
   }
@@ -237,15 +272,18 @@ function shotMap(shot) {                          // which edition a screenshot 
   const ed = Object.keys(EDITIONS).find(e => Math.abs(shot.width - EDITIONS[e].w) / EDITIONS[e].w < 0.03) ||
              Object.keys(EDITIONS).find(e => Math.abs(shot.width / EDITIONS[e].w - Math.round(shot.width / EDITIONS[e].w * 4) / 4) < 0.01);
   if (!ed) return null;
-  const E = EDITIONS[ed], s = shot.width / (E.w - 7);
-  return { E, s, m: ([x, y, w, h]) => [Math.round((x - 3) * s), Math.round((y - 3) * s), Math.round(w * s), Math.round(h * s)] };
+  const E = EDITIONS[ed];
+  if (shot.width === E.w) return { E, ed, s: 1, m: r => [r[0], r[1], r[2], r[3]] };   // our own samples: pixel for pixel
+  const s = shot.width / (E.w - 7);
+  return { E, ed, s, m: ([x, y, w, h]) => [Math.round((x - 3) * s), Math.round((y - 3) * s), Math.round(w * s), Math.round(h * s)] };
 }
 // preview only: an "+ Add image" / "+ Add banner" box on every empty picture spot (click it to pick a picture)
 let hotspots = [];
-const MODE_NAME = { voice: "Voice", position: "Position", modulation: "Modulation" };
+const MODE_NAME = { voice: "Voice", position: "Position", modulation: "Modulation", pv: "Virtual pan", fxoff: "FX off", fxon: "FX on" };
 function drawHints(ctx, E, s, m, live) {
   hotspots = [];
   for (const [k, r] of Object.entries(E.pics)) {
+    if (k === "logo") continue;
     const slot = slotOf(k), [x, y, w, h] = m(r); hotspots.push({ slot, x, y, w, h });
     if (pics[slot]) continue;
     ctx.save(); ctx.beginPath(); ctx.roundRect(x + 1, y + 1, w - 2, h - 2, 6 * s);
@@ -266,10 +304,24 @@ function decorateShot(ctx, shot, eng) {         // on a screenshot of a running 
     const [x, y, w, h] = m(r), d = sample(x - 3, y + (h >> 1)); ctx.fillStyle = rgb2hex(d); ctx.fillRect(x, y, w, h);
   }
   if (titlesChanged()) for (const r of E.titles) if (r[4]) { const [x, y, w, h] = m(r); restyleTitle(ctx, shot, [x, y, w, h], [x, y], sample(x - 3, y + (h >> 1))); }
-  for (const [k, r] of Object.entries(E.pics)) {
+  const atlas = custom && custom.sample && s === 1 ? base[map.ed].bg : null;
+  const spots = Object.entries(E.pics).flatMap(([k, r]) => k === "pv" && atlas ? (E.pvEvery || [0]).map(dx => [k, [r[0] + dx, r[1], r[2], r[3]], dx]) : [[k, r, 0]]);
+  for (const [k, r, sdx] of spots) {
     const img = picFor(k); if (!img) continue;
     const [x, y, w, h] = m(r), live = ctx.getImageData(x, y, w, h);
+    if (k === "logo") { drawLogo(ctx, img, x, y, w, h, rgb2hex(eng.at(0.12))); continue; }
     drawCover(ctx, img, x, y, w, h, 6 * s, k.startsWith("p") ? 0.45 : 0.75, rgb2hex(eng.at(0.12)), k.startsWith("p") ? 0.3 : "smart");
+    if (atlas) {   // whatever differs from the theme sheet was drawn by Voicemeeter (text, the dot, the cross): put it back on top
+      const out = ctx.getImageData(x, y, w, h), sd = shot.data, ad = atlas.data;
+      if (k.startsWith("p")) panelMarks(ctx, atlas, r, hex2rgb(state.text), sdx);
+      const marked = ctx.getImageData(x, y, w, h);
+      for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
+        const o = ((y + j) * shot.width + x + i) * 4, oa = o - sdx * 4, q = (j * w + i) * 4;
+        if (Math.abs(sd[o] - ad[oa]) + Math.abs(sd[o + 1] - ad[oa + 1]) + Math.abs(sd[o + 2] - ad[oa + 2]) > 30)
+          for (let c = 0; c < 3; c++) marked.data[q + c] = live.data[q + c];
+      }
+      ctx.putImageData(marked, x, y); continue;
+    }
     if (!k.startsWith("p")) continue;
     // Voicemeeter draws the pan panel (labels, cross, dot) on top of the picture: keep those bright pixels
     const orig = shot.data, out = ctx.getImageData(x, y, w, h);
@@ -279,6 +331,7 @@ function decorateShot(ctx, shot, eng) {         // on a screenshot of a running 
     }
     ctx.putImageData(out, x, y);
   }
+  if (E.name) drawName(ctx, E, eng, m(E.name));
 }
 function coloursFromPicture(img) {              // a matching palette: darkest, lightest and the strongest colours
   const c = document.createElement("canvas"); c.width = c.height = 64; const x = c.getContext("2d"); x.drawImage(img, 0, 0, 64, 64);
@@ -420,7 +473,7 @@ function refresh() {
       const eng = new Engine(state); eng.fromDefault = custom.fromDefault;
       canvas.width = custom.data.width; canvas.height = custom.data.height; const cx = canvas.getContext("2d", { willReadFrequently: true });
       const untouched = state.raw ? (custom.sample ? custom.orig : custom.fromDefault ? custom.data : null) : null;
-      cx.putImageData(untouched || eng.recolor(custom.data), 0, 0); decorateShot(cx, custom.data, eng); if (custom.sample) shapeSample(cx, state.edition, state, eng);   // raw = Voicemeeter's own colours until you change one
+      cx.putImageData(untouched || eng.recolor(custom.data), 0, 0); decorateShot(cx, custom.data, eng); if (custom.sample && !untouched) composeSprites(cx, state.edition, eng, custom.data);   // raw = Voicemeeter's own colours until you change one
       keepClean(canvas); const map = shotMap(custom.data); if (map) drawHints(cx, map.E, map.s, map.m, true); else hotspots = [];
       return;
     }
@@ -435,24 +488,47 @@ function refresh() {
 const samples = {};
 // where the knobs and fader handles are on the two sample screenshots (found once with the atlas sprites)
 const SAMPLE_SPOTS = {"potato":{"knobs":[[808,128,853,173],[919,128,964,173],[1030,128,1075,173],[851,170,896,215],[962,170,1007,215],[1073,170,1118,215],[808,212,853,257],[919,212,964,257],[1030,212,1075,257]],"caps":[[211,544,258,572],[371,544,418,572],[530,544,577,572],[689,544,736,572],[915,582,962,610],[1025,662,1072,690],[51,540,98,568],[805,542,852,570],[1222,618,1261,640],[1284,618,1323,640],[1346,618,1385,640],[1408,618,1447,640],[1473,618,1512,640],[1535,618,1574,640],[1597,618,1636,640],[1160,599,1199,621]]},"banana":{"knobs":[[489,128,534,173],[600,128,645,173],[532,170,577,215],[643,170,688,215],[489,212,534,257],[600,212,645,257]],"caps":[[51,395,98,423],[211,395,258,423],[371,395,418,423],[487,395,534,423],[598,395,645,423],[728,469,767,491],[790,469,829,491],[852,469,891,491],[914,469,953,491],[976,469,1015,491]]}};
-// preview: give the knobs and handles on the sample the shape the theme files will have
-function shapeSample(ctx, ed, s, eng) {
-  if (s.knob === "round") return;
-  const sp = SAMPLE_SPOTS[ed]; if (!sp) return;
-  const px = (x, y) => { const d = ctx.getImageData(x, y, 1, 1).data; return rgb2hex([d[0], d[1], d[2]]); };
-  for (const [x0, y0, x1, y1] of sp.knobs) {             // same drawing as drawKnobs, keeping the value dot Voicemeeter draws inside
-    const w = x1 - x0, h = y1 - y0, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, line = px(x0 + 1, Math.round(cy)), inner = ctx.getImageData(x0, y0, w + 1, h + 1);
-    ctx.fillStyle = rgb2hex(eng.at(0.12)); ctx.fillRect(x0 - 1, y0 - 1, w + 3, h + 3);
-    const keep = ctx.getImageData(x0, y0, w + 1, h + 1), rIn = w / 2 - 5;
-    for (let j = 0; j <= h; j++) for (let i = 0; i <= w; i++) if ((i - w / 2) ** 2 + (j - h / 2) ** 2 < rIn * rIn) { const q = (j * (w + 1) + i) * 4; for (let c = 0; c < 4; c++) keep.data[q + c] = inner.data[q + c]; }
-    ctx.putImageData(keep, x0, y0);
-    ctx.strokeStyle = line; ctx.lineWidth = 3; ctx.beginPath(); ctx.roundRect(x0 + 2.5, y0 + 2.5, w - 4, h - 4, Number(s.radius)); ctx.stroke();
+// preview: put the knobs and handles exactly as the theme sheet will have them (round or square), the way Voicemeeter draws them:
+// the sprite from the sheet, with what Voicemeeter writes on top (0dB, the knob's dot) kept and the fader rail kept behind
+const spriteCache = {};
+function spriteSpots(ed, shot) {
+  if (spriteCache[ed]) return spriteCache[ed];
+  const A = base[ed].bg, sp = SAMPLE_SPOTS[ed], out = [];
+  const getA = (x, y) => { const i = (y * A.width + x) * 4; return [A.data[i], A.data[i + 1], A.data[i + 2]]; };
+  const diff = (ax, ay, sx, sy, w, h) => { let d = 0; for (let j = 0; j < h; j += 2) for (let i = 0; i < w; i += 2) {
+    const p = ((ay + j) * A.width + ax + i) * 4, q = ((sy + j) * shot.width + sx + i) * 4;
+    d += Math.abs(A.data[p] - shot.data[q]) + Math.abs(A.data[p + 1] - shot.data[q + 1]) + Math.abs(A.data[p + 2] - shot.data[q + 2]); } return d; };
+  const caps = (EDITIONS[ed].caps || []).map(r => capBox(getA, ...r));
+  for (const [L, T, R, B] of sp.caps) {
+    let best = null;
+    for (const c of caps) if (c.R - c.L === R - L && c.B - c.T === B - T) { const d = diff(c.L, c.T, L, T, R - L + 1, B - T + 1); if (!best || d < best.d) best = { c, d }; }
+    if (best) out.push({ kind: "cap", a: best.c, dx: L - best.c.L, dy: T - best.c.T });
   }
-  for (const [L, T, R, B] of sp.caps) {                    // corners only: the value Voicemeeter writes inside stays
-    const cy = (T + B) >> 1, bg = px(L - 2, cy), line = px(L + 1, cy), r = Math.min(Number(s.radius), (B - T + 1) / 2);
-    ctx.save(); ctx.beginPath(); ctx.rect(L, T, R - L + 1, B - T + 1); ctx.roundRect(L + 1, T + 1, R - L - 1, B - T - 1, Math.max(0, r - 1));
-    ctx.fillStyle = bg; ctx.fill("evenodd"); ctx.restore();
-    ctx.strokeStyle = line; ctx.lineWidth = 2; ctx.beginPath(); ctx.roundRect(L + 1, T + 1, R - L - 1, B - T - 1, Math.max(0, r - 1)); ctx.stroke();
+  for (const [x0, y0, x1, y1] of sp.knobs) {
+    let best = null;
+    for (const [a0, b0, a1, b1] of EDITIONS[ed].knobs) { const d = diff(a0, b0, x0, y0, a1 - a0, b1 - b0); if (!best || d < best.d) best = { r: [a0, b0, a1, b1], d }; }
+    out.push({ kind: "knob", a: best.r, dx: x0 - best.r[0], dy: y0 - best.r[1] });
+  }
+  return spriteCache[ed] = out;
+}
+function composeSprites(ctx, ed, eng, shot) {
+  const A = base[ed].bg, N = render(ed, "bg", eng).getContext("2d").getImageData(0, 0, A.width, A.height);
+  const px = (D, w, x, y) => { const i = (y * w + x) * 4; return [D[i], D[i + 1], D[i + 2]]; };
+  const dist = (a, b) => Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) + Math.abs(a[2] - b[2]);
+  for (const sp of spriteSpots(ed, shot)) {
+    let x0, y0, x1, y1, inside, bgx, bgy;
+    if (sp.kind === "cap") { const c = sp.a; x0 = c.L - 3; y0 = c.top - 1; x1 = c.R + 3; y1 = c.bot + 1; bgx = c.L - 8; bgy = (c.T + c.B) >> 1; inside = (x, y) => x > c.L + 1 && x < c.R - 1 && y > c.T + 1 && y < c.B - 1; }
+    else { [x0, y0, x1, y1] = sp.a; x0 -= 2; y0 -= 2; x1 += 2; y1 += 2; bgx = x0 - 1; bgy = (y0 + y1) >> 1; const cx = (sp.a[0] + sp.a[2]) / 2, cy = (sp.a[1] + sp.a[3]) / 2, r = (sp.a[2] - sp.a[0]) / 2 - 5; inside = (x, y) => (x - cx) ** 2 + (y - cy) ** 2 < r * r; }
+    const w = x1 - x0 + 1, h = y1 - y0 + 1, img = ctx.getImageData(x0 + sp.dx, y0 + sp.dy, w, h), D = img.data;
+    const above = ctx.getImageData(x0 + sp.dx, y0 + sp.dy - 1, w, 1).data;
+    const nb = px(N.data, A.width, bgx, bgy), ob = px(A.data, A.width, bgx, bgy);
+    for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
+      const ax = x0 + i, ay = y0 + j, o = px(A.data, A.width, ax, ay), n = px(N.data, A.width, ax, ay), s = px(shot.data, shot.width, ax + sp.dx, ay + sp.dy), q = (j * w + i) * 4;
+      if (dist(s, o) > 24 && inside(ax, ay)) continue;                 // written by Voicemeeter: keep
+      if (dist(n, nb) > 12) { D[q] = n[0]; D[q + 1] = n[1]; D[q + 2] = n[2]; }   // the new handle / knob
+      else if (dist(o, ob) > 12 && dist(s, o) <= 24) { D[q] = above[i * 4]; D[q + 1] = above[i * 4 + 1]; D[q + 2] = above[i * 4 + 2]; }   // where the old shape was
+    }
+    ctx.putImageData(img, x0 + sp.dx, y0 + sp.dy);
   }
 }
 async function showEdition() {
@@ -487,7 +563,8 @@ function syncInputs() {
   document.querySelectorAll(".pic").forEach(el => {
     const k = el.dataset.pic; el.classList.toggle("set", !!pics[k]);
     el.querySelector("i").style.backgroundImage = pics[k] ? `url("${pics[k].src}")` : "";
-    const r = EDITIONS[state.edition].pics[MODE_NAME[k] ? "p1" : k]; el.querySelector("small").textContent = `${r[2]} × ${r[3]}`;
+    const r = EDITIONS[state.edition].pics[{ voice: "p2", position: "p1", modulation: "p3" }[k] || k]; el.hidden = !r;
+    if (r) el.querySelector("small").textContent = `${r[2]} × ${r[3]}`;
   });
   document.getElementById("matchPic").disabled = !Object.keys(pics).length;
   document.getElementById("titles").value = state.titles; document.getElementById("titleColor").value = state.titleColor || state.text;
@@ -596,8 +673,16 @@ function buildUI() {
   const sel = document.getElementById("preset");
   for (const [k, p] of Object.entries(PRESETS)) sel.add(new Option(p[0], k));
   sel.addEventListener("change", () => applyPreset(sel.value));
-  document.querySelectorAll('input[name="knob"]').forEach(r => r.addEventListener("change", () => { state.knob = r.value; syncInputs(); refresh(); }));
-  document.getElementById("radius").addEventListener("input", e => { state.radius = +e.target.value; refresh(); });
+  document.querySelectorAll('input[name="knob"]').forEach(r => r.addEventListener("change", () => { state.knob = r.value; state.raw = false; syncInputs(); refresh(); }));
+  document.getElementById("radius").addEventListener("input", e => { state.radius = +e.target.value; state.raw = false; refresh(); });
+  const nameEl = document.getElementById("edName"), fontEl = document.getElementById("edFont");
+  for (const f of NAME_FONTS) { const o = new Option(f, f); o.style.fontFamily = `"${f}"`; fontEl.add(o); }
+  const nameChanged = async () => {
+    state.edName = nameEl.value; state.edFont = fontEl.value; state.raw = false; fontEl.style.fontFamily = `"${state.edFont}"`;
+    try { await document.fonts.load(`28px "${state.edFont}"`); } catch (e) {}
+    refresh();
+  };
+  nameEl.addEventListener("input", nameChanged); fontEl.addEventListener("change", nameChanged);
   document.getElementById("labels").addEventListener("input", e => { state.labels = +e.target.value; refresh(); });
   document.querySelectorAll("[data-edition]").forEach(b => b.addEventListener("click", () => {
     state.edition = b.dataset.edition; document.querySelectorAll("[data-edition]").forEach(x => x.classList.toggle("on", x === b)); syncInputs();
