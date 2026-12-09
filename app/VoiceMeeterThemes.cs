@@ -25,18 +25,20 @@ using Microsoft.Win32;
 [assembly: System.Reflection.AssemblyProduct("BR4A Themes")]
 [assembly: System.Reflection.AssemblyCompany("br4a")]
 [assembly: System.Reflection.AssemblyCopyright("(c) 2026 br4a - MIT License")]
-[assembly: System.Reflection.AssemblyVersion("1.1.0.0")]
-[assembly: System.Reflection.AssemblyFileVersion("1.1.0.0")]
+[assembly: System.Reflection.AssemblyVersion("1.2.0.0")]
+[assembly: System.Reflection.AssemblyFileVersion("1.2.0.0")]
 
 static class App
 {
-    public const string Version = "1.1.0";
+    public const string Version = "1.2.0";
     public const string Repo = "br4a/BR4A-Voicemeeter-Themes";
     public const string RepoUrl = "https://github.com/br4a/BR4A-Voicemeeter-Themes";
     // these can be changed from announcements.json in the repository (no app update needed)
     public static string CustomizerUrl = "https://br4a.github.io/BR4A-Voicemeeter-Themes/customizer/";
     public static string CommunityUrl = "https://github.com/br4a/BR4A-Voicemeeter-Themes/discussions/categories/show-and-tell";
     public static string GithubUrl = "https://github.com/br4a", Discord = "eightevils";
+    // community themes: approved ones are read from this repository; config.json there holds the current upload address
+    public static string CommunityData = "https://raw.githubusercontent.com/br4a/BR4A-Themes-Community/main";
     public const string ShareUrl = "https://github.com/br4a/BR4A-Voicemeeter-Themes/discussions/new?category=show-and-tell";
     public const string NewsUrl = "https://raw.githubusercontent.com/br4a/BR4A-Voicemeeter-Themes/main/announcements.json";
     public static readonly string[] Builtin = { "inferno", "crimson_night", "ronin", "midnight_ocean", "toxic", "synthwave",
@@ -490,21 +492,21 @@ class Caution : Control
 // two tabs with a highlight that slides between them
 class Tabs : Smooth
 {
-    public string[] Items = { "Ready themes", "My themes" }; public int Selected; public event Action<int> Changed;
+    public string[] Items = { "Ready themes", "My themes", "Community" }; public int Selected; public event Action<int> Changed;
     float pos; readonly System.Windows.Forms.Timer slide = new System.Windows.Forms.Timer { Interval = 15 };
     public Tabs() { slide.Tick += (s, e) => { pos += (Selected - pos) * 0.25f; if (Math.Abs(Selected - pos) < 0.005f) { pos = Selected; slide.Stop(); } Invalidate(); }; }
     public void Select(int i, bool animate) { Selected = i; if (animate) slide.Start(); else { pos = i; Invalidate(); } }
     protected override void OnMouseClick(MouseEventArgs e)
     {
-        int i = e.X < Width / 2 ? 0 : 1; if (i != Selected) { Select(i, true); if (Changed != null) Changed(i); }
+        int i = Math.Min(Items.Length - 1, e.X * Items.Length / Math.Max(1, Width)); if (i != Selected) { Select(i, true); if (Changed != null) Changed(i); }
     }
     protected override void OnPaint(PaintEventArgs e)
     {
         var g = e.Graphics; g.SmoothingMode = SmoothingMode.AntiAlias; g.Clear(Parent.BackColor);
         using (var p = UI.Round(new RectangleF(0.5f, 0.5f, Width - 1.5f, Height - 1.5f), 10)) using (var br = new SolidBrush(UI.Card)) g.FillPath(br, p);
-        float w = (Width - 8) / 2f; var hl = new RectangleF(4 + pos * w, 4, w, Height - 9);
+        float w = (Width - 8) / (float)Items.Length; var hl = new RectangleF(4 + pos * w, 4, w, Height - 9);
         using (var p = UI.Round(hl, 8)) { using (var br = new SolidBrush(UI.CardHi)) g.FillPath(br, p); using (var pen = new Pen(UI.Alpha(UI.Red, 150), 1.2f)) g.DrawPath(pen, p); }
-        for (int i = 0; i < 2; i++)
+        for (int i = 0; i < Items.Length; i++)
             TextRenderer.DrawText(g, Items[i], Font, new Rectangle((int)(4 + i * w), 0, (int)w, Height), UI.Mix(UI.Muted, UI.Text, 1 - Math.Abs(pos - i)),
                                   TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix);
     }
@@ -615,6 +617,15 @@ class MainForm : Form
     string Engine { get { return Path.Combine(root, "installer", "VoicemeeterThemes.ps1"); } }
     string PackThemes { get { return Path.Combine(root, "themes"); } }
     string Thumbs { get { return Path.Combine(root, "installer", "thumbs"); } }
+    // the exe was started alone (or from inside the zip): the engine or the ready themes are not next to it
+    bool Broken() { return !File.Exists(Engine) || !App.Builtin.Any(n => Directory.Exists(Path.Combine(PackThemes, n))); }
+    void RepairNow()
+    {
+        ShowNews("Some files are missing. Getting them for you...", "", App.RepoUrl + "/releases/latest", null, Color.FromArgb(52, 44, 16), UI.Gold);
+        dlLabel = "Downloading the ready themes... ";
+        updateZip = App.RepoUrl + "/releases/latest/download/VoiceMeeterThemes.zip"; StartUpdate();
+    }
+    string dlLabel = "Downloading the update... ";
     readonly string docs = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
     string VmDocs { get { return Path.Combine(docs, "Voicemeeter"); } }
     string MyThemes { get { return Path.Combine(VmDocs, "themes"); } }
@@ -627,7 +638,7 @@ class MainForm : Form
     readonly Panel bar, fill, news;
     readonly Dictionary<string, Tile> cards = new Dictionary<string, Tile>();
     List<ThemeInfo> catalog = new List<ThemeInfo>();
-    bool showMine; string selected, current, vmDir, newsLink, newsId, updateZip;
+    bool showMine, onCommunity; string selected, current, vmDir, newsLink, newsId, updateZip;
     Caution caution; LinkChip discordChip, githubChip; Label head; readonly ToolTip tips = new ToolTip();
     // title + the two chips after it, sized to their text
     void LayoutHeader()
@@ -656,9 +667,9 @@ class MainForm : Form
         tips.SetToolTip(gh, App.GithubUrl.Replace("https://", "")); tips.SetToolTip(dc, "Discord: " + App.Discord + " (click to copy)");
         discordChip = dc; githubChip = gh; LayoutHeader();
         Controls.AddRange(new Control[] { gh, dc });
-        tabs = new Tabs { Location = new Point(24, 56), Size = new Size(290, 34), Font = new Font("Segoe UI Semibold", 10f) };
-        tabs.Changed += i => ShowTab(i == 1); Controls.Add(tabs);
-        sub = new Label { ForeColor = UI.Muted, AutoSize = true, Location = new Point(330, 64), Font = new Font("Segoe UI", 9.5f) };
+        tabs = new Tabs { Location = new Point(24, 56), Size = new Size(420, 34), Font = new Font("Segoe UI Semibold", 10f) };
+        tabs.Changed += i => { if (i == 2) ShowCommunity(); else ShowTab(i == 1); }; Controls.Add(tabs);
+        sub = new Label { ForeColor = UI.Muted, AutoSize = true, Location = new Point(460, 64), Font = new Font("Segoe UI", 9.5f) };
         Controls.Add(sub);
 
         flow = new SmoothFlow { Location = new Point(14, 100), Size = new Size(986, 500), BackColor = UI.Bg, AllowDrop = true };
@@ -805,7 +816,7 @@ class MainForm : Form
 
     void ShowTab(bool mine)
     {
-        showMine = mine;
+        showMine = mine; onCommunity = false;
         int nMine = catalog.Count(t => t.Mine); tabs.Items[1] = nMine > 0 ? "My themes (" + nMine + ")" : "My themes"; tabs.Invalidate();
         flow.SuspendLayout();
         foreach (Control c in flow.Controls.Cast<Control>().ToList()) c.Dispose();
@@ -814,12 +825,12 @@ class MainForm : Form
         {
             flow.Controls.Add(ActionTile("plus", "Design a theme", "Make your own in VoiceMeeter Customizer", UI.Red, () => App.Open(App.CustomizerUrl)));
             flow.Controls.Add(ActionTile("plus", "Add theme", "Pick a theme .zip, or drop it on this window", UI.Blue, AddThemeDialog));
-            flow.Controls.Add(ActionTile("heart", "Community themes", "Themes shared by other people", UI.Green, () => App.Open(App.CommunityUrl)));
+            flow.Controls.Add(ActionTile("heart", "Community themes", "Themes shared by other people", UI.Green, () => { tabs.Select(2, true); ShowCommunity(); }));
         }
         var shown = catalog.Where(t => t.Mine == mine).ToList();
         foreach (var t in shown) flow.Controls.Add(ThemeTile(t));
         if (!mine && shown.Count == 0)
-            flow.Controls.Add(ActionTile("down", "Get the ready themes", "Download BR4A Themes", UI.Red, () => App.Open(App.RepoUrl + "/releases/latest")));
+            flow.Controls.Add(ActionTile("down", "Get the ready themes", "Click to download them", UI.Red, RepairNow));
         flow.ResumeLayout();
         if (selected != null && cards.ContainsKey(selected)) Pick(selected); else { selected = null; UpdateButtons(); }
     }
@@ -901,7 +912,7 @@ class MainForm : Form
         {
             RunEngine("-Restore", "Putting Voicemeeter back to normal...");
             SetBusy(false, "Uninstalled. Voicemeeter is back to normal. Open this app again any time.");
-            current = null; LoadCatalog(); ShowTab(showMine); btnRestore.Enabled = false;
+            current = null; LoadCatalog(); if (onCommunity) ShowCommunity(); else ShowTab(showMine); btnRestore.Enabled = false;
         }
         catch (OperationCanceledException) { }
         catch (Exception ex) { SetBusy(false, "Could not uninstall."); MessageBox.Show(ex.Message, "BR4A Themes", MessageBoxButtons.OK, MessageBoxIcon.Error); }
@@ -944,7 +955,8 @@ class MainForm : Form
         Show(); Activate(); TopMost = true; TopMost = false;
     }
     // only the theme's own files are copied (colors.yaml and the .bmp images); anything else in the zip is ignored
-    List<string> ImportZip(string zip)
+    List<string> ImportZip(string zip) { return ImportZip(zip, false); }
+    List<string> ImportZip(string zip, bool keepExisting)
     {
         var added = new List<string>();
         string tmp = Path.Combine(Path.GetTempPath(), "vmt_add_" + Guid.NewGuid().ToString("N"));
@@ -961,6 +973,7 @@ class MainForm : Form
                 if (Array.IndexOf(App.Builtin, name) >= 0) name += "_custom";
                 if (!new[] { "potato", "banana", "default" }.Any(e => File.Exists(Path.Combine(d, e, "bg.bmp")))) continue;
                 string dest = Path.Combine(MyThemes, name);
+                if (keepExisting) { int k = 2; string b0 = name; while (Directory.Exists(dest)) { name = b0 + "_" + k++; dest = Path.Combine(MyThemes, name); } }   // never replace your own theme
                 if (Directory.Exists(dest)) Directory.Delete(dest, true);
                 Directory.CreateDirectory(dest);
                 File.Copy(Path.Combine(d, "colors.yaml"), Path.Combine(dest, "colors.yaml"));
@@ -969,6 +982,14 @@ class MainForm : Form
                     string sd = Path.Combine(d, ed); if (!Directory.Exists(sd)) continue;
                     Directory.CreateDirectory(Path.Combine(dest, ed));
                     foreach (string b in Directory.GetFiles(sd, "*.bmp")) File.Copy(b, Path.Combine(dest, ed, Path.GetFileName(b)));
+                    // a picture for each channel (BR4A version of VoiceMeeter Chroma): slots\<sx>_<sy>_<dx>_<dy>.bmp
+                    string slots = Path.Combine(sd, "slots");
+                    if (Directory.Exists(slots))
+                    {
+                        Directory.CreateDirectory(Path.Combine(dest, ed, "slots"));
+                        foreach (string b in Directory.GetFiles(slots, "*.bmp").Where(b => Regex.IsMatch(Path.GetFileName(b), @"^\d{1,4}_\d{1,4}_\d{1,4}_\d{1,4}\.bmp$")).Take(64))
+                            File.Copy(b, Path.Combine(dest, ed, "slots", Path.GetFileName(b)));
+                    }
                 }
                 // a picture that came with it (VoiceMeeter Customizer puts one in installer\thumbs)
                 string th = Directory.GetFiles(tmp, Path.GetFileName(d) + ".jpg", SearchOption.AllDirectories).FirstOrDefault()
@@ -981,8 +1002,220 @@ class MainForm : Form
         return added;
     }
 
-    // ---------- share your theme on the community page ----------
+    // ---------- community: themes other people shared (checked by br4a first) ----------
+    List<Dictionary<string, object>> community; string communityError; bool communityLoading;
+    string CommunityCache { get { return Path.Combine(Settings, "community"); } }
+    void ShowCommunity()
+    {
+        onCommunity = true; selected = null;
+        flow.SuspendLayout();
+        foreach (Control c in flow.Controls.Cast<Control>().ToList()) c.Dispose();
+        flow.Controls.Clear(); cards.Clear(); flow.Reset();
+        flow.Controls.Add(ActionTile("heart", "Share yours", "Pick your theme in My themes, then press Share my theme", UI.Green, () => { tabs.Select(1, true); ShowTab(true); }));
+        if (community == null)
+        {
+            if (communityError != null)
+                flow.Controls.Add(ActionTile("down", "Could not load", "Check your internet, then click here to try again", UI.Red, () => { communityError = null; ShowCommunity(); }));
+            else
+            {
+                flow.Controls.Add(ActionTile("down", "Loading...", "Getting the community themes", UI.Blue, () => { }));
+                if (!communityLoading) { communityLoading = true; new Thread(LoadCommunity) { IsBackground = true }.Start(); }
+            }
+        }
+        else if (community.Count == 0)
+            flow.Controls.Add(ActionTile("plus", "No themes yet", "Be the first one to share a theme!", UI.Blue, () => { tabs.Select(1, true); ShowTab(true); }));
+        else
+            foreach (var m in community) flow.Controls.Add(CommunityTile(m));
+        flow.ResumeLayout();
+        UpdateButtons();
+        status.ForeColor = UI.Muted;
+        status.Text = community != null && community.Count > 0 ? "Click a theme to add it to My themes." : "Themes made by people who use BR4A Themes.";
+    }
+    void LoadCommunity()
+    {
+        List<Dictionary<string, object>> list = null; string err = null;
+        try
+        {
+            ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
+            using (var wc = new WebClient())
+            {
+                wc.Headers[HttpRequestHeader.UserAgent] = "VoiceMeeterThemes-App"; wc.Encoding = Encoding.UTF8;
+                var js = new JavaScriptSerializer();
+                var res = js.Deserialize<Dictionary<string, object>>(wc.DownloadString(App.CommunityData + "/index.json?t=" + DateTime.UtcNow.Ticks / 600000000));
+                list = ((System.Collections.ArrayList)res["themes"]).Cast<Dictionary<string, object>>()
+                       .Where(m => Regex.IsMatch(Get(m, "id") ?? "", "^[0-9a-f]{32}$")).ToList();
+                Directory.CreateDirectory(CommunityCache);
+                foreach (var m in list)
+                {
+                    string pic = Path.Combine(CommunityCache, Get(m, "id") + ".jpg");
+                    if (!File.Exists(pic)) try { wc.DownloadFile(App.CommunityData + "/themes/" + Get(m, "id") + "/preview.jpg", pic); } catch { }
+                }
+            }
+        }
+        catch (Exception ex) { err = ex.Message; }
+        try
+        {
+            BeginInvoke(new Action(() =>
+            {
+                communityLoading = false; community = list; communityError = list == null ? (err ?? "error") : null;
+                if (onCommunity) ShowCommunity();
+            }));
+        }
+        catch { }
+    }
+    Tile CommunityTile(Dictionary<string, object> m)
+    {
+        string id = Get(m, "id"), name = Get(m, "name") ?? "Theme", by = Get(m, "author") ?? "";
+        var tile = new Tile { Key = "community:" + id, Title = name, Note = by.Length > 0 ? "by " + (by.Length > 16 ? by.Substring(0, 16) + "…" : by) : null };
+        string pic = Path.Combine(CommunityCache, id + ".jpg"); if (File.Exists(pic)) tile.Pic = CardPicture(pic);
+        tile.Click += (s, e) => InstallCommunity(id, name);
+        tips.SetToolTip(tile, name + (by.Length > 0 ? " by " + by : "") + "\nClick to add it to My themes");
+        return tile;
+    }
+    void InstallCommunity(string id, string name)
+    {
+        if (communityLoading) return;
+        communityLoading = true; status.ForeColor = UI.Text; status.Text = "Adding " + name + "..."; UseWaitCursor = true;
+        new Thread(() =>
+        {
+            string zip = Path.Combine(Path.GetTempPath(), "vmt_cm_" + id + ".zip"); Exception err = null;
+            try
+            {
+                using (var wc = new WebClient()) { wc.Headers[HttpRequestHeader.UserAgent] = "VoiceMeeterThemes-App"; wc.DownloadFile(App.CommunityData + "/themes/" + id + "/theme.zip", zip); }
+            }
+            catch (Exception ex) { err = ex; }
+            BeginInvoke(new Action(() =>
+            {
+                communityLoading = false; UseWaitCursor = false;
+                if (err != null) { status.ForeColor = UI.Red; status.Text = "Could not download " + name + ". Check your internet and try again."; return; }
+                try
+                {
+                    var added = ImportZip(zip, true);
+                    if (added.Count == 0) throw new Exception("No theme was found in it.");
+                    LoadCatalog(); ShowTab(true); tabs.Select(1, true); Pick(added[0]);
+                    status.ForeColor = UI.Green; status.Text = "Added " + name + " to My themes. Press Apply to use it.";
+                }
+                catch (Exception ex) { status.ForeColor = UI.Red; status.Text = "Could not add " + name + ": " + ex.Message; }
+                finally { try { File.Delete(zip); } catch { } }
+            }));
+        }) { IsBackground = true }.Start();
+    }
+
+    // ---------- share: upload your theme; br4a checks it, then everyone sees it in Community ----------
     void Share(string name)
+    {
+        ThemeInfo t = catalog.FirstOrDefault(x => x.Name == name); if (t == null) return;
+        string nameFile = Path.Combine(Settings, "author.txt"), last = "";
+        try { if (File.Exists(nameFile)) last = File.ReadAllText(nameFile).Trim(); } catch { }
+        string author = Microsoft.VisualBasic.Interaction.InputBox(
+            "Share " + App.Title(name) + " with everyone who uses BR4A Themes.\n\nYour name (shown with your theme):", "Share my theme", last).Trim();
+        if (author.Length == 0) return;
+        if (author.Length > 32) author = author.Substring(0, 32);
+        try { Directory.CreateDirectory(Settings); File.WriteAllText(nameFile, author); } catch { }
+
+        string tmp = Path.Combine(Path.GetTempPath(), "vmt_share_" + Guid.NewGuid().ToString("N")); Directory.CreateDirectory(tmp);
+        string zip = Path.Combine(tmp, "theme.zip"), pic = Path.Combine(t.Dir, "preview.jpg");
+        try
+        {
+            if (!File.Exists(pic)) pic = MakePreview(t.Dir, 640);
+            if (pic == null) throw new Exception("Could not make a picture of your theme.");
+            using (var za = ZipFile.Open(zip, ZipArchiveMode.Create))
+                foreach (string f in Directory.GetFiles(t.Dir, "*", SearchOption.AllDirectories))
+                {
+                    string rel = f.Substring(t.Dir.Length).TrimStart('\\').Replace('\\', '/');
+                    if (rel.Equals("colors.yaml", StringComparison.OrdinalIgnoreCase) || rel.Equals("preview.jpg", StringComparison.OrdinalIgnoreCase)
+                        || Regex.IsMatch(rel, "^(potato|banana|default)/[A-Za-z0-9_\\-]{1,40}\\.bmp$", RegexOptions.IgnoreCase)
+                        || Regex.IsMatch(rel, @"^(potato|banana|default)/slots/\d{1,4}_\d{1,4}_\d{1,4}_\d{1,4}\.bmp$", RegexOptions.IgnoreCase))
+                        za.CreateEntryFromFile(f, name + "/" + rel);
+                }
+        }
+        catch (Exception ex) { MessageBox.Show(ex.Message, "Share my theme", MessageBoxButtons.OK, MessageBoxIcon.Warning); return; }
+
+        SetBusy(true, "Sending " + App.Title(name) + "...");
+        string title = App.Title(name);
+        new Thread(() =>
+        {
+            string err = null; bool offline = false;
+            try
+            {
+                if (new FileInfo(zip).Length > 9 * 1024 * 1024) throw new Exception("Your theme is too big to send (more than 9 MB).");
+                ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
+                var js = new JavaScriptSerializer();
+                for (int attempt = 0; ; attempt++)
+                {
+                    string hook;
+                    using (var wc = new WebClient())
+                    {
+                        wc.Headers[HttpRequestHeader.UserAgent] = "VoiceMeeterThemes-App"; wc.Encoding = Encoding.UTF8;
+                        hook = Get(js.Deserialize<Dictionary<string, object>>(wc.DownloadString(App.CommunityData + "/config.json?t=" + DateTime.UtcNow.Ticks)), "webhook");
+                    }
+                    if (string.IsNullOrEmpty(hook) || !hook.StartsWith("https://discord.com/api/webhooks/")) throw new WebException("no upload address");
+                    string boundary = "----vmt" + Guid.NewGuid().ToString("N");
+                    var body = new MemoryStream();
+                    Action<string> w = x => { var b = Encoding.UTF8.GetBytes(x); body.Write(b, 0, b.Length); };
+                    string info = js.Serialize(new Dictionary<string, string> { { "name", title }, { "author", author }, { "app", App.Version } });
+                    string payload = js.Serialize(new Dictionary<string, object> { { "content", info }, { "allowed_mentions", new Dictionary<string, object> { { "parse", new string[0] } } } });
+                    const string NL = "\r\n";
+                    w("--" + boundary + NL + "Content-Disposition: form-data; name=\"payload_json\"" + NL + "Content-Type: application/json" + NL + NL + payload + NL);
+                    int fi = 0;
+                    foreach (var f in new[] { new[] { zip, "theme.zip", "application/zip" }, new[] { pic, "preview.jpg", "image/jpeg" } })
+                    {
+                        w("--" + boundary + NL + "Content-Disposition: form-data; name=\"files[" + fi++ + "]\"; filename=\"" + f[1] + "\"" + NL + "Content-Type: " + f[2] + NL + NL);
+                        var bytes = File.ReadAllBytes(f[0]); body.Write(bytes, 0, bytes.Length); w(NL);
+                    }
+                    w("--" + boundary + "--" + NL);
+                    try
+                    {
+                        using (var wc = new WebClient())
+                        {
+                            wc.Headers[HttpRequestHeader.UserAgent] = "VoiceMeeterThemes-App";
+                            wc.Headers[HttpRequestHeader.ContentType] = "multipart/form-data; boundary=" + boundary;
+                            wc.UploadData(hook + "?wait=true", "POST", body.ToArray());
+                        }
+                        break;
+                    }
+                    catch (WebException ex)   // the address was just changed: read the new one once
+                    {
+                        var r = ex.Response as HttpWebResponse;
+                        if (attempt == 0 && r != null && (int)r.StatusCode == 404) { Thread.Sleep(1500); continue; }
+                        if (r != null && (int)r.StatusCode == 429) { err = "Too many themes are being sent right now. Try again in a few minutes."; break; }
+                        throw;
+                    }
+                }
+            }
+            catch (WebException ex)
+            {
+                var r = ex.Response as HttpWebResponse;
+                if (r == null) offline = true;
+                else
+                {
+                    try { using (var sr = new StreamReader(r.GetResponseStream())) err = Get(new JavaScriptSerializer().Deserialize<Dictionary<string, object>>(sr.ReadToEnd()), "error"); } catch { }
+                    if (err == null) err = "The server said no (" + (int)r.StatusCode + ").";
+                }
+            }
+            catch (Exception ex) { err = ex.Message; }
+            finally { try { Directory.Delete(tmp, true); } catch { } }
+            BeginInvoke(new Action(() =>
+            {
+                if (!offline && err == null)
+                {
+                    SetBusy(false, ""); status.ForeColor = UI.Green; status.Text = "Sent! " + title + " will show in Community after a quick check.";
+                    MessageBox.Show("Thanks, " + author + "!\n\n" + title + " was sent. After a quick check it will show in the Community tab for everyone.", "Share my theme", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                }
+                else if (offline)
+                {
+                    SetBusy(false, "Could not reach the community server.");
+                    if (MessageBox.Show("Could not reach the community server right now.\n\nShare it on the GitHub page instead?", "Share my theme", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
+                        ShareOnGithub(name);
+                }
+                else { SetBusy(false, "Not sent."); status.ForeColor = UI.Red; MessageBox.Show(err, "Share my theme", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
+                UpdateButtons();
+            }));
+        }) { IsBackground = true }.Start();
+    }
+
+    // ---------- share your theme on the GitHub page (used when the community server cannot be reached) ----------
+    void ShareOnGithub(string name)
     {
         ThemeInfo t = catalog.FirstOrDefault(x => x.Name == name); if (t == null) return;
         string desk = Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory);
@@ -1046,6 +1279,7 @@ class MainForm : Form
     // ---------- updates + announcements from GitHub ----------
     void CheckOnline()
     {
+        if (Broken()) { BeginInvoke(new Action(RepairNow)); return; }
         try
         {
             ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
@@ -1104,11 +1338,11 @@ class MainForm : Form
     // download the new version, put it over this one and restart (no browser, no zip to extract)
     void StartUpdate()
     {
-        newsBtn.Enabled = false; newsClose.Enabled = false; newsText.Text = "Downloading the update... 0%";
+        newsBtn.Enabled = false; newsClose.Enabled = false; newsText.Text = dlLabel + "0%";
         string tmp = Path.Combine(Path.GetTempPath(), "vmt_update_" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(tmp); string zip = Path.Combine(tmp, "VoiceMeeterThemes.zip");
         var wc = new WebClient(); wc.Headers[HttpRequestHeader.UserAgent] = "VoiceMeeterThemes-App";
-        wc.DownloadProgressChanged += (s, e) => newsText.Text = "Downloading the update... " + e.ProgressPercentage + "%";
+        wc.DownloadProgressChanged += (s, e) => newsText.Text = dlLabel + e.ProgressPercentage + "%";
         wc.DownloadFileCompleted += (s, e) =>
         {
             wc.Dispose();
@@ -1146,6 +1380,7 @@ class MainForm : Form
         if ((v = Get(c, "credit")) != null && v.Length > 0) githubChip.Label = v;
         if ((v = Get(c, "window")) != null && v.Length > 0) Text = v;
         LayoutHeader();
+        if ((v = Get(c, "communityData")) != null && v.StartsWith("https://")) App.CommunityData = v.TrimEnd('/');
         if ((v = Get(c, "github")) != null && v.StartsWith("https://")) { App.GithubUrl = v; tips.SetToolTip(githubChip, v.Replace("https://", "")); }
         if ((v = Get(c, "community")) != null && v.StartsWith("https://")) App.CommunityUrl = v;
         if ((v = Get(c, "customizer")) != null && v.StartsWith("https://")) App.CustomizerUrl = v;

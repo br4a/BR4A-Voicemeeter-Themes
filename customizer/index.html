@@ -140,6 +140,10 @@
     <button class="ghost" id="matchPic" style="width:100%">🎨 Match colours to my picture</button>
     <p class="note" style="margin-top:6px"><b>Voice</b>, <b>Position</b> and <b>Modulation</b> show on the pan panel of each channel, depending on its mode. <b>Right-click the panel in Voicemeeter</b> to switch a channel's mode, so every channel can show a different picture. <b>Top</b> is the banner, <b>Corner</b> sits under the menu. <b>Virtual pan</b> is the Front / Rear box of the virtual inputs (one picture for all of them). <b>FX off</b> / <b>FX on</b> are the Reverb and Delay buttons (Potato). <b>Name logo</b> replaces the Potato / Banana name. Bright pictures are dimmed so the controls stay visible.</p>
 
+    <h2>A picture for each channel</h2>
+    <div class="pics" id="pics2"></div>
+    <p class="note" style="margin-top:6px">Voicemeeter normally shows the same picture on every channel. With these, <b>each channel gets its own picture</b> (the pan panel of channels 1 to 5, and the Front / Rear box of each virtual input). Works with the <b>BR4A Themes</b> app, which includes the version of VoiceMeeter Chroma that supports it.</p>
+
     <h2>Get your theme</h2>
     <input type="text" id="name" placeholder="Theme name, e.g. my_theme" maxlength="32">
     <p class="note bad" id="nameMsg" hidden style="margin-top:6px">Give your theme a name first.</p>
@@ -162,6 +166,6 @@
     <span id="loading">Loading...</span><canvas id="preview" aria-label="Theme preview"></canvas>
   </section>
 </main>
-<script src="app.js?v=1.4.0"></script>
+<script src="app.js?v=1.5.0"></script>
 </body>
 </html>

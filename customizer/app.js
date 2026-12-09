@@ -13,6 +13,7 @@ const EDITIONS = {
             top: [600, 3, 420, 40], corner: [1458, 42, 180, 60], pv: [806, 273, 73, 66],
             fxoff: [1461, 107, 85, 42], fxon: [1551, 107, 85, 42], logo: [127, 4, 100, 28] },
     name: [127, 4, 100, 28], pvEvery: [0, 110, 220],   // the Front / Rear box repeats on every virtual input
+    strips: [7, 167, 327, 486, 646], stripSrc: [7, 327, 167, 327, 327],   // where each channel's pan panel goes; the mode each shows on the sample
     lines: [[157, 49, 4, 699, 1], [317, 49, 4, 699, 1], [476, 49, 4, 699, 1], [636, 49, 4, 699, 1], [795, 49, 4, 699, 1], [1132, 49, 4, 699, 1],
       ...[1201, 1263, 1325, 1387, 1452, 1514, 1576].map(x => [x, 308, 1, 441, 1]), [1452, 105, 1, 191, 1],
       [1144, 300, 185, 4, 1], [1448, 300, 188, 4, 1], [1461, 82, 40, 4, 1], [1592, 82, 40, 4, 1], [1142, 761, 126, 1, 1], [1320, 761, 129, 1, 1], [1456, 761, 68, 1, 1], [1569, 761, 60, 1, 1]],
@@ -25,6 +26,7 @@ const EDITIONS = {
     pics: { p1: [7, 130, 144, 127], p2: [167, 130, 144, 127], p3: [327, 130, 144, 127], top: [250, 3, 440, 42], corner: [925, 40, 92, 74],
             pv: [487, 273, 73, 66], logo: [127, 4, 70, 28] },
     name: [127, 4, 70, 28], pvEvery: [0, 110],
+    strips: [7, 167, 327], stripSrc: [167, 167, 167],
     lines: [[157, 45, 4, 552, 1], [317, 45, 4, 552, 1], [476, 45, 4, 552, 1], [700, 50, 4, 547, 1],
       ...[769, 831, 893, 955].map(x => [x, 301, 1, 296, 1]), [712, 293, 91, 4, 1], [921, 293, 91, 4, 1], [710, 611, 297, 3, 1]],
     logo: [[457, 7, 114, 26, 0]],
@@ -35,6 +37,39 @@ const EDITIONS = {
 // p2 = Voice / Color Panel (the default), p1 = Position / 3D Panel, p3 = Modulation / Fx panel.
 const PIC_SLOTS = [["voice", "Voice"], ["position", "Position"], ["modulation", "Modulation"], ["top", "Top"], ["corner", "Corner"],
                    ["pv", "Virtual pan"], ["fxoff", "FX off"], ["fxon", "FX on"], ["logo", "Name logo"]];
+// a picture for one channel only (needs the BR4A Themes version of VoiceMeeter Chroma): s1..s5 = pan panels, v1..v3 = virtual Front / Rear boxes
+const CHANNEL_SLOTS = [["s1", "Channel 1"], ["s2", "Channel 2"], ["s3", "Channel 3"], ["s4", "Channel 4"], ["s5", "Channel 5"],
+                       ["v1", "Virtual 1"], ["v2", "Virtual 2"], ["v3", "Virtual 3"]];
+const isPanel = k => /^(p|s\d|v\d)/.test(k);
+const MODE_SRC = [7, 167, 327];          // the three pan panel modes on bg.bmp (Position, Voice, Modulation)
+function channelSpots(E) {               // [key, rect on the window, where the same panel sits on bg.bmp (dx)]
+  const out = [];
+  (E.strips || []).forEach((dx, i) => out.push(["s" + (i + 1), [dx, 130, 144, 127], dx - E.stripSrc[i]]));
+  if (E.pics.pv) (E.pvEvery || []).forEach((off, i) => out.push(["v" + (i + 1), [E.pics.pv[0] + off, E.pics.pv[1], E.pics.pv[2], E.pics.pv[3]], off]));
+  return out;
+}
+// the theme's slots folder: for every channel with its own picture, the panel of every mode with that picture on it
+function slotFiles(ed, sheet, eng, dir) {
+  const E = EDITIONS[ed], out = [], bg = rgb2hex(eng.at(0.12)), col = hex2rgb(state.text);
+  const make = (sx, sy, w, h, img, px, py, pw, ph, mx, my) => {
+    const c = document.createElement("canvas"); c.width = w; c.height = h; const x = c.getContext("2d", { willReadFrequently: true });
+    x.drawImage(sheet, sx, sy, w, h, 0, 0, w, h);
+    drawCover(x, img, px, py, pw, ph, 6, 0.45, bg, 0.3);
+    panelMarks(x, base[ed].bg, [px, py, pw, ph], col, px - mx, py - my);
+    return toBmp(x.getImageData(0, 0, w, h));
+  };
+  (E.strips || []).forEach((dx, i) => {
+    const img = pics["s" + (i + 1)]; if (!img) return;
+    for (const sx of MODE_SRC) out.push({ name: `${dir}/slots/${sx}_129_${dx}_129.bmp`, data: make(sx, 129, 143, 128, img, 0, 1, 143, 127, sx, 130) });
+  });
+  const pv = E.pics.pv;
+  if (pv) (E.pvEvery || []).forEach((off, i) => {
+    const img = pics["v" + (i + 1)]; if (!img) return;
+    const R = [pv[0] - 6, pv[1] - 5, pv[2] + 12, pv[3] + 10];
+    out.push({ name: `${dir}/slots/${R[0]}_${R[1]}_${R[0] + off}_${R[1]}.bmp`, data: make(R[0], R[1], R[2], R[3], img, 6, 5, pv[2], pv[3], pv[0], pv[1]) });
+  });
+  return out;
+}
 // names that can go where "Potato" / "Banana" is written
 const NAME_FONTS = ["UnifrakturMaguntia", "Pirata One", "Metal Mania", "Creepster", "Permanent Marker", "Pacifico", "Orbitron", "Bebas Neue", "Press Start 2P"];
 const SLOT_OF = { p1: "position", p2: "voice", p3: "modulation" };
@@ -256,13 +291,13 @@ function restyleTitle(ctx, src, [sx, sy, w, h], [x, y], bgc) {
   ctx.putImageData(out, x, y);
 }
 // put the panel's own drawing (POSITION / 3D Panel, the arc, the grid, L R, Lo Hi) back on top of the picture
-function panelMarks(ctx, src, [x, y, w, h], col, sdx = 0) {   // sdx: the panel on the sheet is this far to the left
+function panelMarks(ctx, src, [x, y, w, h], col, sdx = 0, sdy = 0) {   // sdx / sdy: how far the panel on the sheet is from where it is drawn
   const L = (d, i) => 0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2], hist = new Map(), s = src.data;
-  for (let j = 0; j < h; j += 3) for (let i = 0; i < w; i += 3) { const v = Math.round(L(s, ((y + j) * src.width + x - sdx + i) * 4)); hist.set(v, (hist.get(v) || 0) + 1); }
+  for (let j = 0; j < h; j += 3) for (let i = 0; i < w; i += 3) { const v = Math.round(L(s, ((y - sdy + j) * src.width + x - sdx + i) * 4)); hist.set(v, (hist.get(v) || 0) + 1); }
   const fill = [...hist].sort((a, b) => b[1] - a[1])[0][0];      // the panel's plain background
   const out = ctx.getImageData(x, y, w, h), o = out.data;
   for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
-    const a = Math.min(0.9, Math.max(0, (L(s, ((y + j) * src.width + x - sdx + i) * 4) - fill - 4) / 40));
+    const a = Math.min(0.9, Math.max(0, (L(s, ((y - sdy + j) * src.width + x - sdx + i) * 4) - fill - 4) / 40));
     if (!a) continue;
     const q = (j * w + i) * 4; for (let c = 0; c < 3; c++) o[q + c] = o[q + c] + (col[c] - o[q + c]) * a;
   }
@@ -305,15 +340,16 @@ function decorateShot(ctx, shot, eng) {         // on a screenshot of a running 
   }
   if (titlesChanged()) for (const r of E.titles) if (r[4]) { const [x, y, w, h] = m(r); restyleTitle(ctx, shot, [x, y, w, h], [x, y], sample(x - 3, y + (h >> 1))); }
   const atlas = custom && custom.sample && s === 1 ? base[map.ed].bg : null;
-  const spots = Object.entries(E.pics).flatMap(([k, r]) => k === "pv" && atlas ? (E.pvEvery || [0]).map(dx => [k, [r[0] + dx, r[1], r[2], r[3]], dx]) : [[k, r, 0]]);
+  const spots = Object.entries(E.pics).flatMap(([k, r]) => k === "pv" && atlas ? (E.pvEvery || [0]).map(dx => [k, [r[0] + dx, r[1], r[2], r[3]], dx]) : [[k, r, 0]])
+    .concat(atlas ? channelSpots(E) : []);
   for (const [k, r, sdx] of spots) {
     const img = picFor(k); if (!img) continue;
     const [x, y, w, h] = m(r), live = ctx.getImageData(x, y, w, h);
     if (k === "logo") { drawLogo(ctx, img, x, y, w, h, rgb2hex(eng.at(0.12))); continue; }
-    drawCover(ctx, img, x, y, w, h, 6 * s, k.startsWith("p") ? 0.45 : 0.75, rgb2hex(eng.at(0.12)), k.startsWith("p") ? 0.3 : "smart");
+    drawCover(ctx, img, x, y, w, h, 6 * s, isPanel(k) ? 0.45 : 0.75, rgb2hex(eng.at(0.12)), isPanel(k) ? 0.3 : "smart");
     if (atlas) {   // whatever differs from the theme sheet was drawn by Voicemeeter (text, the dot, the cross): put it back on top
       const out = ctx.getImageData(x, y, w, h), sd = shot.data, ad = atlas.data;
-      if (k.startsWith("p")) panelMarks(ctx, atlas, r, hex2rgb(state.text), sdx);
+      if (isPanel(k)) panelMarks(ctx, atlas, r, hex2rgb(state.text), sdx);
       const marked = ctx.getImageData(x, y, w, h);
       for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
         const o = ((y + j) * shot.width + x + i) * 4, oa = o - sdx * 4, q = (j * w + i) * 4;
@@ -563,7 +599,8 @@ function syncInputs() {
   document.querySelectorAll(".pic").forEach(el => {
     const k = el.dataset.pic; el.classList.toggle("set", !!pics[k]);
     el.querySelector("i").style.backgroundImage = pics[k] ? `url("${pics[k].src}")` : "";
-    const r = EDITIONS[state.edition].pics[{ voice: "p2", position: "p1", modulation: "p3" }[k] || k]; el.hidden = !r;
+    const E = EDITIONS[state.edition], ch = channelSpots(E).find(c => c[0] === k);
+    const r = ch ? ch[1] : E.pics[{ voice: "p2", position: "p1", modulation: "p3" }[k] || k]; el.hidden = !r;
     if (r) el.querySelector("small").textContent = `${r[2]} × ${r[3]}`;
   });
   document.getElementById("matchPic").disabled = !Object.keys(pics).length;
@@ -596,6 +633,7 @@ async function themeFiles(name) {
   files.push({ name: `${root}themes/${name}/colors.yaml`, data: enc.encode(buildYaml(template, state, eng)) });
   for (const ed of Object.keys(EDITIONS)) for (const f of EDITIONS[ed].files) {
     const c = render(ed, f, eng); files.push({ name: `${root}themes/${name}/${ed}/${f}.bmp`, data: toBmp(c.getContext("2d").getImageData(0, 0, c.width, c.height)) });
+    if (f === "bg") files.push(...slotFiles(ed, c, eng, `${root}themes/${name}/${ed}`));
   }
   // thumbnail for the installer window
   const pc = cleanPreview || document.getElementById("preview"), tc = document.createElement("canvas"); tc.width = 300; tc.height = Math.round(pc.height * 300 / pc.width);
@@ -692,8 +730,8 @@ function buildUI() {
   document.querySelectorAll('input[name="style"]').forEach(r => r.addEventListener("change", () => { state.style = r.value; refresh(); }));
   document.getElementById("titles").addEventListener("input", e => { state.titles = +e.target.value; refresh(); });
   document.getElementById("titleColor").addEventListener("input", e => { state.titleColor = e.target.value; refresh(); });
-  const grid = document.getElementById("pics");
-  for (const [k, label] of PIC_SLOTS) {
+  const grid = document.getElementById("pics"), grid2 = document.getElementById("pics2");
+  for (const [k, label, g] of [...PIC_SLOTS.map(p => [...p, grid]), ...CHANNEL_SLOTS.map(p => [...p, grid2])]) {
     const el = document.createElement("label"); el.className = "pic"; el.dataset.pic = k; el.title = `Add a picture to ${label}`;
     el.innerHTML = `<i></i><span>${label}<small></small></span><button type="button" title="Remove">✕</button><input type="file" accept="image/*" hidden>`;
     el.querySelector("input").addEventListener("change", async e => {
@@ -703,7 +741,7 @@ function buildUI() {
       syncInputs(); refresh();
     });
     el.querySelector("button").addEventListener("click", e => { e.preventDefault(); delete pics[k]; syncInputs(); refresh(); });
-    grid.appendChild(el);
+    g.appendChild(el);
   }
   const prev = document.getElementById("preview"), hit = e => {
     const r = prev.getBoundingClientRect(), x = (e.clientX - r.left) * prev.width / r.width, y = (e.clientY - r.top) * prev.height / r.height;

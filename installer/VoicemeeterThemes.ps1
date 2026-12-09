@@ -22,7 +22,7 @@ param(
     [switch]$Elevated
 )
 $ErrorActionPreference = 'Stop'
-$AppVersion  = '1.1.0'                                     # bump this with every release (tag v<AppVersion>)
+$AppVersion  = '1.2.0'                                     # bump this with every release (tag v<AppVersion>)
 $ReleaseRepo = 'br4a/BR4A-Voicemeeter-Themes'
 $LogFile = Join-Path $env:TEMP 'VoicemeeterThemes_log.txt'
 trap {

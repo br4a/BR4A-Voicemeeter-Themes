@@ -1,9 +1,12 @@
-VoiceMeeter Chroma v0.3.1
-Author:  emkaix (Klaus Hahnenkamp)
-Source:  https://github.com/emkaix/voicemeeter-chroma
-Release: https://github.com/emkaix/voicemeeter-chroma/releases/tag/v0.3.1
-License: GNU General Public License v3.0 (see LICENSE.txt)
+VoiceMeeter Chroma v0.3.1, modified by br4a
+Original author: emkaix (Klaus Hahnenkamp)
+Original source: https://github.com/emkaix/voicemeeter-chroma
+License:         GNU General Public License v3.0 (see LICENSE.txt)
 
-The files in this folder (addimport32.exe, addimport64.exe, vmchroma32.dll, vmchroma64.dll, vmchroma.yaml)
-are the unmodified binaries from the official v0.3.1 release above. They are redistributed here under the
-terms of the GPL-3.0. The complete corresponding source code is available at the source link above.
+vmchroma32.dll and vmchroma64.dll are built from a modified version of VoiceMeeter Chroma v0.3.1.
+The change: a theme can give every channel its own picture (BMP files in the theme's "slots" folder).
+Everything else works exactly like the original.
+Complete source code of the modified version: https://github.com/br4a/voicemeeter-chroma (commit 5d8b437)
+
+addimport32.exe, addimport64.exe and vmchroma.yaml are the unmodified files from the official v0.3.1 release
+(https://github.com/emkaix/voicemeeter-chroma/releases/tag/v0.3.1). All files here are redistributed under the GPL-3.0.
