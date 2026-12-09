@@ -203,6 +203,7 @@ function capBox(get, ax0, ay0, ax1, ay1) {      // the handle's body, plus the l
   return { L, T, R, B, top, bot, bg };
 }
 function drawCaps(ctx, edition, s) {
+  if (s.caps === "original") return;   // a theme opened from before handles followed the knobs: keep its own handles
   for (const [ax0, ay0, ax1, ay1] of EDITIONS[edition].caps || []) {
     const ox = ax0 - 10, oy = ay0 - 22, w = ax1 - ax0 + 21, h = ay1 - ay0 + 45, d = ctx.getImageData(ox, oy, w, h).data;
     const get = (x, y) => { const i = ((y - oy) * w + (x - ox)) * 4; return [d[i], d[i + 1], d[i + 2]]; };
@@ -315,16 +316,22 @@ function shotMap(shot) {                          // which edition a screenshot 
 // preview only: an "+ Add image" / "+ Add banner" box on every empty picture spot (click it to pick a picture)
 let hotspots = [];
 const MODE_NAME = { voice: "Voice", position: "Position", modulation: "Modulation", pv: "Virtual pan", fxoff: "FX off", fxon: "FX on" };
+const CHANNEL_NAME = Object.fromEntries(CHANNEL_SLOTS);
 function drawHints(ctx, E, s, m, live) {
   hotspots = [];
-  for (const [k, r] of Object.entries(E.pics)) {
-    if (k === "logo") continue;
+  // on our samples every channel and every virtual input gets its own spot (a picture just for that channel)
+  const perChannel = live && s === 1 && custom && custom.sample;
+  const entries = perChannel
+    ? [...channelSpots(E).map(([k, r]) => [k, r]), ...Object.entries(E.pics).filter(([k]) => !/^(p\d|pv|logo)$/.test(k))]
+    : Object.entries(E.pics).filter(([k]) => k !== "logo");
+  for (const [k, r] of entries) {
     const slot = slotOf(k), [x, y, w, h] = m(r); hotspots.push({ slot, x, y, w, h });
     if (pics[slot]) continue;
     ctx.save(); ctx.beginPath(); ctx.roundRect(x + 1, y + 1, w - 2, h - 2, 6 * s);
     ctx.fillStyle = "rgba(0,0,0,.93)"; ctx.fill(); ctx.setLineDash([5 * s, 4 * s]); ctx.lineWidth = 1.5 * s; ctx.strokeStyle = "rgba(255,255,255,.8)"; ctx.stroke();
     ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillStyle = "#fff";
-    const label = MODE_NAME[slot] ? "+ Add image" : "+ Add banner", size = MODE_NAME[slot] ? `${MODE_NAME[slot]}  ·  ${r[2]}×${r[3]}` : `${r[2]}×${r[3]}`, two = h > 50 * s;
+    const name = CHANNEL_NAME[slot] || MODE_NAME[slot];
+    const label = name ? "+ Add image" : "+ Add banner", size = name ? `${name}  ·  ${r[2]}×${r[3]}` : `${r[2]}×${r[3]}`, two = h > 50 * s;
     ctx.font = `600 ${Math.round((two ? 14 : 12) * s)}px "Segoe UI", sans-serif`;
     ctx.fillText(two ? label : `${label}  ·  ${size}`, x + w / 2, y + h / 2 - (two ? 8 * s : 0));
     if (two) { ctx.font = `${Math.round(11 * s)}px "Segoe UI", sans-serif`; ctx.fillStyle = "rgba(255,255,255,.7)"; ctx.fillText(size, x + w / 2, y + h / 2 + 10 * s); }
@@ -587,7 +594,7 @@ async function showEdition() {
   refresh();
 }
 function applyPreset(key) {
-  const p = PRESETS[key]; SLOTS.forEach((s, i) => state[s.key] = p[i + 1]); state.knob = p[10]; state.radius = p[11]; state.style = p[12] || "classic"; state.titleColor = null;
+  const p = PRESETS[key]; SLOTS.forEach((s, i) => state[s.key] = p[i + 1]); state.knob = p[10]; state.radius = p[11]; state.caps = "auto"; state.style = p[12] || "classic"; state.titleColor = null;
   state.raw = key === "original"; syncInputs(); refresh();
 }
 function syncInputs() {
@@ -613,7 +620,7 @@ function randomTheme() {
     bg: hsl(hue, 20, 3 + dark), panel: hsl(hue, 18, 15 + dark), text: hsl(hue, 25, 92),
     primary: hsl(hue, 95, 58), secondary: hsl((hue + 330) % 360, 90, 65), peach: hsl((hue + 30) % 360, 95, 60),
     yellow: hsl((hue + 180) % 360, 70, 75), green: hsl(hue, 90, 55), teal: hsl((hue + 200) % 360, 80, 45),
-    knob: ["square", "square", "round"][Math.floor(Math.random() * 3)], radius: [0, 4, 8, 12][Math.floor(Math.random() * 4)], raw: false,
+    caps: "auto", knob: ["square", "square", "round"][Math.floor(Math.random() * 3)], radius: [0, 4, 8, 12][Math.floor(Math.random() * 4)], raw: false,
   });
   syncInputs(); refresh();
 }
@@ -700,6 +707,104 @@ async function sendToApp() {
   say(`Couldn't reach BR4A Themes. Don't have it yet? <a href="https://github.com/br4a/BR4A-Voicemeeter-Themes/releases/latest" target="_blank" rel="noopener">Get BR4A Themes</a> (free), then try again. Or use <b>Download zip instead</b>.`, "bad");
 }
 
+
+// ---------- open a theme you made before (its folder, or the zip): colours, knobs and pictures come back ----------
+async function openTheme(fileList) {
+  const files = [...fileList], find = re => files.find(f => re.test((f.webkitRelativePath || f.name).split(String.fromCharCode(92)).join("/")));
+  const yamlFile = find(/(^|\/)colors\.yaml$/i);
+  if (!yamlFile) return alert("This folder has no colors.yaml. Pick the folder of one of your themes (Documents > Voicemeeter > themes > your theme).");
+  const pal = {};
+  for (const m of (await yamlFile.text()).matchAll(/^\s+(\w+):\s+&\w+\s+"(#[0-9a-fA-F]{6})"/gm)) pal[m[1]] = m[2].toLowerCase();
+  if (!pal.base || !pal.text) return alert("This colors.yaml was not made with VoiceMeeter Customizer, so it can't be opened here.");
+  // colours (colors.yaml holds them, the in-between greys tell the panel colour)
+  Object.assign(state, { raw: false, bg: pal.base, text: pal.text, primary: pal.mauve, secondary: pal.red, peach: pal.peach,
+                         yellow: pal.yellow, green: pal.green, teal: pal.teal, style: "classic", titles: 100, titleColor: null });
+  const target = hex2rgb(pal.overlay0 || pal.surface2), lo = new Engine({ ...state, panel: "#000000" }).at(0.34), hi = new Engine({ ...state, panel: "#ffffff" }).at(0.34);
+  state.panel = rgb2hex([0, 1, 2].map(c => Math.max(0, Math.min(255, Math.round((target[c] - lo[c]) / Math.max(1, hi[c] - lo[c]) * 255)))));
+  const lab = (await yamlFile.text()).match(/"#6f8ca0":\s*"(#[0-9a-fA-F]{6})"/i);
+  if (lab) { const want = hex2rgb(lab[1]), eng = new Engine(state); let best = 52, bd = 1e9;
+    for (let v = 0; v <= 100; v++) { const c = eng.at(0.3 + 0.5 * v / 100), d = Math.abs(c[0] - want[0]) + Math.abs(c[1] - want[1]) + Math.abs(c[2] - want[2]); if (d < bd) { bd = d; best = v; } }
+    state.labels = best; }
+  // the theme sheet: knob shape and the pictures on it
+  const ed = find(/(^|\/)potato\/bg\.bmp$/i) ? "potato" : find(/(^|\/)banana\/bg\.bmp$/i) ? "banana" : null;
+  for (const k of Object.keys(pics)) delete pics[k];
+  if (ed) {
+    const bmp = await createImageBitmap(find(new RegExp("(^|/)" + ed + "/bg[.]bmp$", "i")));
+    const c = document.createElement("canvas"); c.width = bmp.width; c.height = bmp.height; const x = c.getContext("2d", { willReadFrequently: true }); x.drawImage(bmp, 0, 0);
+    const mine = x.getImageData(0, 0, c.width, c.height), E = EDITIONS[ed];
+    const diff = (A, B, [rx, ry, rw, rh]) => { let d = 0, n = 0; for (let j = 0; j < rh; j += 2) for (let i = 0; i < rw; i += 2) { const q = ((ry + j) * A.width + rx + i) * 4; d += Math.abs(A.data[q] - B.data[q]) + Math.abs(A.data[q + 1] - B.data[q + 1]) + Math.abs(A.data[q + 2] - B.data[q + 2]); n++; } return d / n; };
+    // knobs: which drawing (round, or square with which corners) matches the theme's own
+    // Clean style: the logo and the divider lines are gone
+    const spread = ([rx, ry, rw, rh]) => { let mn = 765, mx = 0; for (let j = 0; j < rh; j++) for (let i = 0; i < rw; i++) { const q = ((ry + j) * mine.width + rx + i) * 4, v = mine.data[q] + mine.data[q + 1] + mine.data[q + 2]; mn = Math.min(mn, v); mx = Math.max(mx, v); } return mx - mn; };
+    if (E.logo.every(r => spread(r) < 6) && E.lines.slice(0, 3).every(r => spread(r) < 6)) state.style = "clean";
+    const eng0 = new Engine(state), sheetNow = () => render(ed, "bg", eng0).getContext("2d").getImageData(0, 0, c.width, c.height);
+    let bestKnob = ["round", 0], bk = 1e9;
+    for (const [knob, radius] of [["round", 0], ...Array.from({ length: 19 }, (_, r) => ["square", r])]) {
+      state.knob = knob; state.radius = radius; state.caps = "original";
+      const t = sheetNow(), d = E.knobs.reduce((a, [x0, y0, x1, y1]) => a + diff(t, mine, [x0, y0, x1 - x0, y1 - y0]), 0);
+      if (d < bk) { bk = d; bestKnob = [knob, radius]; }
+    }
+    [state.knob, state.radius] = bestKnob;
+    // fader handles: the theme's own (made before handles followed the knobs), or the shape of its knobs
+    const capArea = t => E.caps.reduce((a, [x0, y0, x1, y1]) => a + diff(t, mine, [x0 - 4, y0 - 12, x1 - x0 + 8, y1 - y0 + 24]), 0);
+    state.caps = "original"; const dOrig = capArea(sheetNow());
+    state.caps = "auto"; const dAuto = capArea(sheetNow());
+    state.caps = dOrig <= dAuto ? "original" : "auto";
+    // pictures: a spot that looks different from the same theme without pictures has one
+    const plain = render(ed, "bg", new Engine(state)).getContext("2d").getImageData(0, 0, c.width, c.height);
+    const busy = ([rx, ry, rw, rh]) => {   // a picture has detail; a plain spot is one or two flat colours
+      const L = []; for (let j = 0; j < rh; j += 2) for (let i = 0; i < rw; i += 2) { const q = ((ry + j) * mine.width + rx + i) * 4; L.push(0.2126 * mine.data[q] + 0.7152 * mine.data[q + 1] + 0.0722 * mine.data[q + 2]); }
+      const m = L.reduce((a, b) => a + b, 0) / L.length; return Math.sqrt(L.reduce((a, b) => a + (b - m) ** 2, 0) / L.length);
+    };
+    for (const [k, r] of Object.entries(E.pics)) {
+      if (k === "logo" || diff(plain, mine, r) < 14 || busy(r) < 22) continue;
+      const pc = document.createElement("canvas"); pc.width = r[2]; pc.height = r[3]; pc.getContext("2d").drawImage(c, r[0], r[1], r[2], r[3], 0, 0, r[2], r[3]);
+      pics[slotOf(k)] = await loadImage(pc.toDataURL("image/png"));
+    }
+  }
+  const folder = (yamlFile.webkitRelativePath || "").split("/")[0];
+  if (folder) { document.getElementById("name").value = folder; document.getElementById("name").classList.remove("need"); }
+  document.getElementById("preset").value = ""; syncInputs(); refresh();
+}
+
+// "Open my theme": ask the BR4A Themes app for your themes (no folder hunting); without the app, pick the folder yourself
+async function openFromApp(folderInput) {
+  const btn = document.getElementById("openBtn"), label = btn.textContent;
+  const list = async () => { const r = await fetch(APP_URL + "/themes"); if (!r.ok) throw new Error(); return (await r.json()).themes; };
+  let themes = null;
+  btn.disabled = true; btn.textContent = "Looking for your themes...";
+  try { themes = await list(); } catch (e) {
+    location.href = "br4athemes://open";                     // the app is closed: open it, then ask again
+    for (let i = 0; i < 12 && !themes; i++) { await new Promise(r => setTimeout(r, 800)); try { themes = await list(); } catch (e2) {} }
+  }
+  btn.disabled = false; btn.textContent = label;
+  if (!themes) return folderInput.click();
+  const box = document.createElement("div");
+  box.style.cssText = "position:fixed;inset:0;background:#000b;z-index:50;display:grid;place-items:center";
+  box.innerHTML = `<div style="background:#121217;border:1px solid #2a2a33;border-radius:14px;padding:18px;width:min(720px,92vw);max-height:84vh;overflow:auto">
+    <div style="display:flex;align-items:center;margin-bottom:12px"><b style="font-size:16px;flex:1">Open one of your themes</b><button class="ghost" data-x>✕</button></div>
+    <div data-list style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px"></div>
+    <p class="note" style="margin-top:12px">${themes.length ? "" : "No themes of your own yet. "}Not here? <a href="#" data-folder>Pick the theme's folder instead</a>.</p></div>`;
+  const grid = box.querySelector("[data-list]");
+  for (const t of themes) {
+    const b = document.createElement("button"); b.className = "ghost"; b.style.cssText = "display:grid;gap:6px;padding:8px;text-align:left";
+    b.innerHTML = (t.preview ? `<img src="data:image/jpeg;base64,${t.preview}" style="width:100%;border-radius:8px;display:block">` : `<div style="height:90px;border-radius:8px;background:#1b1b22"></div>`) + `<span>${t.title}</span>`;
+    b.addEventListener("click", async () => {
+      b.disabled = true; b.querySelector("span").textContent = "Opening...";
+      try {
+        const r = await fetch(APP_URL + "/theme?name=" + encodeURIComponent(t.name)); if (!r.ok) throw new Error("the app could not read it");
+        const data = await r.json(), files = Object.entries(data.files).map(([n, b64]) => new File([Uint8Array.from(atob(b64), ch => ch.charCodeAt(0))], t.name + "/" + n));
+        box.remove(); await openTheme(files);
+        document.getElementById("name").value = t.name; document.getElementById("name").classList.remove("need");
+      } catch (e) { alert("Could not open " + t.title + ": " + e.message); b.disabled = false; b.querySelector("span").textContent = t.title; }
+    });
+    grid.appendChild(b);
+  }
+  box.querySelector("[data-x]").onclick = () => box.remove();
+  box.querySelector("[data-folder]").onclick = e => { e.preventDefault(); box.remove(); folderInput.click(); };
+  box.addEventListener("click", e => { if (e.target === box) box.remove(); });
+  document.body.appendChild(box);
+}
 function buildUI() {
   const base = document.getElementById("baseColors"), acc = document.getElementById("accentColors");
   for (const s of SLOTS) {
@@ -711,7 +816,7 @@ function buildUI() {
   const sel = document.getElementById("preset");
   for (const [k, p] of Object.entries(PRESETS)) sel.add(new Option(p[0], k));
   sel.addEventListener("change", () => applyPreset(sel.value));
-  document.querySelectorAll('input[name="knob"]').forEach(r => r.addEventListener("change", () => { state.knob = r.value; state.raw = false; syncInputs(); refresh(); }));
+  document.querySelectorAll('input[name="knob"]').forEach(r => r.addEventListener("change", () => { state.knob = r.value; state.caps = "auto"; state.raw = false; syncInputs(); refresh(); }));
   document.getElementById("radius").addEventListener("input", e => { state.radius = +e.target.value; state.raw = false; refresh(); });
   const nameEl = document.getElementById("edName"), fontEl = document.getElementById("edFont");
   for (const f of NAME_FONTS) { const o = new Option(f, f); o.style.fontFamily = `"${f}"`; fontEl.add(o); }
@@ -727,6 +832,10 @@ function buildUI() {
     showEdition();
   }));
   document.getElementById("random").addEventListener("click", randomTheme);
+  const openEl = document.getElementById("openTheme");
+  document.getElementById("openBtn").addEventListener("click", () => openFromApp(openEl));
+  openEl.addEventListener("change", async e => { const b = document.getElementById("openBtn"), t = b.textContent; b.textContent = "Opening..."; b.disabled = true;
+    try { await openTheme(e.target.files); } catch (err) { alert("Could not open this theme: " + err.message); } b.textContent = t; b.disabled = false; e.target.value = ""; });
   document.querySelectorAll('input[name="style"]').forEach(r => r.addEventListener("change", () => { state.style = r.value; refresh(); }));
   document.getElementById("titles").addEventListener("input", e => { state.titles = +e.target.value; refresh(); });
   document.getElementById("titleColor").addEventListener("input", e => { state.titleColor = e.target.value; refresh(); });

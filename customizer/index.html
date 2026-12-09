@@ -98,6 +98,8 @@
       <select id="preset" aria-label="Start from a theme"></select>
       <button class="ghost" id="random" title="Random colours">🎲 Random</button>
     </div>
+    <button class="ghost" id="openBtn" style="width:100%;margin-top:8px" title="Open a theme you made before, to change it">📂 Open my theme</button>
+    <input type="file" id="openTheme" webkitdirectory directory multiple hidden>
 
     <h2>Base colours</h2>
     <div id="baseColors"></div>
@@ -166,6 +168,6 @@
     <span id="loading">Loading...</span><canvas id="preview" aria-label="Theme preview"></canvas>
   </section>
 </main>
-<script src="app.js?v=1.5.0"></script>
+<script src="app.js?v=1.6.2"></script>
 </body>
 </html>

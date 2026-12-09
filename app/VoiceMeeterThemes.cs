@@ -318,6 +318,37 @@ static class Bridge
                 if (!Allowed(origin)) { reply(403, "{\"error\":\"not allowed\"}"); return; }
                 if (path == "/ping") { reply(200, "{\"app\":\"BR4A Themes\",\"version\":\"" + App.Version + "\"}"); return; }
                 if (path == "/focus") { if (OnFocus != null) OnFocus(); reply(200, "{}"); return; }
+                // VoiceMeeter Customizer "Open my theme": the list of your own themes, then the files of the one you pick
+                string mine = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "Voicemeeter", "themes");
+                if (path == "/themes")
+                {
+                    var items = new List<string>();
+                    if (Directory.Exists(mine))
+                        foreach (string d in Directory.GetDirectories(mine))
+                        {
+                            string n = Path.GetFileName(d);
+                            if (!File.Exists(Path.Combine(d, "colors.yaml")) || Array.IndexOf(App.Builtin, n.ToLowerInvariant()) >= 0 || !Regex.IsMatch(n, "^[A-Za-z0-9_ .-]{1,64}$")) continue;
+                            string pv = Path.Combine(d, "preview.jpg"), pic = File.Exists(pv) && new FileInfo(pv).Length < 400000 ? Convert.ToBase64String(File.ReadAllBytes(pv)) : "";
+                            items.Add("{\"name\":\"" + n + "\",\"title\":\"" + App.Title(n).Replace("\"", "") + "\",\"preview\":\"" + pic + "\"}");
+                        }
+                    reply(200, "{\"themes\":[" + string.Join(",", items) + "]}");
+                    return;
+                }
+                if (path == "/theme")
+                {
+                    var q = Regex.Match(first[1], "[?&]name=([^&]+)");
+                    string n = q.Success ? Uri.UnescapeDataString(q.Groups[1].Value) : "";
+                    string d = Path.Combine(mine, n);
+                    if (!Regex.IsMatch(n, "^[A-Za-z0-9_ .-]{1,64}$") || n.Contains("..") || !File.Exists(Path.Combine(d, "colors.yaml"))) { reply(404, "{\"error\":\"no such theme\"}"); return; }
+                    var parts = new List<string> { "\"colors.yaml\":\"" + Convert.ToBase64String(File.ReadAllBytes(Path.Combine(d, "colors.yaml"))) + "\"" };
+                    foreach (string ed in new[] { "potato", "banana" })
+                    {
+                        string bmp = Path.Combine(d, ed, "bg.bmp");
+                        if (File.Exists(bmp)) parts.Add("\"" + ed + "/bg.bmp\":\"" + Convert.ToBase64String(File.ReadAllBytes(bmp)) + "\"");
+                    }
+                    reply(200, "{\"name\":\"" + n + "\",\"files\":{" + string.Join(",", parts) + "}}");
+                    return;
+                }
                 if (path == "/add" && method == "POST")
                 {
                     string cl; int len; if (!h.TryGetValue("Content-Length", out cl) || !int.TryParse(cl, out len) || len <= 0 || len > 80000000) { reply(400, "{\"error\":\"no theme\"}"); return; }
