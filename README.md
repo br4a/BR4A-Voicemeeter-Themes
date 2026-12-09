@@ -55,7 +55,7 @@ Your original Voicemeeter files and settings are never changed, and **Uninstall*
 - **Ready themes:** all the themes below, one click to apply.
 - **My themes:** every theme you made or added. **Design a theme** opens VoiceMeeter Customizer, **Add theme** takes a theme `.zip` (or drop it on the window).
 - **Community:** themes other people shared. Click one to add it to My themes.
-- **Share my theme:** sends your theme to the Community in one click. It shows up for everyone after a quick check.
+- **Share my theme:** puts your theme in the Community in one click, for everyone right away.
 - **Updates and news:** the app tells you when a new version is out, and updates itself.
 
 ## 🛠️ Make your own theme
@@ -98,7 +98,7 @@ Screenshots of every theme on both editions are in the [`screenshots`](screensho
 
 Open the app and go to the **Community** tab: click a theme and it is added to **My themes**.
 
-Made a theme you love? Select it in **My themes** and press **Share my theme**. After a quick check it shows up in the Community tab for everyone. The project is new, so be one of the first! :)
+Made a theme you love? Select it in **My themes** and press **Share my theme**, and it shows up in the Community tab for everyone. The project is new, so be one of the first! :)
 
 ## 🔧 Manual install
 

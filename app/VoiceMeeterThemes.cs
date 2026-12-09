@@ -1100,8 +1100,52 @@ class MainForm : Form
         var tile = new Tile { Key = "community:" + id, Title = name, Note = by.Length > 0 ? "by " + (by.Length > 16 ? by.Substring(0, 16) + "…" : by) : null };
         string pic = Path.Combine(CommunityCache, id + ".jpg"); if (File.Exists(pic)) tile.Pic = CardPicture(pic);
         tile.Click += (s, e) => InstallCommunity(id, name);
+        if (OwnerKey != null)   // only on the owner's PC: right-click > Delete from Community
+        {
+            var menu = new ContextMenuStrip();
+            menu.Items.Add("Delete from Community", null, (s, e) => DeleteCommunity(id, name));
+            tile.ContextMenuStrip = menu;
+        }
         tips.SetToolTip(tile, name + (by.Length > 0 ? " by " + by : "") + "\nClick to add it to My themes");
         return tile;
+    }
+    // the owner's key (only on br4a's PC): it signs "delete" requests, the bot checks the signature
+    string OwnerKey { get { try { string f = Path.Combine(Settings, "owner.key"); return File.Exists(f) ? File.ReadAllText(f).Trim() : null; } catch { return null; } } }
+    void DeleteCommunity(string id, string name)
+    {
+        if (MessageBox.Show("Delete " + name + " from Community for everyone?", "Community", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) != DialogResult.Yes) return;
+        string key = OwnerKey; if (key == null) return;
+        status.ForeColor = UI.Text; status.Text = "Deleting " + name + "...";
+        new Thread(() =>
+        {
+            string err = null;
+            try
+            {
+                string sig;
+                using (var h = new System.Security.Cryptography.HMACSHA256(Encoding.UTF8.GetBytes(key)))
+                    sig = BitConverter.ToString(h.ComputeHash(Encoding.UTF8.GetBytes("delete:" + id))).Replace("-", "").ToLowerInvariant();
+                ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
+                var js = new JavaScriptSerializer();
+                using (var wc = new WebClient())
+                {
+                    wc.Headers[HttpRequestHeader.UserAgent] = "VoiceMeeterThemes-App"; wc.Encoding = Encoding.UTF8;
+                    string hook = Get(js.Deserialize<Dictionary<string, object>>(wc.DownloadString(App.CommunityData + "/config.json?t=" + DateTime.UtcNow.Ticks)), "webhook");
+                    if (string.IsNullOrEmpty(hook) || !hook.StartsWith("https://discord.com/api/webhooks/")) throw new Exception("no address");
+                    string content = "{\"delete\":\"" + id + "\",\"sig\":\"" + sig + "\"}";
+                    string payload = js.Serialize(new Dictionary<string, object> { { "content", content }, { "allowed_mentions", new Dictionary<string, object> { { "parse", new string[0] } } } });
+                    wc.Headers[HttpRequestHeader.ContentType] = "application/json";
+                    wc.UploadString(hook + "?wait=true", "POST", payload);
+                }
+            }
+            catch (Exception ex) { err = ex.Message; }
+            BeginInvoke(new Action(() =>
+            {
+                if (err != null) { status.ForeColor = UI.Red; status.Text = "Could not delete " + name + ": " + err; return; }
+                if (community != null) community.RemoveAll(m => Get(m, "id") == id);
+                status.ForeColor = UI.Green; status.Text = "Deleted " + name + " from Community.";
+                if (onCommunity) ShowCommunity();
+            }));
+        }) { IsBackground = true }.Start();
     }
     void InstallCommunity(string id, string name)
     {
@@ -1230,8 +1274,8 @@ class MainForm : Form
             {
                 if (!offline && err == null)
                 {
-                    SetBusy(false, ""); status.ForeColor = UI.Green; status.Text = "Sent! " + title + " will show in Community after a quick check.";
-                    MessageBox.Show("Thanks, " + author + "!\n\n" + title + " was sent. After a quick check it will show in the Community tab for everyone.", "Share my theme", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    SetBusy(false, ""); status.ForeColor = UI.Green; status.Text = "Sent! " + title + " is now in Community for everyone.";
+                    MessageBox.Show("Thanks, " + author + "!\n\n" + title + " is now in the Community tab for everyone.", "Share my theme", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 }
                 else if (offline)
                 {
