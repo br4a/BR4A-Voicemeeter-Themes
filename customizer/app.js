@@ -32,6 +32,8 @@ const EDITIONS = {
     logo: [[457, 7, 114, 26, 0]],
     titles: [[531, 51, 114, 14, 0], [818, 50, 98, 14, 0], [805, 284, 114, 14, 1], [776, 604, 50, 11, 1], [934, 604, 42, 11, 1],
       [48, 263, 66, 12, 0], [208, 263, 66, 12, 0], [368, 263, 66, 12, 0]] },
+  default: { files: ["bg", "bg_settings", "bg_cassette"], knobs: [], caps: [], w: 1024, fromDefault: true,
+    pics: { p1: [13, 130, 142, 127], p2: [245, 130, 142, 127] }, lines: [], logo: [], titles: [] },
 };
 // The pan panel of a channel shows the picture of its mode (right-click the panel in Voicemeeter to switch mode):
 // p2 = Voice / Color Panel (the default), p1 = Position / 3D Panel, p3 = Modulation / Fx panel.
@@ -305,7 +307,7 @@ function panelMarks(ctx, src, [x, y, w, h], col, sdx = 0, sdy = 0) {   // sdx / 
   ctx.putImageData(out, x, y);
 }
 function shotMap(shot) {                          // which edition a screenshot shows, and how bg.bmp maps onto it
-  const ed = Object.keys(EDITIONS).find(e => Math.abs(shot.width - EDITIONS[e].w) / EDITIONS[e].w < 0.03) ||
+  const ed = (shot.width === EDITIONS[state.edition].w && state.edition) || Object.keys(EDITIONS).find(e => Math.abs(shot.width - EDITIONS[e].w) / EDITIONS[e].w < 0.03) ||
              Object.keys(EDITIONS).find(e => Math.abs(shot.width / EDITIONS[e].w - Math.round(shot.width / EDITIONS[e].w * 4) / 4) < 0.01);
   if (!ed) return null;
   const E = EDITIONS[ed];
@@ -455,13 +457,15 @@ async function loadBase() {
   for (const ed of Object.keys(EDITIONS)) {
     base[ed] = {};
     for (const f of EDITIONS[ed].files) {
-      const img = await loadImage(`assets/base/${ed}/${f}.png`), c = document.createElement("canvas");
+      let img; try { img = await loadImage(`assets/base/${ed}/${f}.png`); } catch (e) { continue; }   // Standard: bg only
+      const c = document.createElement("canvas");
       c.width = img.width; c.height = img.height; const x = c.getContext("2d"); x.drawImage(img, 0, 0);
       base[ed][f] = x.getImageData(0, 0, img.width, img.height);
     }
   }
 }
 function render(edition, file, eng) {
+  if (EDITIONS[edition].fromDefault && !eng.fromDefault) { eng = new Engine(state); eng.fromDefault = true; }
   const src = base[edition][file], c = document.createElement("canvas"); c.width = src.width; c.height = src.height;
   const x = c.getContext("2d"); x.putImageData(eng.recolor(src), 0, 0);
   if (file === "bg") { drawKnobs(x, edition, state, eng); drawCaps(x, edition, state); decorate(x, edition, eng); }
@@ -555,6 +559,7 @@ function spriteSpots(ed, shot) {
   return spriteCache[ed] = out;
 }
 function composeSprites(ctx, ed, eng, shot) {
+  if (!SAMPLE_SPOTS[ed]) return;
   const A = base[ed].bg, N = render(ed, "bg", eng).getContext("2d").getImageData(0, 0, A.width, A.height);
   const px = (D, w, x, y) => { const i = (y * w + x) * 4; return [D[i], D[i + 1], D[i + 2]]; };
   const dist = (a, b) => Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) + Math.abs(a[2] - b[2]);
@@ -582,7 +587,7 @@ async function showEdition() {
   try {
     if (!samples[ed]) {
       const img = await loadImage(`assets/sample_${ed}.png`), c = document.createElement("canvas"); c.width = img.width; c.height = img.height;
-      const x = c.getContext("2d"); x.drawImage(img, 0, 0); samples[ed] = { data: x.getImageData(0, 0, img.width, img.height), fromDefault: false, sample: true };
+      const x = c.getContext("2d"); x.drawImage(img, 0, 0); samples[ed] = { data: x.getImageData(0, 0, img.width, img.height), fromDefault: !!EDITIONS[ed].fromDefault, sample: true };
       try {   // the untouched original look, shown until you change something
         const o = await loadImage(`assets/original_${ed}.png`); x.drawImage(o, 0, 0); samples[ed].orig = x.getImageData(0, 0, o.width, o.height);
       } catch (e) {}
@@ -639,6 +644,10 @@ async function themeFiles(name) {
   const eng = new Engine(state), enc = new TextEncoder(), root = "", files = [];
   files.push({ name: `${root}themes/${name}/colors.yaml`, data: enc.encode(buildYaml(template, state, eng)) });
   for (const ed of Object.keys(EDITIONS)) for (const f of EDITIONS[ed].files) {
+    if (!base[ed][f]) {
+      const ph = document.createElement("canvas"); ph.width = ph.height = 2; const px = ph.getContext("2d"); px.fillStyle = rgb2hex(eng.at(0.12)); px.fillRect(0, 0, 2, 2);
+      files.push({ name: `${root}themes/${name}/${ed}/${f}.bmp`, data: toBmp(px.getImageData(0, 0, 2, 2)) }); continue;
+    }
     const c = render(ed, f, eng); files.push({ name: `${root}themes/${name}/${ed}/${f}.bmp`, data: toBmp(c.getContext("2d").getImageData(0, 0, c.width, c.height)) });
     if (f === "bg") files.push(...slotFiles(ed, c, eng, `${root}themes/${name}/${ed}`));
   }

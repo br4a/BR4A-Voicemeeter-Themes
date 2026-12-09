@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>VoiceMeeter Customizer</title>
-<meta name="description" content="Design your own Voicemeeter Banana / Potato theme for VoiceMeeter Chroma, right in your browser.">
+<meta name="description" content="Design your own Voicemeeter Standard / Banana / Potato theme for VoiceMeeter Chroma, right in your browser.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Creepster&family=Metal+Mania&family=Orbitron:wght@700&family=Pacifico&family=Permanent+Marker&family=Pirata+One&family=Press+Start+2P&family=UnifrakturMaguntia&display=swap" rel="stylesheet">
 <style>
@@ -88,6 +88,7 @@
   <div class="seg">
     <button data-edition="potato" class="on">Potato</button>
     <button data-edition="banana">Banana</button>
+    <button data-edition="default">Standard</button>
   </div>
   <a href="https://github.com/br4a/BR4A-Voicemeeter-Themes" target="_blank" rel="noopener">GitHub</a>
 </header>
@@ -151,7 +152,7 @@
     <p class="note bad" id="nameMsg" hidden style="margin-top:6px">Give your theme a name first.</p>
     <div style="height:10px"></div>
     <button class="big" id="sendApp">Add to BR4A Themes</button>
-    <p class="note" id="appMsg">Goes straight into the <b>BR4A Themes</b> app (My themes), for <b>both Banana and Potato</b>. The app opens if it's closed.</p>
+    <p class="note" id="appMsg">Goes straight into the <b>BR4A Themes</b> app (My themes), for <b>Standard, Banana and Potato</b>. The app opens if it's closed.</p>
     <p class="note warn">The first time, your browser may ask to <b>allow access to apps on this device</b> or to <b>open BR4A Themes</b>. Click <b>Allow</b> / <b>Open</b>, otherwise your theme can't reach the app.</p>
     <button class="ghost" id="export" style="width:100%">Download zip instead</button>
     <p class="note">Don't have the app yet? The zip has it inside: extract it and open <code>VoiceMeeterThemes.exe</code>. Themes use the
@@ -168,6 +169,6 @@
     <span id="loading">Loading...</span><canvas id="preview" aria-label="Theme preview"></canvas>
   </section>
 </main>
-<script src="app.js?v=1.6.2"></script>
+<script src="app.js?v=1.7.0"></script>
 </body>
 </html>
