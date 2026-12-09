@@ -9,14 +9,12 @@
   <br>
   <img src="screenshots/badges/windows.svg" alt="Windows 10 and 11">
   <img src="screenshots/badges/free.svg" alt="Free, MIT license">
-  <a href="https://github.com/br4a/BR4A-Voicemeeter-Themes/discussions/categories/show-and-tell"><img src="screenshots/badges/community.svg" alt="Community themes"></a>
+  <a href="#-community-themes"><img src="screenshots/badges/community.svg" alt="Community themes"></a>
 </p>
 
 <h3 align="center">Tired of the same old blue mixer? 💙 ➜ 🔥<br>Give your Voicemeeter some personality.</h3>
 
-
-**12 hand-tuned themes** for **Voicemeeter Standard**, **Banana** and **Potato**, from neon red to soft sakura pink. Square fader knobs, brighter labels, and a **one-click app** that does all the work for you. ✨ The original **Catppuccin Mocha** is included too.
-
+**12 hand-tuned themes** for **Voicemeeter Standard**, **Banana** and **Potato**, from neon red to soft sakura pink, plus the original **Catppuccin Mocha**. A **one-click app** does all the work, and **VoiceMeeter Customizer** lets you design your own, with your colours and your pictures. ✨
 
 ![All 12 themes on Voicemeeter Potato](screenshots/preview_potato.gif)
 
@@ -27,46 +25,54 @@
 
 </details>
 
-### ⚡ Install in one click
+## ⚡ Install in one click
 
-Download **[VoiceMeeterThemes.zip](https://github.com/br4a/BR4A-Voicemeeter-Themes/releases/latest/download/VoiceMeeterThemes.zip)**, extract it and double-click **`VoiceMeeterThemes.exe`**. Pick a theme and press **Apply**. That's it.
+1. Download **[VoiceMeeterThemes.zip](https://github.com/br4a/BR4A-Voicemeeter-Themes/releases/latest/download/VoiceMeeterThemes.zip)** and extract it (right-click > **Extract All**).
+2. Double-click **`VoiceMeeterThemes.exe`**.
+3. Pick a theme and press **Apply**, then **Yes** when Windows asks for permission. Voicemeeter restarts with the new theme.
 
-The app sets up everything for you. Your original Voicemeeter files and settings are never changed, and **Uninstall** puts everything back.
+Your original Voicemeeter files and settings are never changed, and **Uninstall** puts everything back.
 
-<h3 align="center">🌍 <a href="https://github.com/br4a/BR4A-Voicemeeter-Themes/discussions/categories/show-and-tell">Community themes</a>: find themes people made, and share yours</h3>
-<p align="center">The project is brand new, so there may not be many themes there yet.<br>Didn't find one you like? Make your own and be one of the first to share it! :)</p>
+<details>
+<summary>What the app does</summary>
 
-### 📱 The app: BR4A Themes
+- Installs the theme engine (a modified [VoiceMeeter Chroma](vendor/vmchroma), see [License](#-license)).
+- Creates themed copies next to Voicemeeter (`*_vmchroma.exe`) and points your Start menu, desktop and "Run on Windows startup" entries to them. The original Voicemeeter files are never modified.
+- Copies the themes to your Documents folder (OneDrive included) and sets your choice in `vmchroma.yaml` (a backup is saved as `vmchroma.yaml.bak`).
+- Opens Voicemeeter again as a normal user.
 
-- **Ready themes:** all the themes above, one click to apply.
-- **My themes:** every theme you made or added, kept for next time.
-  - **Design a theme:** opens VoiceMeeter Customizer.
-  - **Add theme:** pick a theme `.zip` (or drop it on the window) to add a theme someone shared.
-  - **Community themes:** see the themes other people shared.
-- **Share my theme:** shows your theme to everyone in one click (see [Community themes](#-community-themes)).
-- **Updates and news:** the app tells you when a new version is out.
+</details>
 
-### 🛠️ Make your own theme
+> [!NOTE]
+> Extract the zip first. If you run the app from inside the zip, it downloads its missing files by itself.
+> Windows may say "Windows protected your PC" because the app is not code-signed: click **More info** > **Run anyway**. Your antivirus may also warn you because the mod hooks into Voicemeeter to draw the theme. The full source is here: the app [`app/VoiceMeeterThemes.cs`](app/VoiceMeeterThemes.cs) and the engine [`VoicemeeterThemes.ps1`](installer/VoicemeeterThemes.ps1).
+> If Voicemeeter ever stops opening, press **Uninstall** and restart Windows.
 
-Want your own colours? Use **[VoiceMeeter Customizer](https://br4a.github.io/BR4A-Voicemeeter-Themes/customizer/)**: pick every colour, choose round or square knobs, add your own pictures, preview it on **your own Voicemeeter** (just paste a screenshot) and download your theme for Banana and Potato.
+🔄 **Updated Voicemeeter?** Open the app and press **Apply** once.
+
+## 📱 The app: BR4A Themes
+
+- **Ready themes:** all the themes below, one click to apply.
+- **My themes:** every theme you made or added. **Design a theme** opens VoiceMeeter Customizer, **Add theme** takes a theme `.zip` (or drop it on the window).
+- **Community:** themes other people shared. Click one to add it to My themes.
+- **Share my theme:** sends your theme to the Community in one click. It shows up for everyone after a quick check.
+- **Updates and news:** the app tells you when a new version is out, and updates itself.
+
+## 🛠️ Make your own theme
+
+**[VoiceMeeter Customizer](https://br4a.github.io/BR4A-Voicemeeter-Themes/customizer/)** runs in your browser:
+
+- **Every colour:** background, panels, text and every accent, with a live preview that matches Voicemeeter.
+- **Knobs and fader handles:** round or square, with the corner roundness you like.
+- **Your pictures:** a banner, the corner, the Reverb / Delay buttons, and **a different picture for each channel** and each virtual input.
+- **Your name** instead of "Potato" / "Banana", in one of 9 fonts, or your own logo.
+- **Open my theme:** pick one of your themes and keep working on it.
+
+Press **Add to BR4A Themes** and your theme shows up in the app, ready to apply.
 
 [![VoiceMeeter Customizer](customizer/docs/demo.gif)](https://br4a.github.io/BR4A-Voicemeeter-Themes/customizer/)
 
-Add your own pictures too: click **+ Add image** or **+ Add banner** right on the preview.
-
-![Add your own pictures](customizer/docs/pictures.gif)
-
-Voicemeeter shows the **Voice** picture on every channel. **Right-click** a channel's panel in Voicemeeter to switch it to **Position** or **Modulation** and show a different picture.
-
-![Right-click the panel to change the picture](customizer/docs/right_click.gif)
-
-<h2 align="center">👉 <a href="https://br4a.github.io/BR4A-Voicemeeter-Themes/customizer/">Open VoiceMeeter Customizer</a></h2>
-<p align="center">It runs in your browser. Design your theme, press <b>Add to BR4A Themes</b>, and it shows up in the app.</p>
-
-> [!IMPORTANT]
-> **Known issue: the same picture shows on all 5 channels.** This is how Voicemeeter itself works, not a bug in the Customizer. Voicemeeter draws every channel's pan panel from the picture of its mode, so all channels in **Voice** mode show the Voice picture.
-> **Right-click** a channel's panel in Voicemeeter to switch it to **Position** or **Modulation** and show a different picture (up to 3 different pictures).
-> A way to give each channel its own picture may come in a future update.
+<h3 align="center">👉 <a href="https://br4a.github.io/BR4A-Voicemeeter-Themes/customizer/">Open VoiceMeeter Customizer</a></h3>
 
 ## 🎨 Themes
 
@@ -86,48 +92,19 @@ Voicemeeter shows the **Voice** picture on every channel. **Right-click** a chan
 | <img src="https://img.shields.io/badge/%20-%20-bdbdbd?style=flat-square" height="14" alt=""> 🖤 **Mono** | Minimal grayscale, no colour at all | Square | [Potato](screenshots/potato_mono.png) · [Banana](screenshots/banana_mono.png) |
 | <img src="https://img.shields.io/badge/%20-%20-cba6f7?style=flat-square" height="14" alt=""> 🐱 **Catppuccin Mocha** | The original pastel theme by [emkaix](https://github.com/emkaix/voicemeeter-theme-catppuccin-mocha) (Banana and Potato) | Round | [Original](https://github.com/emkaix/voicemeeter-theme-catppuccin-mocha) |
 
-All the themes come in one download: **[VoiceMeeterThemes.zip](https://github.com/br4a/BR4A-Voicemeeter-Themes/releases/latest/download/VoiceMeeterThemes.zip)**. You pick the one you want in the app.
-
 Screenshots of every theme on both editions are in the [`screenshots`](screenshots) folder, or in the [preview gallery](gallery.html) (download the repo and open `gallery.html`).
 
 ## 🌍 Community themes
 
-<h3 align="center">👉 <a href="https://github.com/br4a/BR4A-Voicemeeter-Themes/discussions/categories/show-and-tell">See the themes people shared</a></h3>
+Open the app and go to the **Community** tab: click a theme and it is added to **My themes**.
 
-> [!TIP]
-> The project is brand new, so you may not find many themes there yet. That's your chance: make one in [VoiceMeeter Customizer](https://br4a.github.io/BR4A-Voicemeeter-Themes/customizer/), share it, and help other people find a look they love! :)
-
-- **Get a theme:** download its `.zip` from the post, open the app > **My themes** > **Add theme**, then press **Apply**.
-- **Share yours:** apply your theme in the app and press **Share my theme**. The app copies a picture of your theme, puts the theme file on your Desktop and opens the post with its name and colours already filled in. Paste the picture, drop the file, and post. (You need a free GitHub account.)
-
-## 🚀 Easy install
-
-1. Download **[VoiceMeeterThemes.zip](https://github.com/br4a/BR4A-Voicemeeter-Themes/releases/latest/download/VoiceMeeterThemes.zip)** and extract it (right-click > **Extract All**).
-2. Double-click **`VoiceMeeterThemes.exe`** (or `Install.bat`).
-3. Click a theme and press **Apply**, then **Yes** when Windows asks for permission. Voicemeeter restarts with the new theme.
-
-What the app does:
-
-- Installs the theme engine for you (see [`vendor/vmchroma`](vendor/vmchroma)).
-- Creates themed copies next to Voicemeeter (`*_vmchroma.exe`) and points your Voicemeeter Start menu, desktop and "Run on Windows startup" entries to them. The original Voicemeeter files are never modified.
-- Copies the themes to your Documents folder (OneDrive included) and sets your choice in `vmchroma.yaml` (a backup is saved as `vmchroma.yaml.bak`).
-- Opens Voicemeeter again as a normal user.
-
-Run it again any time to switch themes. **Uninstall** puts Voicemeeter back to normal and removes everything the app added. Your own themes stay in **My themes**.
-
-🔄 **Updated Voicemeeter?** Open the app again and press **Apply** once. The app notices the new Voicemeeter version and tells you.
-
-> [!NOTE]
-> Extract the zip first. Running the app from inside the zip window does not work.
-> Windows may say "Windows protected your PC" because the app is not code-signed: click **More info** > **Run anyway**. Your antivirus may also warn you because the mod hooks into Voicemeeter to draw the theme. The full source is here: the app [`app/VoiceMeeterThemes.cs`](app/VoiceMeeterThemes.cs) and the engine [`VoicemeeterThemes.ps1`](installer/VoicemeeterThemes.ps1).
-> If Voicemeeter ever stops opening, press **Uninstall** and restart Windows.
-
+Made a theme you love? Select it in **My themes** and press **Share my theme**. After a quick check it shows up in the Community tab for everyone. The project is new, so be one of the first! :)
 
 ## 🔧 Manual install
 
 Prefer to install it yourself instead of using the one-click app? No problem, you can do it by hand: 👇
 
-1. Install the [VoiceMeeter Chroma](https://github.com/emkaix/voicemeeter-chroma) mod by following its *Getting Started* steps.
+1. Install the [VoiceMeeter Chroma](https://github.com/emkaix/voicemeeter-chroma) mod by following its *Getting Started* steps. For themes that give each channel its own picture (a `slots` folder), use [the BR4A version](https://github.com/br4a/voicemeeter-chroma) instead.
 2. Download **[VoiceMeeterThemes.zip](https://github.com/br4a/BR4A-Voicemeeter-Themes/releases/latest/download/VoiceMeeterThemes.zip)** and extract it.
 3. Open the `themes` folder inside it and copy the theme you want (for example `inferno`) to `C:\Users\<USER>\Documents\Voicemeeter\themes\`.
 
@@ -186,37 +163,20 @@ Tested on Windows 11, on the latest Voicemeeter versions.
 
 ## 🐞 Known issues
 
-These come from the theme engine itself (VoiceMeeter Chroma v0.3.1, the latest version), not from the themes. There is no fixed version yet. If one comes out, VoiceMeeter Themes will be updated and the app will let you know.
-
-- **`unable to apply scroll patch` in the log:** harmless, everything else works.
-
-This one comes from Voicemeeter itself:
-
-- **The same picture shows on all 5 channels (Customizer pictures):** this is how Voicemeeter itself works, not a bug in the Customizer. Voicemeeter draws every channel's pan panel from the picture of its mode, so all channels in **Voice** mode show the Voice picture. Right-click a channel's panel to switch it to **Position** or **Modulation** (up to 3 different pictures). A way to give each channel its own picture may come in a future update.
-
-## 🎉 Enjoy!
-
-That's it. Pick a theme, hit **Apply**, and enjoy a mixer that finally looks like **your** setup. 🎧
-
-- 🔁 **Switch whenever you want.** Open the app again and try another one. Different mood, different theme.
-- 🎨 **Don't stop at the presets.** Mix your own colours in [VoiceMeeter Customizer](https://br4a.github.io/BR4A-Voicemeeter-Themes/customizer/) and make it 100% yours.
-- 📸 **Show it off!** Made a setup you love? Share a screenshot in [Issues](../../issues), I'd love to see it.
-- ⭐ **Like it?** A star on the repo helps other people find it.
-
-<p align="center"><b>Have fun and make it yours! ✨</b></p>
+- **`unable to apply scroll patch` in the VoiceMeeter Chroma log:** harmless, everything works.
 
 ## 👤 Author
 
 Made by [br4a](https://github.com/br4a). Contact on [Discord](https://discord.com/users/85310285262356480).
 
-If you like the themes, a ⭐ on the repo helps other people find them.
+If you like it, a ⭐ on the repo helps other people find it.
 
 ## ⚠️ Disclaimer
 
 > [!IMPORTANT]
 > This project is **not an official VB-Audio release**. It is not affiliated with, endorsed by or supported by VB-Audio Software.
 
-Please do not ask the Voicemeeter Discord or forum for help with these themes. Open an issue in this repository instead.
+Please do not ask the Voicemeeter Discord or forum for help with these themes. [Open an issue](../../issues) in this repository instead.
 
 ## 📜 License
 
