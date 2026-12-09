@@ -10,4 +10,4 @@
 - Voicemeeter, its name and its user interface are the property of VB-Audio Software (https://vb-audio.com).
   This project is unofficial and not affiliated with or endorsed by VB-Audio Software.
 - The README shows demo GIFs of VoiceMeeter Customizer whose example pictures are Jujutsu Kaisen artwork by Gege Akutami / Shueisha.
-  They are not part of this project, are not covered by this project's license, and all rights stay with their owners.
+  They are not part of this project, are not covered by the MIT License, and all rights stay with their owners.

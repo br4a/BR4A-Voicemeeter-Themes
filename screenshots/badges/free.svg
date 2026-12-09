@@ -1,20 +1,20 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="149" height="54" viewBox="0 0 149 54">
+<svg xmlns="http://www.w3.org/2000/svg" width="187.0" height="54" viewBox="0 0 187.0 54">
 <defs>
 <linearGradient id="b" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffc83d"/><stop offset="1" stop-color="#ffc83d" stop-opacity="0.35"/></linearGradient>
 <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c1c26"/><stop offset="1" stop-color="#0e0e14"/></linearGradient>
 <linearGradient id="s" x1="0" y1="0" x2="1" y2="0" gradientUnits="userSpaceOnUse">
 <stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="0.5" stop-color="#fff" stop-opacity="0.22"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
 <filter id="g" x="-30%" y="-60%" width="160%" height="220%"><feGaussianBlur stdDeviation="4"/></filter>
-<clipPath id="c"><rect x="10" y="10" width="129" height="34" rx="17.0"/></clipPath>
+<clipPath id="c"><rect x="10" y="10" width="167.0" height="34" rx="17.0"/></clipPath>
 </defs>
-<rect x="10" y="10" width="129" height="34" rx="17.0" fill="none" stroke="#ffc83d" stroke-width="2" opacity="0.55" filter="url(#g)"/>
-<rect x="10" y="10" width="129" height="34" rx="17.0" fill="url(#bg)"/>
-<rect x="83.44" y="10" width="55.56" height="34" fill="#ffc83d" opacity="0.12" clip-path="url(#c)"/>
+<rect x="10" y="10" width="167.0" height="34" rx="17.0" fill="none" stroke="#ffc83d" stroke-width="2" opacity="0.55" filter="url(#g)"/>
+<rect x="10" y="10" width="167.0" height="34" rx="17.0" fill="url(#bg)"/>
+<rect x="83.44" y="10" width="93.56" height="34" fill="#ffc83d" opacity="0.12" clip-path="url(#c)"/>
 <g clip-path="url(#c)"><rect x="-60" y="10" width="60" height="34" fill="url(#s)" transform="skewX(-20)">
-<animate attributeName="x" values="-80;209;209" keyTimes="0;0.35;1" dur="4s" begin="1.6s" repeatCount="indefinite"/></rect></g>
-<rect x="10.75" y="10.75" width="127.5" height="32.5" rx="16.25" fill="none" stroke="url(#b)" stroke-width="1.5"/>
+<animate attributeName="x" values="-80;239;239" keyTimes="0;0.35;1" dur="4s" begin="1.6s" repeatCount="indefinite"/></rect></g>
+<rect x="10.75" y="10.75" width="165.5" height="32.5" rx="16.25" fill="none" stroke="url(#b)" stroke-width="1.5"/>
 <line x1="83.44" y1="19" x2="83.44" y2="35" stroke="#ffc83d" stroke-opacity="0.35"/>
 <g font-family="Segoe UI, -apple-system, Helvetica, Arial, sans-serif" dominant-baseline="central">
 <text x="26" y="28.0" font-size="12" letter-spacing="1" fill="#a9a9b8">LICENSE</text>
-<text x="92.44" y="28.0" font-size="13" font-weight="700" letter-spacing="0.6" fill="#ffc83d">FREE</text>
+<text x="92.44" y="28.0" font-size="13" font-weight="700" letter-spacing="0.6" fill="#ffc83d">FREE · MIT</text>
 </g></svg>

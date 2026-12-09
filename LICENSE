@@ -1,22 +1,21 @@
-BR4A Themes - Copyright (c) 2026 br4a. All rights reserved.
+MIT License
 
-This covers the BR4A Themes app, the themes in this repository (colour palettes, colors.yaml files,
-knob and handle artwork, the recoloured bitmaps and their previews) and VoiceMeeter Customizer.
+Copyright (c) 2026 br4a
 
-You MAY, for free:
-  - download and use the app, the themes and VoiceMeeter Customizer on your own computer,
-    including while streaming or recording,
-  - share themes that you made yourself with VoiceMeeter Customizer.
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
 
-You may NOT, without written permission from br4a:
-  - copy, modify, re-upload or redistribute the app, the themes or VoiceMeeter Customizer, or parts of them,
-  - sell them, or include them in another product or service,
-  - remove or change the credits.
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
 
-Exceptions:
-  - vendor/vmchroma (VoiceMeeter Chroma, modified) is licensed under the GNU GPL v3.0, see vendor/vmchroma/LICENSE.txt.
-  - Third-party parts listed in NOTICE.md keep their own licenses.
-  - Versions released before 1.2.0 (v1.0.0 and v1.1.0) were published under the MIT License and stay under it.
-
-THE SOFTWARE AND THE THEMES ARE PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND. IN NO EVENT SHALL THE AUTHOR
-BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY ARISING FROM THEIR USE.
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

@@ -24,7 +24,7 @@ using Microsoft.Win32;
 [assembly: System.Reflection.AssemblyTitle("BR4A Themes")]
 [assembly: System.Reflection.AssemblyProduct("BR4A Themes")]
 [assembly: System.Reflection.AssemblyCompany("br4a")]
-[assembly: System.Reflection.AssemblyCopyright("(c) 2026 br4a - All rights reserved")]
+[assembly: System.Reflection.AssemblyCopyright("(c) 2026 br4a - MIT License")]
 [assembly: System.Reflection.AssemblyVersion("1.2.0.0")]
 [assembly: System.Reflection.AssemblyFileVersion("1.2.0.0")]
 

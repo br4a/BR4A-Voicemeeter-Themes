@@ -8,7 +8,7 @@
   <img src="screenshots/badges/install.svg" alt="One-click install">
   <br>
   <img src="screenshots/badges/windows.svg" alt="Windows 10 and 11">
-  <img src="screenshots/badges/free.svg" alt="Free">
+  <img src="screenshots/badges/free.svg" alt="Free, MIT license">
   <a href="https://github.com/br4a/BR4A-Voicemeeter-Themes/discussions/categories/show-and-tell"><img src="screenshots/badges/community.svg" alt="Community themes"></a>
 </p>
 
@@ -220,7 +220,7 @@ Please do not ask the Voicemeeter Discord or forum for help with these themes. O
 
 ## 📜 License
 
-The app, the themes (colour palettes, `colors.yaml` files, knob and handle artwork and the recoloured bitmaps) and VoiceMeeter Customizer are © 2026 br4a, **all rights reserved** (see [LICENSE](LICENSE)). They are free to download and use, and you can share themes you make with the Customizer, but please don't copy, re-upload or sell them. Versions before 1.2.0 were released under the MIT License.
+The app, the themes (colour palettes, `colors.yaml` files, knob and handle artwork and the recoloured bitmaps) and VoiceMeeter Customizer are © 2026 br4a and released under the [MIT License](LICENSE). You are free to use, modify and share them, as long as you keep the copyright notice.
 
 Third-party rights:
 
@@ -229,4 +229,4 @@ Third-party rights:
 | Original Catppuccin Mocha bitmaps these themes are based on, and the included Catppuccin Mocha theme | [emkaix](https://github.com/emkaix/voicemeeter-theme-catppuccin-mocha) | CC0 1.0 (public domain) |
 | VoiceMeeter Chroma mod (included in the app, modified by br4a so every channel can have its own picture, [modified source](https://github.com/br4a/voicemeeter-chroma)) | [emkaix](https://github.com/emkaix/voicemeeter-chroma) | GPL-3.0 |
 | Voicemeeter, its name and user interface | [VB-Audio Software](https://vb-audio.com) | Proprietary. All rights reserved by VB-Audio |
-| Example pictures in the demo GIFs (Jujutsu Kaisen artwork) | Gege Akutami / Shueisha | Not covered by this project's license. Shown only to demonstrate the pictures feature. All rights reserved by their owners |
+| Example pictures in the demo GIFs (Jujutsu Kaisen artwork) | Gege Akutami / Shueisha | Not covered by the MIT License. Shown only to demonstrate the pictures feature. All rights reserved by their owners |
