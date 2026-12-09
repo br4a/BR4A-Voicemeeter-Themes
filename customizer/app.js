@@ -419,7 +419,8 @@ function refresh() {
     if (custom) {
       const eng = new Engine(state); eng.fromDefault = custom.fromDefault;
       canvas.width = custom.data.width; canvas.height = custom.data.height; const cx = canvas.getContext("2d", { willReadFrequently: true });
-      cx.putImageData(state.raw && custom.fromDefault && !custom.sample ? custom.data : eng.recolor(custom.data), 0, 0); decorateShot(cx, custom.data, eng); if (custom.sample) shapeSample(cx, state.edition, state, eng);   // raw = Voicemeeter's own colours until you change one
+      const untouched = state.raw ? (custom.sample ? custom.orig : custom.fromDefault ? custom.data : null) : null;
+      cx.putImageData(untouched || eng.recolor(custom.data), 0, 0); decorateShot(cx, custom.data, eng); if (custom.sample) shapeSample(cx, state.edition, state, eng);   // raw = Voicemeeter's own colours until you change one
       keepClean(canvas); const map = shotMap(custom.data); if (map) drawHints(cx, map.E, map.s, map.m, true); else hotspots = [];
       return;
     }
@@ -463,6 +464,9 @@ async function showEdition() {
     if (!samples[ed]) {
       const img = await loadImage(`assets/sample_${ed}.png`), c = document.createElement("canvas"); c.width = img.width; c.height = img.height;
       const x = c.getContext("2d"); x.drawImage(img, 0, 0); samples[ed] = { data: x.getImageData(0, 0, img.width, img.height), fromDefault: false, sample: true };
+      try {   // the untouched original look, shown until you change something
+        const o = await loadImage(`assets/original_${ed}.png`); x.drawImage(o, 0, 0); samples[ed].orig = x.getImageData(0, 0, o.width, o.height);
+      } catch (e) {}
     }
     custom = lastShot = samples[ed];
     document.getElementById("mode").textContent = "Previewing Voicemeeter " + ed[0].toUpperCase() + ed.slice(1);
