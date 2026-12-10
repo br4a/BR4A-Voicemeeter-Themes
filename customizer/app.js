@@ -322,7 +322,7 @@ const CHANNEL_NAME = Object.fromEntries(CHANNEL_SLOTS);
 function drawHints(ctx, E, s, m, live) {
   hotspots = [];
   // on our samples every channel and every virtual input gets its own spot (a picture just for that channel)
-  const perChannel = live && s === 1 && custom && custom.sample;
+  const perChannel = live && s === 1 && custom && custom.sample && !!E.strips;   // Standard has no per-channel spots yet
   const entries = perChannel
     ? [...channelSpots(E).map(([k, r]) => [k, r]), ...Object.entries(E.pics).filter(([k]) => !/^(p\d|pv|logo)$/.test(k))]
     : Object.entries(E.pics).filter(([k]) => k !== "logo");
