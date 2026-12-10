@@ -16,15 +16,6 @@
 
 **12 hand-tuned themes** for **Voicemeeter Standard**, **Banana** and **Potato**, from neon red to soft sakura pink, plus the original **Catppuccin Mocha**. A **one-click app** does all the work, and **VoiceMeeter Customizer** lets you design your own, with your colours and your pictures. ✨
 
-![All 12 themes on Voicemeeter Potato](screenshots/preview_potato.gif)
-
-<details>
-<summary>Banana preview</summary>
-
-![All 12 themes on Voicemeeter Banana](screenshots/preview_banana.gif)
-
-</details>
-
 ## ⚡ Install in one click
 
 1. Download **[VoiceMeeterThemes.zip](https://github.com/br4a/BR4A-Voicemeeter-Themes/releases/latest/download/VoiceMeeterThemes.zip)** and extract it (right-click > **Extract All**).
