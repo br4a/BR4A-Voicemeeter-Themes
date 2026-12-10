@@ -93,7 +93,7 @@ const SLOTS = [
 
 // presets = the 12 themes from github.com/br4a/BR4A-Voicemeeter-Themes
 const PRESETS = {
-  original:       ["Voicemeeter original", "#2c3d4d", "#3e5466", "#dfe6ec", "#70c399", "#70c399", "#f8a04d", "#70c399", "#70c399", "#5f707c", "default", 0],
+  original:       ["Voicemeeter original", "#2c3d4d", "#3e5466", "#dfe6ec", "#70c399", "#70c399", "#f8a04d", "#70c399", "#70c399", "#5f707c", "round", 0],
   inferno:        ["Inferno",        "#0a0a0a", "#262626", "#ececec", "#ff1a3c", "#ff4d6d", "#ff7a1a", "#f2f2f2", "#ff1a3c", "#b3001b", "square", 4],
   crimson_night:  ["Crimson Night",  "#0d0707", "#2b1818", "#e8dede", "#c1121f", "#e5383b", "#8d0f1c", "#d9d9d9", "#e5383b", "#660708", "square", 12],
   ronin:          ["Ronin",          "#0f0f0f", "#303030", "#f0f0f0", "#f5f5f5", "#ff2d2d", "#ff2d2d", "#ff2d2d", "#ff2d2d", "#9e9e9e", "square", 4],
@@ -182,7 +182,7 @@ class Engine {
 
 // draw square / rounded knobs over the round knob sprites
 function drawKnobs(ctx, edition, s, eng) {
-  if (s.knob === "round" || s.knob === "default") return;
+  if (s.knob === "round") return;
   const cols = [eng.at(0.45), eng.acc.primary], r = s.knob === "square" ? Number(s.radius) : 0;
   EDITIONS[edition].knobs.forEach(([x0, y0, x1, y1], i) => {
     ctx.fillStyle = rgb2hex(eng.at(0.12)); ctx.fillRect(x0 - 1, y0 - 1, x1 - x0 + 3, y1 - y0 + 3);
@@ -205,7 +205,7 @@ function capBox(get, ax0, ay0, ax1, ay1) {      // the handle's body, plus the l
   return { L, T, R, B, top, bot, bg };
 }
 function drawCaps(ctx, edition, s) {
-  if (s.caps === "original" || s.knob === "default") return;   // Default (or a theme from before): the handles stay as they are
+  if (s.caps === "original") return;   // a theme from before: its handles stay as they are
   for (const [ax0, ay0, ax1, ay1] of EDITIONS[edition].caps || []) {
     const ox = ax0 - 10, oy = ay0 - 22, w = ax1 - ax0 + 21, h = ay1 - ay0 + 45, d = ctx.getImageData(ox, oy, w, h).data;
     const get = (x, y) => { const i = ((y - oy) * w + (x - ox)) * 4; return [d[i], d[i + 1], d[i + 2]]; };
@@ -445,7 +445,7 @@ async function makeZip(files) {   // files: [{name, data:Uint8Array}]
 }
 
 // ---------- app ----------
-const state = { edition: "potato", knob: "square", radius: 4, labels: 52, style: "classic", titles: 100, titleColor: null };
+const state = { edition: "potato", knob: "round", radius: 4, labels: 52, style: "classic", titles: 100, titleColor: null };
 const pics = {};          // pics[slot] = HTMLImageElement the user picked
 const base = {};          // base[edition][file] = ImageData
 let template = "";
@@ -759,7 +759,6 @@ async function openTheme(fileList) {
     state.caps = "original"; const dOrig = capArea(sheetNow());
     state.caps = "auto"; const dAuto = capArea(sheetNow());
     state.caps = dOrig <= dAuto ? "original" : "auto";
-    if (state.knob === "round" && state.caps === "original") { state.knob = "default"; state.caps = "auto"; }   // nothing changed: Default
     // pictures: a spot that looks different from the same theme without pictures has one
     const plain = render(ed, "bg", new Engine(state)).getContext("2d").getImageData(0, 0, c.width, c.height);
     const busy = ([rx, ry, rw, rh]) => {   // a picture has detail; a plain spot is one or two flat colours
