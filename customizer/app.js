@@ -1,5 +1,5 @@
 // VoiceMeeter Customizer - by br4a
-// Recolours the CC0 Catppuccin Mocha atlas for VoiceMeeter Chroma in the browser and exports a ready theme.
+// Recolours Voicemeeter's own look (its original sheet) for VoiceMeeter Chroma in the browser and exports a ready theme.
 "use strict";
 
 // Areas of bg.bmp, as [x, y, w, h, live]. live = 1 when the same spot can also be edited on a screenshot of a running Voicemeeter.
@@ -7,7 +7,7 @@
 // logo: the VB-Audio logo (Clean removes it). titles: section titles you can fade, brighten or recolour.
 const STRIPS_P = [[0, 157], [160, 317], [320, 476], [479, 636], [639, 795]];
 const EDITIONS = {
-  potato: { files: ["bg", "bg_cassette", "bg_settings"], knobs: [[875, 708, 920, 753], [995, 708, 1040, 753]], w: 1645,
+  potato: { files: ["bg", "bg_cassette", "bg_settings"], fromDefault: true, knobs: [[875, 708, 920, 753], [995, 708, 1040, 753]], w: 1645,
     caps: [[936, 716, 979, 744], [1056, 716, 1099, 744], [917, 386, 952, 408], [974, 386, 1010, 408]],
     pics: { p1: [7, 130, 144, 127], p2: [167, 130, 144, 127], p3: [327, 130, 144, 127],
             top: [600, 3, 420, 40], corner: [1458, 42, 180, 60], pv: [806, 273, 73, 66],
@@ -21,7 +21,7 @@ const EDITIONS = {
     titles: [[905, 50, 115, 14, 0], [1244, 4, 102, 23, 0], [1506, 73, 82, 14, 1], [1459, 163, 155, 14, 1], [1459, 181, 52, 13, 1],
       [1459, 221, 52, 13, 1], [1332, 290, 114, 14, 1], [1269, 753, 50, 11, 1], [1524, 753, 42, 11, 1], [1145, 382, 495, 11, 1],
       ...STRIPS_P.flatMap(([a, b]) => [[a + 3, 337, b - a - 5, 51, 0], [a + 3, 409, b - a - 5, 51, 0]])] },
-  banana: { files: ["bg", "bg_cassette", "bg_settings"], knobs: [[24, 286, 69, 331], [184, 286, 229, 331]], w: 1024,
+  banana: { files: ["bg", "bg_cassette", "bg_settings"], fromDefault: true, knobs: [[24, 286, 69, 331], [184, 286, 229, 331]], w: 1024,
     caps: [[95, 294, 138, 322], [420, 294, 463, 322], [598, 386, 633, 408], [653, 386, 688, 408]],
     pics: { p1: [7, 130, 144, 127], p2: [167, 130, 144, 127], p3: [327, 130, 144, 127], top: [250, 3, 440, 42], corner: [925, 40, 92, 74],
             pv: [487, 273, 73, 66], logo: [127, 4, 70, 28] },
@@ -93,7 +93,7 @@ const SLOTS = [
 
 // presets = the 12 themes from github.com/br4a/BR4A-Voicemeeter-Themes
 const PRESETS = {
-  original:       ["Voicemeeter original", "#2c3d4d", "#3e5466", "#dfe6ec", "#70c399", "#70c399", "#f8a04d", "#70c399", "#70c399", "#5f707c", "default", 0],
+  original:       ["Voicemeeter original", "#2c3d4d", "#5f7889", "#dfe6ec", "#70c399", "#f66051", "#e8b15f", "#e7ff11", "#1efe5b", "#68e6f8", "default", 0],
   inferno:        ["Inferno",        "#0a0a0a", "#262626", "#ececec", "#ff1a3c", "#ff4d6d", "#ff7a1a", "#f2f2f2", "#ff1a3c", "#b3001b", "square", 4],
   crimson_night:  ["Crimson Night",  "#0d0707", "#2b1818", "#e8dede", "#c1121f", "#e5383b", "#8d0f1c", "#d9d9d9", "#e5383b", "#660708", "square", 12],
   ronin:          ["Ronin",          "#0f0f0f", "#303030", "#f0f0f0", "#f5f5f5", "#ff2d2d", "#ff2d2d", "#ff2d2d", "#ff2d2d", "#9e9e9e", "square", 4],
@@ -126,6 +126,11 @@ function rgb2hsv(r, g, b) {
 const GREY = { text: .86, subtext1: .74, subtext0: .62, overlay2: .5, overlay1: .42, overlay0: .34, surface2: .28, surface1: .22, surface0: .17, base: .12, mantle: .08, crust: .04 };
 const ACC_OF = { mauve: "primary", lavender: "primary", blue: "primary", pink: "secondary", red: "secondary", maroon: "secondary", flamingo: "secondary",
                  rosewater: "secondary", peach: "peach", yellow: "yellow", green: "green", teal: "teal", sky: "teal", sapphire: "teal" };
+// Voicemeeter's own colours, measured on its sheet: the greys and one colour per accent
+const ORIG_HEX = { crust: "#122029", bg: "#2c3d4d", line: "#36495a", panel: "#5f7889", text: "#dfe6ec",
+  primary: "#70c399", secondary: "#f66051", peach: "#e8b15f", yellow: "#e7ff11", green: "#1efe5b", teal: "#68e6f8" };
+const ORIG_RGB = Object.fromEntries(Object.entries(ORIG_HEX).map(([k, v]) => [k, hex2rgb(v)]));
+const lumOf = c => (0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]) / 255;
 let PALETTE = new Map();   // exact Catppuccin colour -> its name (filled from colors.template.yaml)
 class Engine {
   constructor(s) {
@@ -134,6 +139,35 @@ class Engine {
                  [0.65, mix(panel, text, 0.45)], [0.86, text], [1, [255, 255, 255]]];
     this.acc = {}; for (const k of ["primary", "secondary", "peach", "yellow", "green", "teal"]) this.acc[k] = hex2rgb(s[k]);
     this.cache = new Map();
+    // Voicemeeter's own greys, and where each one goes in this theme (with Voicemeeter's own colours chosen, nothing moves)
+    const O = ORIG_RGB, ratio = (c, a, b) => c.map((v, i) => v + (b[i] - v) * ((a[i] - O.bg[i]) / (O.panel[i] - O.bg[i])));
+    const crust = bg.map((v, i) => Math.min(255, v * (O.crust[i] / O.bg[i])));
+    this.nO = [[0, 0, 0], O.crust, O.bg, O.line, O.panel, O.text, [255, 255, 255]];
+    this.nU = [[0, 0, 0], crust, bg, ratio(bg, O.line, panel), panel, text, [255, 255, 255]];
+    this.nL = this.nO.map(lumOf);
+    this.slots = ["primary", "secondary", "peach", "yellow", "green", "teal"].map(k => {
+      const a = O[k], la = lumOf(a), dirO = a.map((v, i) => v - this.neutral(this.nO, la)[i]);
+      return { k, dirO, dd: dirO.reduce((t, v) => t + v * v, 0), dirU: this.acc[k].map((v, i) => v - this.neutral(this.nU, la)[i]) };
+    });
+  }
+  neutral(list, l) {   // the grey of Voicemeeter's ramp (or this theme's) at a brightness
+    const L = this.nL || list.map(lumOf);
+    if (l <= L[0]) return list[0];
+    for (let i = 0; i < L.length - 1; i++) if (l <= L[i + 1]) return mix(list[i], list[i + 1], L[i + 1] > L[i] ? (l - L[i]) / (L[i + 1] - L[i]) : 0);
+    return list[list.length - 1];
+  }
+  // one of Voicemeeter's own colours -> this theme: its grey part follows Background / Panels / Text, its colour part the accent it belongs to
+  orig(p) {
+    const l = lumOf(p), nO = this.neutral(this.nO, l), nU = this.neutral(this.nU, l), res = p.map((v, i) => v - nO[i]);
+    const rr = res.reduce((t, v) => t + v * v, 0);
+    let best = null;
+    if (rr > 120) for (const s of this.slots) {
+      const k = Math.max(0, Math.min(1.25, res.reduce((t, v, i) => t + v * s.dirO[i], 0) / s.dd));
+      const e = res.reduce((t, v, i) => t + (v - k * s.dirO[i]) ** 2, 0);
+      if (k > 0.04 && (!best || e < best.e)) best = { s, k, e };
+    }
+    if (best && best.e > rr * 0.6) best = null;   // not really any accent: just a tinted grey
+    return p.map((v, i) => Math.max(0, Math.min(255, v + nU[i] - nO[i] + (best ? best.k * (best.s.dirU[i] - best.s.dirO[i]) : 0))));
   }
   at(l) {
     l = Math.max(0, Math.min(1, l));
@@ -152,14 +186,8 @@ class Engine {
     if (o) return o;
     const [h, s, v] = rgb2hsv(r, g, b), lum = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
     let c;
-    if (this.fromDefault) {          // screenshot of Voicemeeter's own default (blue/slate) look
-      if (s < 0.18 || (h >= 185 && h <= 235 && s < 0.55) || v < 0.12) c = this.at(Math.min(1, Math.pow(lum, 0.9) * 1.15));
-      else if (h >= 95 && h < 175) c = this.accent("primary", s, v);
-      else if (h >= 330 || h < 30) c = this.accent("secondary", s, v);
-      else if (h >= 175 && h < 200) c = this.accent("teal", s, v);
-      else if (h >= 30 && h < 95) c = this.accent("yellow", s, v);
-      else c = this.at(lum * 1.15);
-      o = c.map(Math.round); this.cache.set(id, o); return o;
+    if (this.fromDefault) {          // Voicemeeter's own look (its sheet, or a screenshot of it)
+      o = this.orig([r, g, b]).map(Math.round); this.cache.set(id, o); return o;
     }
     const name = PALETTE.get(id);   // exactly a palette colour: give it the same value colors.yaml gets, so the preview matches Voicemeeter
     if (name && name in GREY) c = this.at(GREY[name]);
@@ -205,7 +233,7 @@ function capBox(get, ax0, ay0, ax1, ay1) {      // the handle's body, plus the l
   return { L, T, R, B, top, bot, bg };
 }
 function drawCaps(ctx, edition, s) {
-  if (s.caps === "original" || s.knob === "default") return;   // Default (or a theme from before): the handles stay as they are
+  if (s.knob === "default" || s.caps === "original") return;   // Default: Voicemeeter's own handles (or a theme from before: its own)
   for (const [ax0, ay0, ax1, ay1] of EDITIONS[edition].caps || []) {
     const ox = ax0 - 10, oy = ay0 - 22, w = ax1 - ax0 + 21, h = ay1 - ay0 + 45, d = ctx.getImageData(ox, oy, w, h).data;
     const get = (x, y) => { const i = ((y - oy) * w + (x - ox)) * 4; return [d[i], d[i + 1], d[i + 2]]; };
@@ -402,6 +430,15 @@ function buildYaml(template, s, eng) {
     const v = n in grey ? rgb2hex(eng.at(grey[n])) : n in accOf ? s[accOf[n]] : old;
     return `${n}:${sp}"${v}"`;
   });
+  if (eng.fromDefault) {   // Voicemeeter's own look: every colour it draws moves exactly like the same colour on the sheet
+    // (the palette above stays: it is how "Open my theme" gets the colours back)
+    y = y.replace(/^(\s+)"(#[0-9a-fA-F]{6})":\s*(\*\w+|"[^"]*")/gm, (m, sp, key) => {
+      const c = hex2rgb(key); return `${sp}"${key}": "${rgb2hex(eng.px(c[0], c[1], c[2]))}"`;
+    });
+    const lab = eng.orig([0x6f, 0x8c, 0xa0]), t = eng.orig([0xdf, 0xe6, 0xec]), b = eng.orig([0x2c, 0x3d, 0x4d]), k = (s.labels - 52) / 48;
+    y = y.replace(/"#6f8ca0": "#[0-9a-fA-F]{6}"/i, `"#6f8ca0": "${rgb2hex(lab.map((v, i) => Math.round(k >= 0 ? v + (t[i] - v) * k : v + (v - b[i]) * k)))}"`);
+    return `# Made with VoiceMeeter Customizer - https://github.com/br4a/BR4A-Voicemeeter-Themes\n` + y;
+  }
   y = y.replace('"#6f8ca0": *surface2', `"#6f8ca0": "${rgb2hex(eng.at(0.3 + 0.5 * s.labels / 100))}"`);
   return `# Made with VoiceMeeter Customizer - https://github.com/br4a/BR4A-Voicemeeter-Themes\n` + y;
 }
@@ -530,11 +567,11 @@ function refresh() {
     document.querySelectorAll("[data-swatch]").forEach(el => el.style.background = state[el.dataset.swatch]);
   });
 }
-// every edition has a real screenshot (Voicemeeter running the Catppuccin theme the Customizer starts from),
+// every edition has a real screenshot (Voicemeeter itself, factory settings, nothing changed),
 // coloured the same way as the theme files, so the preview shows what you really get
 const samples = {};
 // where the knobs and fader handles are on the two sample screenshots (found once with the atlas sprites)
-const SAMPLE_SPOTS = {"potato":{"knobs":[[808,128,853,173],[919,128,964,173],[1030,128,1075,173],[851,170,896,215],[962,170,1007,215],[1073,170,1118,215],[808,212,853,257],[919,212,964,257],[1030,212,1075,257]],"caps":[[211,544,258,572],[371,544,418,572],[530,544,577,572],[689,544,736,572],[915,582,962,610],[1025,662,1072,690],[51,540,98,568],[805,542,852,570],[1222,618,1261,640],[1284,618,1323,640],[1346,618,1385,640],[1408,618,1447,640],[1473,618,1512,640],[1535,618,1574,640],[1597,618,1636,640],[1160,599,1199,621]]},"banana":{"knobs":[[489,128,534,173],[600,128,645,173],[532,170,577,215],[643,170,688,215],[489,212,534,257],[600,212,645,257]],"caps":[[51,395,98,423],[211,395,258,423],[371,395,418,423],[487,395,534,423],[598,395,645,423],[728,469,767,491],[790,469,829,491],[852,469,891,491],[914,469,953,491],[976,469,1015,491]]}};
+const SAMPLE_SPOTS = {"potato":{"knobs":[[919,213,964,258],[962,171,1007,216],[919,129,964,174],[808,213,853,258],[1030,213,1075,258],[851,171,896,216],[808,129,853,174],[1073,171,1118,216],[1030,129,1075,174]],"caps":[[530,543,577,573],[51,543,98,573],[211,543,258,573],[371,543,418,573],[689,543,736,573],[805,543,852,573],[1473,615,1512,642],[1535,615,1574,642],[1597,615,1636,642],[1160,615,1199,642],[1222,615,1261,642],[1284,615,1323,642],[1346,615,1385,642],[1408,615,1447,642]]},"banana":{"knobs":[[489,129,534,174],[600,213,645,258],[532,171,577,216],[643,171,688,216],[600,129,645,174],[489,213,534,258]],"caps":[[487,394,534,424],[598,394,645,424],[51,394,98,424],[211,394,258,424],[371,376,418,407],[728,466,767,493],[790,466,829,493],[852,466,891,493],[914,466,953,493],[976,466,1015,493]]}};
 // preview: put the knobs and handles exactly as the theme sheet will have them (round or square), the way Voicemeeter draws them:
 // the sprite from the sheet, with what Voicemeeter writes on top (0dB, the knob's dot) kept and the fader rail kept behind
 const spriteCache = {};
@@ -642,7 +679,8 @@ function needName() {
 // the theme itself: colors.yaml, the images for Banana and Potato, and a small picture for the app
 async function themeFiles(name) {
   const eng = new Engine(state), enc = new TextEncoder(), root = "", files = [];
-  files.push({ name: `${root}themes/${name}/colors.yaml`, data: enc.encode(buildYaml(template, state, eng)) });
+  const yEng = new Engine(state); yEng.fromDefault = true;   // every edition is Voicemeeter's own look now
+  files.push({ name: `${root}themes/${name}/colors.yaml`, data: enc.encode(buildYaml(template, state, yEng)) });
   for (const ed of Object.keys(EDITIONS)) for (const f of EDITIONS[ed].files) {
     if (!base[ed][f]) {
       const ph = document.createElement("canvas"); ph.width = ph.height = 2; const px = ph.getContext("2d"); px.fillStyle = rgb2hex(eng.at(0.12)); px.fillRect(0, 0, 2, 2);
