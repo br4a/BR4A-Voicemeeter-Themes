@@ -130,6 +130,7 @@ const ACC_OF = { mauve: "primary", lavender: "primary", blue: "primary", pink: "
 const ORIG_HEX = { crust: "#122029", bg: "#2c3d4d", line: "#36495a", panel: "#5f7889", text: "#dfe6ec",
   primary: "#70c399", secondary: "#f66051", peach: "#e8b15f", yellow: "#e7ff11", green: "#1efe5b", teal: "#68e6f8" };
 const ORIG_RGB = Object.fromEntries(Object.entries(ORIG_HEX).map(([k, v]) => [k, hex2rgb(v)]));
+const MIN_K = { green: 0.6, yellow: 0.3, peach: 0.15, teal: 0.15 };   // the main accent lines up with the meter green, only a strong one is a meter
 const lumOf = c => (0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]) / 255;
 let PALETTE = new Map();   // exact Catppuccin colour -> its name (filled from colors.template.yaml)
 class Engine {
@@ -164,7 +165,9 @@ class Engine {
     if (rr > 120) for (const s of this.slots) {
       const k = Math.max(0, Math.min(1.25, res.reduce((t, v, i) => t + v * s.dirO[i], 0) / s.dd));
       const e = res.reduce((t, v, i) => t + (v - k * s.dirO[i]) ** 2, 0);
-      if (k > 0.04 && (!best || e < best.e)) best = { s, k, e };
+      // the meters, bus and warm colours are strong colours in Voicemeeter: only a strong mix of them belongs to them
+      // (a faint green is the main accent showing through, not a meter)
+      if (k > (MIN_K[s.k] || 0.04) && (!best || e < best.e)) best = { s, k, e };
     }
     if (best && best.e > rr * 0.6) best = null;   // not really any accent: just a tinted grey
     return p.map((v, i) => Math.max(0, Math.min(255, v + nU[i] - nO[i] + (best ? best.k * (best.s.dirU[i] - best.s.dirO[i]) : 0))));
@@ -649,9 +652,12 @@ function liveSpot(ed, sp, all) {
   const sx = sp.a.L + sp.dx, sy = sp.a.T + sp.dy, i = L.faders.findIndex(f => sx >= f.x && sx < f.x + f.w && sy >= f.y && sy < f.y + f.h);
   if (i < 0) return sp;
   const f = L.faders[i], k = L.kinds[f.kind], n = L.gains[i], s0 = f.start, shift = Math.round(k.hy[n] - k.hy[s0]);
-  let a = sp.a;
-  if ((L.values[n] > 0) !== (L.values[s0] > 0)) a = all.find(c => c !== sp.a && c.R - c.L === sp.a.R - sp.a.L && c.B - c.T === sp.a.B - sp.a.T) || a;   // green <-> red handle
-  return { ...sp, a, dx: sx - a.L, dy: sy - a.T + shift };
+  let a = sp.a, dx = sp.dx, dy = sp.dy;
+  if ((L.values[n] > 0) !== (L.values[s0] > 0)) {   // green <-> red handle: the sheet keeps them in pairs (green, red), side by side
+    const caps = EDITIONS[ed].caps, i0 = all.indexOf(sp.a), i1 = i0 ^ 1;
+    if (i0 >= 0 && all[i1]) { a = all[i1]; dx -= caps[i1][0] - caps[i0][0]; dy -= caps[i1][1] - caps[i0][1]; }
+  }
+  return { ...sp, a, dx, dy: dy + shift };
 }
 function composeSprites(ctx, ed, eng, shot) {
   if (!SAMPLE_SPOTS[ed] || state.knob === "default") return;   // Default: the screenshot already shows Voicemeeter's own handles
