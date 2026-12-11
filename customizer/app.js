@@ -241,13 +241,16 @@ function capBox(get, ax0, ay0, ax1, ay1) {      // the handle's body, plus the l
 }
 // Square on Voicemeeter's own handle: the circle becomes a rectangle the same width, the bar and the fader line inside stay,
 // above and below the rectangle the fader line / the coloured bar carry on, the old ring is gone
-function squareCap(ctx, get, L, R, cy, bg, radius, getO) {
+function squareCap(ctx, get, L, R, cy, bg, radius, getO, eng) {
   const r = (R - L + 1) / 2, cx = (L + R + 1) / 2, hh = Math.round(r * 0.62), top = Math.round(cy - hh), bot = Math.round(cy + hh);
   const x0 = L - 2, y0 = Math.floor(cy - r - 3), w = R - L + 5, h = Math.ceil(2 * r + 7);
   const img = ctx.getImageData(x0, y0, w, h), D = img.data;
   const dist = (a, b) => Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) + Math.abs(a[2] - b[2]);
   const chroma = c => Math.max(...c) - Math.min(...c), lum = c => 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
-  const ring = get(L + 1, Math.round(cy)), inner = get(Math.round(cx - r * 0.6), Math.round(cy - r * 0.45));
+  const inner = get(Math.round(cx - r * 0.6), Math.round(cy - r * 0.45));
+  // the fader's own colour (the bar's, exactly): Voicemeeter's bar is #70c399, or #f8634d above 0 dB, in this theme's colours
+  const oRing = getO(L + 1, Math.round(cy)), bar = oRing[0] > oRing[1] ? [0xf8, 0x63, 0x4d] : [0x70, 0xc3, 0x99];
+  const ring = eng ? eng.px(bar[0], bar[1], bar[2]) : get(L + 1, Math.round(cy));
   // where the fader line runs above the handle and where the bar runs below it: read on Voicemeeter's own sheet (its colours never mislead),
   // painted in the theme: the line in its own colour, the bar in the fader's colour (the ring's)
   // the track's two edge lines: the brightest column on each side, above the handle
@@ -281,7 +284,7 @@ function squareCap(ctx, get, L, R, cy, bg, radius, getO) {
   const lw = 2; ctx.beginPath(); ctx.roundRect(L + lw / 2, top + lw / 2, R - L + 1 - lw, bot - top + 1 - lw, Math.max(0, rr - lw / 2));
   ctx.strokeStyle = rgb2hex(ring); ctx.lineWidth = lw; ctx.stroke();
 }
-function drawCaps(ctx, edition, s) {
+function drawCaps(ctx, edition, s, eng) {
   if (s.knob === "default" || s.caps === "original") return;   // Default: Voicemeeter's own handles (or a theme from before: its own)
   for (const [ax0, ay0, ax1, ay1] of EDITIONS[edition].caps || []) {
     const ox = ax0 - 10, oy = ay0 - 22, w = ax1 - ax0 + 21, h = ay1 - ay0 + 45, d = ctx.getImageData(ox, oy, w, h).data;
@@ -290,7 +293,7 @@ function drawCaps(ctx, edition, s) {
     if (R - L < 20 || B - T < 12) continue;
     if (EDITIONS[edition].fromDefault) {   // Voicemeeter's own handle is a see-through circle: make it a square, keep what is inside it
       const O = base[edition].bg, getO = (x, y) => { const i = (y * O.width + x) * 4; return [O.data[i], O.data[i + 1], O.data[i + 2]]; };
-      squareCap(ctx, get, L, R, (ay0 + ay1) / 2, bg, Number(s.radius), getO); continue;
+      squareCap(ctx, get, L, R, (ay0 + ay1) / 2, bg, Number(s.radius), getO, eng); continue;
     }
     const cy = (T + B) / 2, line = get(L + 1, Math.round(cy)), fill = get((L + R) >> 1, Math.round(cy)), lw = 2;
     ctx.fillStyle = rgb2hex(bg);
@@ -576,7 +579,7 @@ function render(edition, file, eng) {
   else if (EDITIONS[edition].fromDefault && !eng.fromDefault) { eng = new Engine(state); eng.fromDefault = true; }
   const src = base[edition][file], c = document.createElement("canvas"); c.width = src.width; c.height = src.height;
   const x = c.getContext("2d"); x.putImageData(eng.recolor(src), 0, 0);
-  if (file === "bg") { drawMeters(x, edition, src); drawKnobs(x, edition, state, eng); drawCaps(x, edition, state); decorate(x, edition, eng); }
+  if (file === "bg") { drawMeters(x, edition, src); drawKnobs(x, edition, state, eng); drawCaps(x, edition, state, eng); decorate(x, edition, eng); }
   return c;
 }
 // ---------- "use my Voicemeeter": recolour a screenshot the user pastes / drops ----------
