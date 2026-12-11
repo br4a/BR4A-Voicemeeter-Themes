@@ -102,7 +102,7 @@ const PRESETS = {
   synthwave:      ["Synthwave",      "#120a24", "#2c1f52", "#f3eaff", "#ff2bd6", "#00f0ff", "#ff9e3d", "#fcee0a", "#00f0ff", "#7b5cff", "square", 12],
   gold_rush:      ["Gold Rush",      "#0b0a08", "#29251b", "#fff6dc", "#e8b923", "#f5d76e", "#ff8c42", "#fff1b8", "#c9a227", "#8c6d1f", "square", 4],
   arctic:         ["Arctic",         "#0e1418", "#26333c", "#f2f8fb", "#9be7ff", "#ffffff", "#ffb4a2", "#e0f7ff", "#7ee8c8", "#5fb4d4", "square", 12],
-  sakura:         ["Sakura",         "#140c12", "#33212e", "#fff0f6", "#ff9ec7", "#ffc2d9", "#ffb38a", "#fff1c9", "#b8f2c8", "#d8a7ff", "round", 0],
+  sakura:         ["Sakura",         "#140c12", "#33212e", "#fff0f6", "#ff9ec7", "#ffc2d9", "#ffb38a", "#fff1c9", "#b8f2c8", "#d8a7ff", "default", 0],
   amethyst:       ["Amethyst",       "#0d0b12", "#271f36", "#f1ebff", "#9d4edd", "#c77dff", "#ff7eb6", "#e0aaff", "#7b2cbf", "#5a189a", "square", 4],
   ember:          ["Ember",          "#0c0a09", "#2a2320", "#fff3ea", "#ff6b00", "#ff9e40", "#ff3d00", "#ffd180", "#ffab40", "#bf360c", "square", 12],
   mono:           ["Mono",           "#0c0c0c", "#262626", "#efefef", "#ffffff", "#cfcfcf", "#a8a8a8", "#e6e6e6", "#bdbdbd", "#7a7a7a", "square", 4],
@@ -571,7 +571,7 @@ function refresh() {
 // coloured the same way as the theme files, so the preview shows what you really get
 const samples = {};
 // where the knobs and fader handles are on the two sample screenshots (found once with the atlas sprites)
-const SAMPLE_SPOTS = {"potato":{"knobs":[[919,213,964,258],[962,171,1007,216],[919,129,964,174],[808,213,853,258],[1030,213,1075,258],[851,171,896,216],[808,129,853,174],[1073,171,1118,216],[1030,129,1075,174]],"caps":[[530,543,577,573],[51,543,98,573],[211,543,258,573],[371,543,418,573],[689,543,736,573],[805,543,852,573],[1473,615,1512,642],[1535,615,1574,642],[1597,615,1636,642],[1160,615,1199,642],[1222,615,1261,642],[1284,615,1323,642],[1346,615,1385,642],[1408,615,1447,642]]},"banana":{"knobs":[[489,129,534,174],[600,213,645,258],[532,171,577,216],[643,171,688,216],[600,129,645,174],[489,213,534,258]],"caps":[[487,394,534,424],[598,394,645,424],[51,394,98,424],[211,394,258,424],[371,376,418,407],[728,466,767,493],[790,466,829,493],[852,466,891,493],[914,466,953,493],[976,466,1015,493]]}};
+const SAMPLE_SPOTS = {"potato":{"knobs":[[919,213,964,258],[962,171,1007,216],[919,129,964,174],[808,213,853,258],[1030,213,1075,258],[851,171,896,216],[808,129,853,174],[1073,171,1118,216],[1030,129,1075,174]],"caps":[[530,543,577,573],[51,543,98,573],[211,543,258,573],[371,543,418,573],[689,543,736,573],[805,543,852,573],[1473,615,1512,642],[1535,615,1574,642],[1597,615,1636,642],[1160,615,1199,642],[1222,615,1261,642],[1284,615,1323,642],[1346,615,1385,642],[1408,615,1447,642],[915,543,962,573],[1025,543,1072,573]]},"banana":{"knobs":[[489,129,534,174],[600,213,645,258],[532,171,577,216],[643,171,688,216],[600,129,645,174],[489,213,534,258]],"caps":[[487,394,534,424],[598,394,645,424],[51,394,98,424],[211,394,258,424],[371,376,418,407],[728,466,767,493],[790,466,829,493],[852,466,891,493],[914,466,953,493],[976,466,1015,493]]}};
 // preview: put the knobs and handles exactly as the theme sheet will have them (round or square), the way Voicemeeter draws them:
 // the sprite from the sheet, with what Voicemeeter writes on top (0dB, the knob's dot) kept and the fader rail kept behind
 const spriteCache = {};
@@ -662,7 +662,7 @@ function randomTheme() {
     bg: hsl(hue, 20, 3 + dark), panel: hsl(hue, 18, 15 + dark), text: hsl(hue, 25, 92),
     primary: hsl(hue, 95, 58), secondary: hsl((hue + 330) % 360, 90, 65), peach: hsl((hue + 30) % 360, 95, 60),
     yellow: hsl((hue + 180) % 360, 70, 75), green: hsl(hue, 90, 55), teal: hsl((hue + 200) % 360, 80, 45),
-    caps: "auto", knob: ["square", "square", "round"][Math.floor(Math.random() * 3)], radius: [0, 4, 8, 12][Math.floor(Math.random() * 4)], raw: false,
+    caps: "auto", knob: ["square", "square", "default"][Math.floor(Math.random() * 3)], radius: [0, 4, 8, 12][Math.floor(Math.random() * 4)], raw: false,
   });
   syncInputs(); refresh();
 }
@@ -797,7 +797,7 @@ async function openTheme(fileList) {
     state.caps = "original"; const dOrig = capArea(sheetNow());
     state.caps = "auto"; const dAuto = capArea(sheetNow());
     state.caps = dOrig <= dAuto ? "original" : "auto";
-    if (state.knob === "round" && state.caps === "original") { state.knob = "default"; state.caps = "auto"; }   // nothing changed: Default
+    if (state.knob === "round") { state.knob = "default"; state.caps = "auto"; }   // round = Voicemeeter's own: Default
     // pictures: a spot that looks different from the same theme without pictures has one
     const plain = render(ed, "bg", new Engine(state)).getContext("2d").getImageData(0, 0, c.width, c.height);
     const busy = ([rx, ry, rw, rh]) => {   // a picture has detail; a plain spot is one or two flat colours
@@ -853,6 +853,70 @@ async function openFromApp(folderInput) {
   box.addEventListener("click", e => { if (e.target === box) box.remove(); });
   document.body.appendChild(box);
 }
+// ---------- Edit Image (like Discord's): zoom, drag, rotate inside a frame the exact shape of the place ----------
+function slotSize(k) {
+  const E = EDITIONS[state.edition], ch = channelSpots(E).find(c => c[0] === k);
+  const r = ch ? ch[1] : E.pics[{ voice: "p2", position: "p1", modulation: "p3" }[k] || k];
+  return r ? [r[2], r[3]] : [16, 9];
+}
+function editPicture(k, img, prev) {
+  return new Promise(done => {
+    const [fw, fh] = slotSize(k), SW = Math.min(560, innerWidth - 60), SH = Math.round(SW * 0.62);
+    const fk = Math.min((SW - 40) / fw, (SH - 40) / fh), FW = fw * fk, FH = fh * fk, FX = (SW - FW) / 2, FY = (SH - FH) / 2;
+    const st = Object.assign({ z: 1, x: 0, y: 0, rot: 0 }, prev || {});   // x, y: the picture's centre, as parts of the frame
+    const box = document.createElement("div");
+    box.style.cssText = "position:fixed;inset:0;background:#000c;z-index:60;display:grid;place-items:center";
+    box.innerHTML = `<div style="background:#121217;border:1px solid #2a2a33;border-radius:14px;padding:18px 20px;width:${SW + 40}px;max-width:96vw">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><b style="font-size:17px">Edit Image</b>
+        <button data-x style="background:none;border:0;color:#aaa;font-size:20px;cursor:pointer">✕</button></div>
+      <canvas width="${SW}" height="${SH}" style="width:100%;border-radius:8px;background:#1b1b22;cursor:grab;touch-action:none;display:block"></canvas>
+      <div style="display:flex;align-items:center;gap:10px;margin:14px 0 4px">
+        <span style="opacity:.6">🖼</span><input data-z type="range" min="1" max="5" step="0.01" style="flex:1"><span style="font-size:20px;opacity:.8">🖼</span>
+        <button data-r title="Rotate" style="background:#1f1f27;border:1px solid #333;color:#ddd;border-radius:8px;padding:5px 10px;cursor:pointer">⟳</button></div>
+      <div style="font-size:12px;opacity:.55;text-align:center;margin-bottom:12px">Drag to move · scroll or slider to zoom · frame = ${fw} × ${fh}</div>
+      <div style="display:flex;align-items:center;gap:10px"><button data-reset style="background:none;border:0;color:#8ea2ff;cursor:pointer;margin-right:auto">Reset</button>
+        <button data-c style="background:#1f1f27;border:1px solid #333;color:#ddd;border-radius:8px;padding:8px 18px;cursor:pointer">Cancel</button>
+        <button data-a style="background:#5865f2;border:0;color:#fff;border-radius:8px;padding:8px 22px;cursor:pointer;font-weight:600">Apply</button></div></div>`;
+    document.body.appendChild(box);
+    const cv = box.querySelector("canvas"), cx = cv.getContext("2d"), zEl = box.querySelector("[data-z]");
+    const dims = () => st.rot % 2 ? [img.height, img.width] : [img.width, img.height];
+    const scale = (W, H) => { const [iw, ih] = dims(); return Math.max(W / iw, H / ih) * st.z; };   // never smaller than the frame
+    const clamp = () => {   // the picture always covers the whole frame
+      const [iw, ih] = dims(), s = scale(FW, FH), mx = Math.max(0, (iw * s - FW) / 2 / FW), my = Math.max(0, (ih * s - FH) / 2 / FH);
+      st.x = Math.max(-mx, Math.min(mx, st.x)); st.y = Math.max(-my, Math.min(my, st.y));
+    };
+    const paint = (ctx, X, Y, W, H) => {   // the picture as it falls in a frame at X,Y,W,H
+      const s = scale(W, H); ctx.save(); ctx.translate(X + W / 2 + st.x * W, Y + H / 2 + st.y * H); ctx.rotate(st.rot * Math.PI / 2);
+      ctx.imageSmoothingQuality = "high"; ctx.drawImage(img, -img.width * s / 2, -img.height * s / 2, img.width * s, img.height * s); ctx.restore();
+    };
+    const draw = () => {
+      clamp(); cx.clearRect(0, 0, SW, SH); paint(cx, FX, FY, FW, FH);
+      cx.fillStyle = "#000a"; cx.beginPath(); cx.rect(0, 0, SW, SH); cx.rect(FX, FY, FW, FH); cx.fill("evenodd");   // dim what is cut off
+      cx.strokeStyle = "#fff"; cx.lineWidth = 2; cx.strokeRect(FX, FY, FW, FH); zEl.value = st.z;
+    };
+    let drag = null;
+    cv.addEventListener("pointerdown", e => { drag = { x: e.clientX, y: e.clientY, sx: st.x, sy: st.y }; cv.setPointerCapture(e.pointerId); cv.style.cursor = "grabbing"; });
+    cv.addEventListener("pointermove", e => {
+      if (!drag) return; const k2 = SW / cv.getBoundingClientRect().width;
+      st.x = drag.sx + (e.clientX - drag.x) * k2 / FW; st.y = drag.sy + (e.clientY - drag.y) * k2 / FH; draw();
+    });
+    cv.addEventListener("pointerup", () => { drag = null; cv.style.cursor = "grab"; });
+    cv.addEventListener("wheel", e => { e.preventDefault(); st.z = Math.max(1, Math.min(5, st.z * (e.deltaY < 0 ? 1.08 : 1 / 1.08))); draw(); }, { passive: false });
+    zEl.addEventListener("input", () => { st.z = +zEl.value; draw(); });
+    box.querySelector("[data-r]").addEventListener("click", () => { st.rot = (st.rot + 1) % 4; draw(); });
+    box.querySelector("[data-reset]").addEventListener("click", () => { Object.assign(st, { z: 1, x: 0, y: 0, rot: 0 }); draw(); });
+    const close = v => { box.remove(); done(v); };
+    box.querySelector("[data-x]").addEventListener("click", () => close(null));
+    box.querySelector("[data-c]").addEventListener("click", () => close(null));
+    box.querySelector("[data-a]").addEventListener("click", async () => {
+      const q = Math.max(2, Math.ceil(600 / Math.max(fw, fh))), out = document.createElement("canvas"); out.width = fw * q; out.height = fh * q;   // sharp, exactly the place's shape
+      paint(out.getContext("2d"), 0, 0, out.width, out.height);
+      const baked = await loadImage(out.toDataURL("image/png")); baked.orig = img; baked.edit = { ...st };
+      close(baked);
+    });
+    draw();
+  });
+}
 function buildUI() {
   const base = document.getElementById("baseColors"), acc = document.getElementById("accentColors");
   for (const s of SLOTS) {
@@ -890,14 +954,19 @@ function buildUI() {
   const grid = document.getElementById("pics"), grid2 = document.getElementById("pics2");
   for (const [k, label, g] of [...PIC_SLOTS.map(p => [...p, grid]), ...CHANNEL_SLOTS.map(p => [...p, grid2])]) {
     const el = document.createElement("label"); el.className = "pic"; el.dataset.pic = k; el.title = `Add a picture to ${label}`;
-    el.innerHTML = `<i></i><span>${label}<small></small></span><button type="button" title="Remove">✕</button><input type="file" accept="image/*" hidden>`;
+    el.innerHTML = `<i></i><span>${label}<small></small></span><button type="button" title="Remove">✕</button><button type="button" data-edit title="Edit (zoom, move, rotate)">✎</button><input type="file" accept="image/*" hidden>`;
     el.querySelector("input").addEventListener("change", async e => {
-      const f = e.target.files[0]; if (!f) return;
-      const first = !Object.keys(pics).length; pics[k] = await loadImage(URL.createObjectURL(f)); e.target.value = "";
+      const f = e.target.files[0]; if (!f) return; e.target.value = "";
+      const edited = await editPicture(k, await loadImage(URL.createObjectURL(f))); if (!edited) return;
+      const first = !Object.keys(pics).length; pics[k] = edited;
       if (first) Object.assign(state, coloursFromPicture(pics[k]));   // first picture: colours that match it
       syncInputs(); refresh();
     });
     el.querySelector("button").addEventListener("click", e => { e.preventDefault(); delete pics[k]; syncInputs(); refresh(); });
+    el.querySelector("[data-edit]").addEventListener("click", async e => {
+      e.preventDefault(); const p = pics[k]; if (!p) return;
+      const edited = await editPicture(k, p.orig || p, p.edit); if (edited) { pics[k] = edited; syncInputs(); refresh(); }
+    });
     g.appendChild(el);
   }
   const prev = document.getElementById("preview"), hit = e => {
