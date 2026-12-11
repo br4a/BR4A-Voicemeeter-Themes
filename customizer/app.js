@@ -232,6 +232,40 @@ function capBox(get, ax0, ay0, ax1, ay1) {      // the handle's body, plus the l
   let bot = B; while (bot < B + 14 && rowOn(bot + 1)) bot++;
   return { L, T, R, B, top, bot, bg };
 }
+// Square on Voicemeeter's own handle: the circle becomes a rectangle the same width, the bar and the fader line inside stay,
+// above and below the rectangle the fader line / the coloured bar carry on, the old ring is gone
+function squareCap(ctx, get, L, R, cy, bg, radius) {
+  const r = (R - L + 1) / 2, cx = (L + R + 1) / 2, hh = Math.round(r * 0.62), top = Math.round(cy - hh), bot = Math.round(cy + hh);
+  const x0 = L - 2, y0 = Math.floor(cy - r - 2), w = R - L + 5, h = Math.ceil(2 * r + 5);
+  const img = ctx.getImageData(x0, y0, w, h), D = img.data;
+  const dist = (a, b) => Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) + Math.abs(a[2] - b[2]);
+  const lum = c => 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+  const ring = get(L + 1, Math.round(cy)), inner = get(Math.round(cx - r * 0.6), Math.round(cy - r * 0.45));
+  // above the square: the fader line (thin light lines); below it: the coloured bar (its columns, in the fader's own colour)
+  const up = {}, down = {};
+  for (let x = L; x <= R; x++) {
+    if (Math.abs(x + 0.5 - cx) > r * 0.68) continue;
+    const a = get(x, Math.round(cy - r * 0.72)); if (dist(a, inner) > 30 && dist(a, ring) > 40) up[x] = a;
+    const b = get(x, Math.round(cy + r * 0.72)); if (dist(b, inner) > 25) down[x] = dist(b, ring) < 70 || b[1] - b[0] > inner[1] - inner[0] + 8 || b[0] - b[1] > inner[0] - inner[1] + 8 ? ring : b;
+  }
+  const rr = Math.max(0, Math.min(radius, (bot - top + 1) / 2));
+  const inShape = (x, y) => {   // inside the new (rounded) square
+    if (x < L || x > R || y < top || y > bot) return false;
+    const ex = Math.max(L + rr - x - 0.5, x + 0.5 - (R + 1 - rr), 0), ey = Math.max(top + rr - y - 0.5, y + 0.5 - (bot + 1 - rr), 0);
+    return ex * ex + ey * ey <= rr * rr;
+  };
+  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
+    const x = x0 + i, y = y0 + j, q = (j * w + i) * 4, dx = x + 0.5 - cx, dy = y + 0.5 - cy;
+    const inCircle = dx * dx + dy * dy <= (r + 1.2) ** 2, inside = inShape(x, y);
+    let c = null;
+    if (!inside && (inCircle || (x >= L && x <= R && y >= top && y <= bot))) c = (y < cy ? up[x] : down[x]) || bg;   // outside the new square: line / bar / background
+    else if (inside) { const p = [D[q], D[q + 1], D[q + 2]]; if (!inCircle || dist(p, ring) < 70) c = inner; }      // the corners / where the old ring was
+    if (c) { D[q] = c[0]; D[q + 1] = c[1]; D[q + 2] = c[2]; }
+  }
+  ctx.putImageData(img, x0, y0);
+  const lw = 2; ctx.beginPath(); ctx.roundRect(L + lw / 2, top + lw / 2, R - L + 1 - lw, bot - top + 1 - lw, Math.max(0, rr - lw / 2));
+  ctx.strokeStyle = rgb2hex(ring); ctx.lineWidth = lw; ctx.stroke();
+}
 function drawCaps(ctx, edition, s) {
   if (s.knob === "default" || s.caps === "original") return;   // Default: Voicemeeter's own handles (or a theme from before: its own)
   for (const [ax0, ay0, ax1, ay1] of EDITIONS[edition].caps || []) {
@@ -239,6 +273,9 @@ function drawCaps(ctx, edition, s) {
     const get = (x, y) => { const i = ((y - oy) * w + (x - ox)) * 4; return [d[i], d[i + 1], d[i + 2]]; };
     const c = capBox(get, ax0, ay0, ax1, ay1), { L, T, R, B, top, bot, bg } = c;
     if (R - L < 20 || B - T < 12) continue;
+    if (EDITIONS[edition].fromDefault) {   // Voicemeeter's own handle is a see-through circle: make it a square, keep what is inside it
+      squareCap(ctx, get, L, R, (ay0 + ay1) / 2, bg, Number(s.radius)); continue;
+    }
     const cy = (T + B) / 2, line = get(L + 1, Math.round(cy)), fill = get((L + R) >> 1, Math.round(cy)), lw = 2;
     ctx.fillStyle = rgb2hex(bg);
     if (s.knob === "round") {
