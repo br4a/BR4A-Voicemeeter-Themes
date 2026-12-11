@@ -539,7 +539,8 @@ async function loadBase() {
   }
 }
 function render(edition, file, eng) {
-  if (EDITIONS[edition].fromDefault && !eng.fromDefault) { eng = new Engine(state); eng.fromDefault = true; }
+  if (file !== "bg" && edition !== "default") { eng = new Engine(state); eng.fromDefault = false; }   // cassette / settings: still the old pictures (Voicemeeter needs them full size)
+  else if (EDITIONS[edition].fromDefault && !eng.fromDefault) { eng = new Engine(state); eng.fromDefault = true; }
   const src = base[edition][file], c = document.createElement("canvas"); c.width = src.width; c.height = src.height;
   const x = c.getContext("2d"); x.putImageData(eng.recolor(src), 0, 0);
   if (file === "bg") { drawKnobs(x, edition, state, eng); drawCaps(x, edition, state); decorate(x, edition, eng); }
