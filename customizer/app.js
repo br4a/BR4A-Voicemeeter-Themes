@@ -630,14 +630,26 @@ function spriteSpots(ed, shot) {
     for (const [a0, b0, a1, b1] of EDITIONS[ed].knobs) { const d = diff(a0, b0, x0, y0, a1 - a0, b1 - b0); if (!best || d < best.d) best = { r: [a0, b0, a1, b1], d }; }
     out.push({ kind: "knob", a: best.r, dx: x0 - best.r[0], dy: y0 - best.r[1] });
   }
+  out.caps = caps;
   return spriteCache[ed] = out;
 }
+// a fader moved in the live model: its handle is somewhere else now (and red above 0 dB)
+function liveSpot(ed, sp, all) {
+  const L = live[ed]; if (!L || sp.kind !== "cap") return sp;
+  const sx = sp.a.L + sp.dx, sy = sp.a.T + sp.dy, i = L.faders.findIndex(f => sx >= f.x && sx < f.x + f.w && sy >= f.y && sy < f.y + f.h);
+  if (i < 0) return sp;
+  const f = L.faders[i], k = L.kinds[f.kind], n = L.gains[i], s0 = f.start, shift = Math.round(k.hy[n] - k.hy[s0]);
+  let a = sp.a;
+  if ((L.values[n] > 0) !== (L.values[s0] > 0)) a = all.find(c => c !== sp.a && c.R - c.L === sp.a.R - sp.a.L && c.B - c.T === sp.a.B - sp.a.T) || a;   // green <-> red handle
+  return { ...sp, a, dx: sx - a.L, dy: sy - a.T + shift };
+}
 function composeSprites(ctx, ed, eng, shot) {
-  if (!SAMPLE_SPOTS[ed]) return;
+  if (!SAMPLE_SPOTS[ed] || state.knob === "default") return;   // Default: the screenshot already shows Voicemeeter's own handles
   const A = base[ed].bg, N = render(ed, "bg", eng).getContext("2d").getImageData(0, 0, A.width, A.height);
   const px = (D, w, x, y) => { const i = (y * w + x) * 4; return [D[i], D[i + 1], D[i + 2]]; };
   const dist = (a, b) => Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) + Math.abs(a[2] - b[2]);
-  for (const sp of spriteSpots(ed, shot)) {
+  const spots = spriteSpots(ed, shot);
+  for (const sp of spots.map(s => liveSpot(ed, s, spots.caps))) {
     let x0, y0, x1, y1, inside, bgx, bgy;
     if (sp.kind === "cap") { const c = sp.a; x0 = c.L - 3; y0 = c.top - 1; x1 = c.R + 3; y1 = c.bot + 1; bgx = c.L - 8; bgy = (c.T + c.B) >> 1; inside = (x, y) => x > c.L + 1 && x < c.R - 1 && y > c.T + 1 && y < c.B - 1; }
     else { [x0, y0, x1, y1] = sp.a; x0 -= 2; y0 -= 2; x1 += 2; y1 += 2; bgx = x0 - 1; bgy = (y0 + y1) >> 1; const cx = (sp.a[0] + sp.a[2]) / 2, cy = (sp.a[1] + sp.a[3]) / 2, r = (sp.a[2] - sp.a[0]) / 2 - 5; inside = (x, y) => (x - cx) ** 2 + (y - cy) ** 2 < r * r; }
@@ -653,6 +665,49 @@ function composeSprites(ctx, ed, eng, shot) {
     ctx.putImageData(img, x0 + sp.dx, y0 + sp.dy);
   }
 }
+// ---------- live model: drag the faders, press the buttons ----------
+// Every picture is Voicemeeter's own: it was recorded drawing every fader value (-60 to +12 dB, every 0.5) and every button on and off.
+const live = {};   // live[ed] = { values, kinds, faders, buttons, pack, gains[], btn[] }
+async function loadLive(ed) {
+  if (ed in live) return live[ed];
+  live[ed] = null;
+  try {
+    const [j, img] = await Promise.all([fetch(`assets/live_${ed}.json`).then(r => r.json()), loadImage(`assets/live_${ed}.png`)]);
+    const c = document.createElement("canvas"); c.width = img.width; c.height = img.height;
+    const x = c.getContext("2d", { willReadFrequently: true }); x.drawImage(img, 0, 0);
+    live[ed] = { ...j, pack: x.getImageData(0, 0, img.width, img.height), gains: j.faders.map(f => f.start), btn: j.buttons.map(b => b.on) };
+  } catch (e) { live[ed] = null; }
+  return live[ed];
+}
+function blit(dst, src, sx, sy, dx, dy, w, h) {
+  for (let j = 0; j < h; j++) {
+    const a = ((sy + j) * src.width + sx) * 4, b = ((dy + j) * dst.width + dx) * 4;
+    dst.data.set(src.data.subarray(a, a + w * 4), b);
+  }
+}
+function liveShot(ed) {   // the clean screenshot with every fader and button as you set them
+  const L = live[ed], clean = samples[ed].clean, out = new ImageData(new Uint8ClampedArray(clean.data), clean.width, clean.height);
+  L.faders.forEach((f, i) => { const k = L.kinds[f.kind], n = L.gains[i]; blit(out, L.pack, k.x + (n % k.cols) * k.w, k.y + Math.floor(n / k.cols) * k.h, f.x, f.y, f.w, f.h); });
+  L.buttons.forEach((b, i) => { const [sx, sy] = L.btn[i] ? b.lit : b.dark; blit(out, L.pack, sx, sy, b.x, b.y, b.w, b.h); });
+  return out;
+}
+function liveUpdate() {
+  const ed = state.edition, s = samples[ed]; if (!s || !live[ed] || custom !== s) return;
+  s.data = s.orig = liveShot(ed); refresh();
+}
+function liveHit(x, y) {   // what is under the mouse on the preview: a fader or a button
+  const ed = state.edition, L = live[ed]; if (!L || !custom || custom !== samples[ed] || sheetShown()) return null;
+  const f = L.faders.findIndex(f => x >= f.x + 6 && x < f.x + f.w - 6 && y >= f.y && y < f.y + f.h);
+  if (f >= 0) return { fader: f };
+  const b = L.buttons.findIndex(b => x >= b.x && x < b.x + b.w && y >= b.y && y < b.y + b.h);
+  return b >= 0 ? { button: b } : null;
+}
+function liveSetFader(i, y) {   // the value whose handle sits nearest the mouse
+  const L = live[state.edition], f = L.faders[i], k = L.kinds[f.kind], ry = y - f.y;
+  let best = 0; k.hy.forEach((h, n) => { if (Math.abs(h - ry) < Math.abs(k.hy[best] - ry)) best = n; });
+  if (L.gains[i] !== best) { L.gains[i] = best; liveUpdate(); }
+}
+const sheetShown = () => { const b = document.getElementById("sheetBtn"); return b && b.textContent !== "Show theme sheet"; };
 async function showEdition() {
   const ed = state.edition;
   if (custom && !custom.sample) {                                   // your own screenshot: keep it while it is this edition
@@ -665,9 +720,11 @@ async function showEdition() {
       try {   // the untouched original look, shown until you change something
         const o = await loadImage(`assets/original_${ed}.png`); x.drawImage(o, 0, 0); samples[ed].orig = x.getImageData(0, 0, o.width, o.height);
       } catch (e) {}
+      samples[ed].clean = samples[ed].data;
+      if (await loadLive(ed)) samples[ed].data = samples[ed].orig = liveShot(ed);
     }
     custom = lastShot = samples[ed];
-    document.getElementById("mode").textContent = "Previewing Voicemeeter " + ed[0].toUpperCase() + ed.slice(1);
+    document.getElementById("mode").textContent = "Previewing Voicemeeter " + ed[0].toUpperCase() + ed.slice(1) + (live[ed] ? " · live: drag the faders, click the buttons" : "");
     const b = document.getElementById("sheetBtn"); b.hidden = false; b.textContent = "Show theme sheet";
   } catch (e) { custom = null; }
   refresh();
@@ -1010,8 +1067,26 @@ function buildUI() {
     const r = prev.getBoundingClientRect(), x = (e.clientX - r.left) * prev.width / r.width, y = (e.clientY - r.top) * prev.height / r.height;
     return hotspots.find(h => x >= h.x && x < h.x + h.w && y >= h.y && y < h.y + h.h);
   };
-  prev.addEventListener("mousemove", e => prev.style.cursor = hit(e) ? "pointer" : "");
-  prev.addEventListener("click", e => { const h = hit(e); if (h) document.querySelector(`.pic[data-pic="${h.slot}"] input`).click(); });
+  // the live model: drag a fader (double-click: back to 0 dB), click a button
+  const at = e => { const r = prev.getBoundingClientRect(); return [(e.clientX - r.left) * prev.width / r.width, (e.clientY - r.top) * prev.height / r.height]; };
+  let dragging = null;
+  prev.addEventListener("pointerdown", e => {
+    const [x, y] = at(e), h = liveHit(x, y); if (!h) return;
+    e.preventDefault(); prev.setPointerCapture(e.pointerId);
+    if (h.fader !== undefined) { dragging = h.fader; liveSetFader(dragging, y); }
+    else { const L = live[state.edition]; L.btn[h.button] = !L.btn[h.button]; liveUpdate(); }
+  });
+  prev.addEventListener("pointermove", e => {
+    const [x, y] = at(e);
+    if (dragging !== null) return liveSetFader(dragging, y);
+    const h = liveHit(x, y); prev.style.cursor = h ? (h.fader !== undefined ? "ns-resize" : "pointer") : hit(e) ? "pointer" : "";
+  });
+  prev.addEventListener("pointerup", () => { dragging = null; });
+  prev.addEventListener("dblclick", e => {
+    const [x, y] = at(e), h = liveHit(x, y), L = live[state.edition];
+    if (h && h.fader !== undefined) { L.gains[h.fader] = L.values.indexOf(0); liveUpdate(); }
+  });
+  prev.addEventListener("click", e => { const [x, y] = at(e); if (liveHit(x, y)) return; const h = hit(e); if (h) document.querySelector(`.pic[data-pic="${h.slot}"] input`).click(); });
   document.getElementById("matchPic").addEventListener("click", () => {
     const k = PIC_SLOTS.map(p => p[0]).find(k => pics[k]); if (k) { Object.assign(state, coloursFromPicture(pics[k])); syncInputs(); refresh(); }
   });
