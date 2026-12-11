@@ -279,7 +279,7 @@ function squareCap(ctx, get, L, R, cy, bg, radius, getO, eng, prof) {
     if (c) { D[q] = c[0]; D[q + 1] = c[1]; D[q + 2] = c[2]; }
   }
   ctx.putImageData(img, x0, y0);
-  const lw = 2; ctx.beginPath(); ctx.roundRect(L + lw / 2, top + lw / 2, R - L + 1 - lw, bot - top + 1 - lw, Math.max(0, rr - lw / 2));
+  const lw = 1.5; ctx.beginPath(); ctx.roundRect(L + 1, top + 1, R - L - 1, bot - top - 1, Math.max(0, rr - 1));   // thin and soft, like the Catppuccin handle
   ctx.strokeStyle = rgb2hex(ring); ctx.lineWidth = lw; ctx.stroke();
 }
 // one row of a fader picture, as offsets from its middle -> colour (only what is not plain background)
@@ -706,7 +706,10 @@ function composeSprites(ctx, ed, eng, shot) {
     const nb = px(N.data, A.width, bgx, bgy), ob = px(A.data, A.width, bgx, bgy);
     for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
       const ax = x0 + i, ay = y0 + j, o = px(A.data, A.width, ax, ay), n = px(N.data, A.width, ax, ay), s = px(shot.data, shot.width, ax + sp.dx, ay + sp.dy), q = (j * w + i) * 4;
-      if (dist(s, o) > 24 && inside(ax, ay)) continue;                 // written by Voicemeeter: keep
+      if (dist(s, o) > 24 && inside(ax, ay)) {                         // written by Voicemeeter: keep
+        if (sp.kind === "cap" && state.knob === "square") { const g = Math.round(0.3 * D[q] + 0.59 * D[q + 1] + 0.11 * D[q + 2]); D[q] = D[q + 1] = D[q + 2] = g; }   // plain, no colour fringes
+        continue;
+      }
       if (dist(n, nb) > 12) { D[q] = n[0]; D[q + 1] = n[1]; D[q + 2] = n[2]; }   // the new handle / knob
       else if (dist(o, ob) > 12 && dist(s, o) <= 24) { D[q] = above[i * 4]; D[q + 1] = above[i * 4 + 1]; D[q + 2] = above[i * 4 + 2]; }   // where the old shape was
     }
