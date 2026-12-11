@@ -7,7 +7,9 @@
 // logo: the VB-Audio logo (Clean removes it). titles: section titles you can fade, brighten or recolour.
 const STRIPS_P = [[0, 157], [160, 317], [320, 476], [479, 636], [639, 795]];
 const EDITIONS = {
-  potato: { files: ["bg", "bg_cassette", "bg_settings"], fromDefault: true, knobs: [[875, 708, 920, 753], [995, 708, 1040, 753]], w: 1645,
+  potato: { files: ["bg", "bg_cassette", "bg_settings"], fromDefault: true,
+    meters: [[13, 505, 14, 234], [173, 505, 14, 234], [333, 505, 14, 234], [885, 277, 6, 60], [1143, 607, 6, 138]],   // the level meter pictures (lit, dim, off)
+    knobs: [[875, 708, 920, 753], [995, 708, 1040, 753]], w: 1645,
     caps: [[936, 716, 979, 744], [1056, 716, 1099, 744], [917, 386, 952, 408], [974, 386, 1010, 408]],
     pics: { p1: [7, 130, 144, 127], p2: [167, 130, 144, 127], p3: [327, 130, 144, 127],
             top: [600, 3, 420, 40], corner: [1458, 42, 180, 60], pv: [806, 273, 73, 66],
@@ -21,7 +23,9 @@ const EDITIONS = {
     titles: [[905, 50, 115, 14, 0], [1244, 4, 102, 23, 0], [1506, 73, 82, 14, 1], [1459, 163, 155, 14, 1], [1459, 181, 52, 13, 1],
       [1459, 221, 52, 13, 1], [1332, 290, 114, 14, 1], [1269, 753, 50, 11, 1], [1524, 753, 42, 11, 1], [1145, 382, 495, 11, 1],
       ...STRIPS_P.flatMap(([a, b]) => [[a + 3, 337, b - a - 5, 51, 0], [a + 3, 409, b - a - 5, 51, 0]])] },
-  banana: { files: ["bg", "bg_cassette", "bg_settings"], fromDefault: true, knobs: [[24, 286, 69, 331], [184, 286, 229, 331]], w: 1024,
+  banana: { files: ["bg", "bg_cassette", "bg_settings"], fromDefault: true,
+    meters: [[13, 356, 14, 234], [173, 356, 14, 234], [333, 356, 14, 234], [566, 277, 6, 60], [711, 459, 6, 138]],
+    knobs: [[24, 286, 69, 331], [184, 286, 229, 331]], w: 1024,
     caps: [[95, 294, 138, 322], [420, 294, 463, 322], [598, 386, 633, 408], [653, 386, 688, 408]],
     pics: { p1: [7, 130, 144, 127], p2: [167, 130, 144, 127], p3: [327, 130, 144, 127], top: [250, 3, 440, 42], corner: [925, 40, 92, 74],
             pv: [487, 273, 73, 66], logo: [127, 4, 70, 28] },
@@ -550,12 +554,29 @@ async function loadBase() {
     }
   }
 }
+// the level meters: Voicemeeter lights them green, light blue and red (and a dim copy of each). With your own Meters colour
+// every lit part takes it (the dim ones a dark shade of it); with Voicemeeter's own green they stay exactly as Voicemeeter has them
+const METER_LIT = ["#1efe5b", "#fa0000", "#85adb9", "#83aeb5", "#86b1b8", "#87adba", "#84aab7", "#85b0b7", "#86b1b7", "#86b1ba"].map(hex2rgb);
+const METER_DIM = ["#384b34", "#583328", "#394547", "#394447", "#3a4548", "#384446"].map(hex2rgb);
+function drawMeters(ctx, edition, src) {
+  const E = EDITIONS[edition]; if (!E.meters || state.green.toLowerCase() === ORIG_HEX.green) return;
+  const M = hex2rgb(state.green), near = (p, list) => list.some(c => Math.abs(p[0] - c[0]) + Math.abs(p[1] - c[1]) + Math.abs(p[2] - c[2]) < 24);
+  for (const [x, y, w, h] of E.meters) {
+    const img = ctx.getImageData(x, y, w, h), D = img.data;
+    for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
+      const o = ((y + j) * src.width + x + i) * 4, p = [src.data[o], src.data[o + 1], src.data[o + 2]], q = (j * w + i) * 4;
+      const c = near(p, METER_LIT) ? M : near(p, METER_DIM) ? M.map(v => v * 0.28) : null;
+      if (c) { D[q] = c[0]; D[q + 1] = c[1]; D[q + 2] = c[2]; }
+    }
+    ctx.putImageData(img, x, y);
+  }
+}
 function render(edition, file, eng) {
   if (file !== "bg" && edition !== "default") { eng = new Engine(state); eng.fromDefault = false; }   // cassette / settings: still the old pictures (Voicemeeter needs them full size)
   else if (EDITIONS[edition].fromDefault && !eng.fromDefault) { eng = new Engine(state); eng.fromDefault = true; }
   const src = base[edition][file], c = document.createElement("canvas"); c.width = src.width; c.height = src.height;
   const x = c.getContext("2d"); x.putImageData(eng.recolor(src), 0, 0);
-  if (file === "bg") { drawKnobs(x, edition, state, eng); drawCaps(x, edition, state); decorate(x, edition, eng); }
+  if (file === "bg") { drawMeters(x, edition, src); drawKnobs(x, edition, state, eng); drawCaps(x, edition, state); decorate(x, edition, eng); }
   return c;
 }
 // ---------- "use my Voicemeeter": recolour a screenshot the user pastes / drops ----------
