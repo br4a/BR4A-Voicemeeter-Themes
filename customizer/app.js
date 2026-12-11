@@ -1011,7 +1011,7 @@ async function openFromApp(folderInput) {
   box.addEventListener("click", e => { if (e.target === box) box.remove(); });
   document.body.appendChild(box);
 }
-// ---------- Edit Image (like Discord's): zoom, drag, rotate inside a frame the exact shape of the place ----------
+// ---------- Fit the picture: zoom, drag, turn it inside a frame the exact shape of the place ----------
 function slotSize(k) {
   const E = EDITIONS[state.edition], ch = channelSpots(E).find(c => c[0] === k);
   const r = ch ? ch[1] : E.pics[{ voice: "p2", position: "p1", modulation: "p3" }[k] || k];
@@ -1024,17 +1024,22 @@ function editPicture(k, img, prev) {
     const st = Object.assign({ z: 1, x: 0, y: 0, rot: 0 }, prev || {});   // x, y: the picture's centre, as parts of the frame
     const box = document.createElement("div");
     box.style.cssText = "position:fixed;inset:0;background:#000c;z-index:60;display:grid;place-items:center";
-    box.innerHTML = `<div style="background:#121217;border:1px solid #2a2a33;border-radius:14px;padding:18px 20px;width:${SW + 40}px;max-width:96vw">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><b style="font-size:17px">Edit Image</b>
-        <button data-x style="background:none;border:0;color:#aaa;font-size:20px;cursor:pointer">✕</button></div>
-      <canvas width="${SW}" height="${SH}" style="width:100%;border-radius:8px;background:#1b1b22;cursor:grab;touch-action:none;display:block"></canvas>
-      <div style="display:flex;align-items:center;gap:10px;margin:14px 0 4px">
-        <span style="opacity:.6">🖼</span><input data-z type="range" min="1" max="5" step="0.01" style="flex:1"><span style="font-size:20px;opacity:.8">🖼</span>
-        <button data-r title="Rotate" style="background:#1f1f27;border:1px solid #333;color:#ddd;border-radius:8px;padding:5px 10px;cursor:pointer">⟳</button></div>
-      <div style="font-size:12px;opacity:.55;text-align:center;margin-bottom:12px">Drag to move · scroll or slider to zoom · frame = ${fw} × ${fh}</div>
-      <div style="display:flex;align-items:center;gap:10px"><button data-reset style="background:none;border:0;color:#8ea2ff;cursor:pointer;margin-right:auto">Reset</button>
-        <button data-c style="background:#1f1f27;border:1px solid #333;color:#ddd;border-radius:8px;padding:8px 18px;cursor:pointer">Cancel</button>
-        <button data-a style="background:#5865f2;border:0;color:#fff;border-radius:8px;padding:8px 22px;cursor:pointer;font-weight:600">Apply</button></div></div>`;
+    const ico = d => `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+    const minus = ico('<circle cx="11" cy="11" r="7"/><path d="M8 11h6M21 21l-5-5"/>'), plus = ico('<circle cx="11" cy="11" r="7"/><path d="M8 11h6M11 8v6M21 21l-5-5"/>');
+    const rot = ico('<path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/>');
+    box.innerHTML = `<div style="background:var(--side);border:1px solid var(--line);border-radius:12px;padding:16px;width:${SW + 32}px;max-width:96vw;font:14px 'Segoe UI',sans-serif">
+      <div style="display:flex;align-items:baseline;gap:10px;margin-bottom:10px"><b style="font-size:15px;letter-spacing:.3px">Fit the picture</b>
+        <span style="color:var(--muted);font-size:12px">${fw} × ${fh} px · drag it, zoom it</span>
+        <button data-x title="Close" style="margin-left:auto;background:none;border:0;color:var(--muted);font-size:18px;cursor:pointer">✕</button></div>
+      <canvas width="${SW}" height="${SH}" style="width:100%;border-radius:8px;background:#0b0b0e;border:1px solid var(--line);cursor:grab;touch-action:none;display:block"></canvas>
+      <div style="display:flex;align-items:center;gap:8px;margin:12px 0">
+        <button data-zo class="ghost" title="Zoom out" style="padding:6px 8px;display:grid">${minus}</button>
+        <input data-z type="range" min="1" max="5" step="0.01" style="flex:1;accent-color:var(--acc)">
+        <button data-zi class="ghost" title="Zoom in" style="padding:6px 8px;display:grid">${plus}</button>
+        <button data-r class="ghost" title="Turn 90°" style="padding:6px 8px;display:grid">${rot}</button></div>
+      <div style="display:flex;gap:8px"><button data-reset class="ghost">Reset</button><span style="flex:1"></span>
+        <button data-c class="ghost">Cancel</button>
+        <button data-a style="border:0;border-radius:8px;background:var(--acc);color:#fff;font:600 14px 'Segoe UI',sans-serif;padding:8px 18px;cursor:pointer">Use picture</button></div></div>`;
     document.body.appendChild(box);
     const cv = box.querySelector("canvas"), cx = cv.getContext("2d"), zEl = box.querySelector("[data-z]");
     const dims = () => st.rot % 2 ? [img.height, img.width] : [img.width, img.height];
@@ -1061,6 +1066,8 @@ function editPicture(k, img, prev) {
     cv.addEventListener("pointerup", () => { drag = null; cv.style.cursor = "grab"; });
     cv.addEventListener("wheel", e => { e.preventDefault(); st.z = Math.max(1, Math.min(5, st.z * (e.deltaY < 0 ? 1.08 : 1 / 1.08))); draw(); }, { passive: false });
     zEl.addEventListener("input", () => { st.z = +zEl.value; draw(); });
+    box.querySelector("[data-zo]").addEventListener("click", () => { st.z = Math.max(1, st.z / 1.15); draw(); });
+    box.querySelector("[data-zi]").addEventListener("click", () => { st.z = Math.min(5, st.z * 1.15); draw(); });
     box.querySelector("[data-r]").addEventListener("click", () => { st.rot = (st.rot + 1) % 4; draw(); });
     box.querySelector("[data-reset]").addEventListener("click", () => { Object.assign(st, { z: 1, x: 0, y: 0, rot: 0 }); draw(); });
     const close = v => { box.remove(); done(v); };
