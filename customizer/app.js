@@ -234,19 +234,26 @@ function capBox(get, ax0, ay0, ax1, ay1) {      // the handle's body, plus the l
 }
 // Square on Voicemeeter's own handle: the circle becomes a rectangle the same width, the bar and the fader line inside stay,
 // above and below the rectangle the fader line / the coloured bar carry on, the old ring is gone
-function squareCap(ctx, get, L, R, cy, bg, radius) {
+function squareCap(ctx, get, L, R, cy, bg, radius, getO) {
   const r = (R - L + 1) / 2, cx = (L + R + 1) / 2, hh = Math.round(r * 0.62), top = Math.round(cy - hh), bot = Math.round(cy + hh);
-  const x0 = L - 2, y0 = Math.floor(cy - r - 2), w = R - L + 5, h = Math.ceil(2 * r + 5);
+  const x0 = L - 2, y0 = Math.floor(cy - r - 3), w = R - L + 5, h = Math.ceil(2 * r + 7);
   const img = ctx.getImageData(x0, y0, w, h), D = img.data;
   const dist = (a, b) => Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) + Math.abs(a[2] - b[2]);
-  const lum = c => 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+  const chroma = c => Math.max(...c) - Math.min(...c), lum = c => 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
   const ring = get(L + 1, Math.round(cy)), inner = get(Math.round(cx - r * 0.6), Math.round(cy - r * 0.45));
-  // above the square: the fader line (thin light lines); below it: the coloured bar (its columns, in the fader's own colour)
-  const up = {}, down = {};
+  // where the fader line runs above the handle and where the bar runs below it: read on Voicemeeter's own sheet (its colours never mislead),
+  // painted in the theme: the line in its own colour, the bar in the fader's colour (the ring's)
+  // the track's two edge lines: the brightest column on each side, above the handle
+  const oInner = getO(Math.round(cx - r * 0.6), Math.round(cy - r * 0.45)), up = {}, down = {}, ya = Math.round(cy - r * 0.72);
+  let lx = -1, rx = -1;
   for (let x = L; x <= R; x++) {
-    if (Math.abs(x + 0.5 - cx) > r * 0.68) continue;
-    const a = get(x, Math.round(cy - r * 0.72)); if (dist(a, inner) > 30 && dist(a, ring) > 40) up[x] = a;
-    const b = get(x, Math.round(cy + r * 0.72)); if (dist(b, inner) > 25) down[x] = dist(b, ring) < 70 || b[1] - b[0] > inner[1] - inner[0] + 8 || b[0] - b[1] > inner[0] - inner[1] + 8 ? ring : b;
+    if (Math.abs(x + 0.5 - cx) > r * 0.7) continue;
+    const o = getO(x, ya), l = dist(o, oInner); if (l < 30) continue;
+    if (x < cx) { if (lx < 0 || l > dist(getO(lx, ya), oInner)) lx = x; } else if (rx < 0 || l > dist(getO(rx, ya), oInner)) rx = x;
+  }
+  if (lx >= 0 && rx >= 0) {
+    up[lx] = get(lx, ya); up[rx] = get(rx, ya);
+    for (let x = lx; x <= rx; x++) down[x] = ring;   // below the handle the bar fills the track, in the fader's colour
   }
   const rr = Math.max(0, Math.min(radius, (bot - top + 1) / 2));
   const inShape = (x, y) => {   // inside the new (rounded) square
@@ -256,9 +263,10 @@ function squareCap(ctx, get, L, R, cy, bg, radius) {
   };
   for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
     const x = x0 + i, y = y0 + j, q = (j * w + i) * 4, dx = x + 0.5 - cx, dy = y + 0.5 - cy;
-    const inCircle = dx * dx + dy * dy <= (r + 1.2) ** 2, inside = inShape(x, y);
+    const inCircle = dx * dx + dy * dy <= (r + 2.5) ** 2, inside = inShape(x, y);
     let c = null;
-    if (!inside && (inCircle || (x >= L && x <= R && y >= top && y <= bot))) c = (y < cy ? up[x] : down[x]) || bg;   // outside the new square: line / bar / background
+    const track = (y < cy ? up[x] : down[x]) && y >= cy - r && y <= cy + r;   // the line / bar run straight to the edge of the handle's picture
+    if (!inside && (inCircle || track || (x >= L && x <= R && y >= top && y <= bot))) c = (track ? (y < cy ? up[x] : down[x]) : null) || bg;   // outside the new square: line / bar / background
     else if (inside) { const p = [D[q], D[q + 1], D[q + 2]]; if (!inCircle || dist(p, ring) < 70) c = inner; }      // the corners / where the old ring was
     if (c) { D[q] = c[0]; D[q + 1] = c[1]; D[q + 2] = c[2]; }
   }
@@ -274,7 +282,8 @@ function drawCaps(ctx, edition, s) {
     const c = capBox(get, ax0, ay0, ax1, ay1), { L, T, R, B, top, bot, bg } = c;
     if (R - L < 20 || B - T < 12) continue;
     if (EDITIONS[edition].fromDefault) {   // Voicemeeter's own handle is a see-through circle: make it a square, keep what is inside it
-      squareCap(ctx, get, L, R, (ay0 + ay1) / 2, bg, Number(s.radius)); continue;
+      const O = base[edition].bg, getO = (x, y) => { const i = (y * O.width + x) * 4; return [O.data[i], O.data[i + 1], O.data[i + 2]]; };
+      squareCap(ctx, get, L, R, (ay0 + ay1) / 2, bg, Number(s.radius), getO); continue;
     }
     const cy = (T + B) / 2, line = get(L + 1, Math.round(cy)), fill = get((L + R) >> 1, Math.round(cy)), lw = 2;
     ctx.fillStyle = rgb2hex(bg);
@@ -579,9 +588,9 @@ function initScreenshotInput() {
   document.getElementById("file").addEventListener("change", e => useScreenshot(e.target.files[0]));
   document.getElementById("sheetBtn").addEventListener("click", () => {   // toggles between the theme sheet and your Voicemeeter
     if (custom) {
-      custom = null; document.getElementById("sheetBtn").textContent = "Show my Voicemeeter";
-      document.getElementById("mode").textContent = "Previewing the theme sheet"; refresh();
-    } else if (lastShot) { custom = lastShot; if (lastShot.sample) showEdition(); else showShotMode(); }
+      preferSheet = true; custom = null; document.getElementById("sheetBtn").textContent = lastShot && lastShot.sample ? "Show as Voicemeeter" : "Show my Voicemeeter";
+      document.getElementById("mode").textContent = "Previewing the theme sheet - exactly what gets installed"; refresh();
+    } else if (lastShot) { preferSheet = false; custom = lastShot; if (lastShot.sample) showEdition(); else showShotMode(); }
   });
 }
 
@@ -727,8 +736,21 @@ async function showEdition() {
     custom = lastShot = samples[ed];
     document.getElementById("mode").textContent = "Previewing Voicemeeter " + ed[0].toUpperCase() + ed.slice(1) + (live[ed] ? " · live: drag the faders, click the buttons" : "");
     const b = document.getElementById("sheetBtn"); b.hidden = false; b.textContent = "Show theme sheet";
+    if (preferSheet) {   // the theme sheet first: every button on and off, every handle, exactly as it is installed
+      custom = null; b.textContent = "Show as Voicemeeter";
+      document.getElementById("mode").textContent = "Previewing the theme sheet - exactly what gets installed";
+    }
   } catch (e) { custom = null; }
   refresh();
+}
+let preferSheet = true;
+// the theme drawn as Voicemeeter (for the little picture in the app), even while the sheet is shown
+function modelPicture() {
+  const ed = state.edition, smp = samples[ed]; if (!smp) return null;
+  const eng = new Engine(state); eng.fromDefault = smp.fromDefault;
+  const c = document.createElement("canvas"); c.width = smp.data.width; c.height = smp.data.height; const cx = c.getContext("2d", { willReadFrequently: true });
+  cx.putImageData(eng.recolor(smp.data), 0, 0); decorateShot(cx, smp.data, eng); composeSprites(cx, ed, eng, smp.data);
+  return c;
 }
 function applyPreset(key) {
   const p = PRESETS[key]; SLOTS.forEach((s, i) => state[s.key] = p[i + 1]); state.knob = p[10]; state.radius = p[11]; state.caps = "auto"; state.style = p[12] || "classic"; state.titleColor = null;
@@ -785,7 +807,7 @@ async function themeFiles(name) {
     if (f === "bg") files.push(...slotFiles(ed, c, eng, `${root}themes/${name}/${ed}`));
   }
   // thumbnail for the installer window
-  const pc = cleanPreview || document.getElementById("preview"), tc = document.createElement("canvas"); tc.width = 300; tc.height = Math.round(pc.height * 300 / pc.width);
+  const pc = (!custom && modelPicture()) || cleanPreview || document.getElementById("preview"), tc = document.createElement("canvas"); tc.width = 300; tc.height = Math.round(pc.height * 300 / pc.width);
   tc.getContext("2d").drawImage(pc, 0, 0, tc.width, tc.height);
   const thumb = await new Promise(r => tc.toBlob(r, "image/jpeg", 0.88));
   files.push({ name: `${root}installer/thumbs/${name}.jpg`, data: new Uint8Array(await thumb.arrayBuffer()) });
