@@ -9,6 +9,8 @@ const STRIPS_P = [[0, 157], [160, 317], [320, 476], [479, 636], [639, 795]];
 const EDITIONS = {
   potato: { files: ["bg", "bg_cassette", "bg_settings"], fromDefault: true,
     meters: [[13, 505, 14, 234], [173, 505, 14, 234], [333, 505, 14, 234], [885, 277, 6, 60], [1143, 607, 6, 138]],   // the level meter pictures (lit, dim, off)
+    // the fader pictures: full green bar, full red bar, empty track (big faders, then the small master ones), and a row to read them on
+    bars: [{ green: [51, 496], red: [530, 496], empty: [211, 496], w: 48, row: 200 }, { green: [1222, 582], red: [1284, 582], empty: [1160, 582], w: 40, row: 130 }],
     knobs: [[875, 708, 920, 753], [995, 708, 1040, 753]], w: 1645,
     caps: [[936, 716, 979, 744], [1056, 716, 1099, 744], [917, 386, 952, 408], [974, 386, 1010, 408]],
     pics: { p1: [7, 130, 144, 127], p2: [167, 130, 144, 127], p3: [327, 130, 144, 127],
@@ -25,6 +27,7 @@ const EDITIONS = {
       ...STRIPS_P.flatMap(([a, b]) => [[a + 3, 337, b - a - 5, 51, 0], [a + 3, 409, b - a - 5, 51, 0]])] },
   banana: { files: ["bg", "bg_cassette", "bg_settings"], fromDefault: true,
     meters: [[13, 356, 14, 234], [173, 356, 14, 234], [333, 356, 14, 234], [566, 277, 6, 60], [711, 459, 6, 138]],
+    bars: [{ green: [51, 347], red: [371, 347], empty: [211, 347], w: 48, row: 200 }, { green: [790, 434], red: [852, 434], empty: [728, 434], w: 40, row: 130 }],
     knobs: [[24, 286, 69, 331], [184, 286, 229, 331]], w: 1024,
     caps: [[95, 294, 138, 322], [420, 294, 463, 322], [598, 386, 633, 408], [653, 386, 688, 408]],
     pics: { p1: [7, 130, 144, 127], p2: [167, 130, 144, 127], p3: [327, 130, 144, 127], top: [250, 3, 440, 42], corner: [925, 40, 92, 74],
@@ -241,7 +244,7 @@ function capBox(get, ax0, ay0, ax1, ay1) {      // the handle's body, plus the l
 }
 // Square on Voicemeeter's own handle: the circle becomes a rectangle the same width, the bar and the fader line inside stay,
 // above and below the rectangle the fader line / the coloured bar carry on, the old ring is gone
-function squareCap(ctx, get, L, R, cy, bg, radius, getO, eng) {
+function squareCap(ctx, get, L, R, cy, bg, radius, getO, eng, prof) {
   const r = (R - L + 1) / 2, cx = (L + R + 1) / 2, hh = Math.round(r * 0.62), top = Math.round(cy - hh), bot = Math.round(cy + hh);
   const x0 = L - 2, y0 = Math.floor(cy - r - 3), w = R - L + 5, h = Math.ceil(2 * r + 7);
   const img = ctx.getImageData(x0, y0, w, h), D = img.data;
@@ -253,17 +256,11 @@ function squareCap(ctx, get, L, R, cy, bg, radius, getO, eng) {
   const ring = eng ? eng.px(bar[0], bar[1], bar[2]) : get(L + 1, Math.round(cy));
   // where the fader line runs above the handle and where the bar runs below it: read on Voicemeeter's own sheet (its colours never mislead),
   // painted in the theme: the line in its own colour, the bar in the fader's colour (the ring's)
-  // the track's two edge lines: the brightest column on each side, above the handle
-  const oInner = getO(Math.round(cx - r * 0.6), Math.round(cy - r * 0.45)), up = {}, down = {}, ya = Math.round(cy - r * 0.72);
-  let lx = -1, rx = -1;
-  for (let x = L; x <= R; x++) {
-    if (Math.abs(x + 0.5 - cx) > r * 0.7) continue;
-    const o = getO(x, ya), l = dist(o, oInner); if (l < 30) continue;
-    if (x < cx) { if (lx < 0 || l > dist(getO(lx, ya), oInner)) lx = x; } else if (rx < 0 || l > dist(getO(rx, ya), oInner)) rx = x;
-  }
-  if (lx >= 0 && rx >= 0) {
-    up[lx] = get(lx, ya); up[rx] = get(rx, ya);
-    for (let x = lx; x <= rx; x++) down[x] = ring;   // below the handle the bar fills the track, in the fader's colour
+  // above the handle the empty track runs on, below it the bar: both copied from Voicemeeter's own fader pictures (edges and all)
+  const up = {}, down = {}, isRed = oRing[0] > oRing[1];
+  if (prof) for (let x = L - 2; x <= R + 2; x++) {
+    const dx = Math.round(x + 0.5 - cx), e = prof.empty[dx], f = (isRed ? prof.red : prof.green)[dx];
+    if (e) up[x] = e; if (f) down[x] = f;
   }
   const rr = Math.max(0, Math.min(radius, (bot - top + 1) / 2));
   const inShape = (x, y) => {   // inside the new (rounded) square
@@ -284,6 +281,15 @@ function squareCap(ctx, get, L, R, cy, bg, radius, getO, eng) {
   const lw = 2; ctx.beginPath(); ctx.roundRect(L + lw / 2, top + lw / 2, R - L + 1 - lw, bot - top + 1 - lw, Math.max(0, rr - lw / 2));
   ctx.strokeStyle = rgb2hex(ring); ctx.lineWidth = lw; ctx.stroke();
 }
+// one row of a fader picture, as offsets from its middle -> colour (only what is not plain background)
+function barProfiles(ctx, b) {
+  const read = ([x, y]) => {
+    const d = ctx.getImageData(x, y + b.row, b.w, 1).data, bgc = [d[0], d[1], d[2]], out = {};
+    for (let i = 0; i < b.w; i++) { const c = [d[i * 4], d[i * 4 + 1], d[i * 4 + 2]]; if (Math.abs(c[0] - bgc[0]) + Math.abs(c[1] - bgc[1]) + Math.abs(c[2] - bgc[2]) > 6) out[Math.round(i + 0.5 - b.w / 2)] = c; }
+    return out;
+  };
+  return { green: read(b.green), red: read(b.red), empty: read(b.empty) };
+}
 function drawCaps(ctx, edition, s, eng) {
   if (s.knob === "default" || s.caps === "original") return;   // Default: Voicemeeter's own handles (or a theme from before: its own)
   for (const [ax0, ay0, ax1, ay1] of EDITIONS[edition].caps || []) {
@@ -293,7 +299,8 @@ function drawCaps(ctx, edition, s, eng) {
     if (R - L < 20 || B - T < 12) continue;
     if (EDITIONS[edition].fromDefault) {   // Voicemeeter's own handle is a see-through circle: make it a square, keep what is inside it
       const O = base[edition].bg, getO = (x, y) => { const i = (y * O.width + x) * 4; return [O.data[i], O.data[i + 1], O.data[i + 2]]; };
-      squareCap(ctx, get, L, R, (ay0 + ay1) / 2, bg, Number(s.radius), getO, eng); continue;
+      const idx = (EDITIONS[edition].caps || []).findIndex(c => c[0] === ax0 && c[1] === ay0), B2 = (EDITIONS[edition].bars || [])[idx < 2 ? 0 : 1];
+      squareCap(ctx, get, L, R, (ay0 + ay1) / 2, bg, Number(s.radius), getO, eng, B2 && barProfiles(ctx, B2)); continue;
     }
     const cy = (T + B) / 2, line = get(L + 1, Math.round(cy)), fill = get((L + R) >> 1, Math.round(cy)), lw = 2;
     ctx.fillStyle = rgb2hex(bg);
