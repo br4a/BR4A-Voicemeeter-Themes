@@ -254,6 +254,7 @@ function squareCap(ctx, get, L, R, cy, bg, radius, getO, eng, prof) {
   // the fader's own colour (the bar's, exactly): Voicemeeter's bar is #70c399, or #f8634d above 0 dB, in this theme's colours
   const oRing = getO(L + 1, Math.round(cy)), bar = oRing[0] > oRing[1] ? [0xf8, 0x63, 0x4d] : [0x70, 0xc3, 0x99];
   const ring = eng ? eng.px(bar[0], bar[1], bar[2]) : get(L + 1, Math.round(cy));
+  const fill = eng ? eng.px(0x1a, 0x25, 0x2e) : bg;   // a shade darker than the background, so the white value reads well
   // where the fader line runs above the handle and where the bar runs below it: read on Voicemeeter's own sheet (its colours never mislead),
   // painted in the theme: the line in its own colour, the bar in the fader's colour (the ring's)
   // above the handle the empty track runs on, below it the bar: both copied from Voicemeeter's own fader pictures (edges and all)
@@ -274,7 +275,7 @@ function squareCap(ctx, get, L, R, cy, bg, radius, getO, eng, prof) {
     let c = null;
     const track = (y < cy ? up[x] : down[x]) && y >= cy - r && y <= cy + r;   // the line / bar run straight to the edge of the handle's picture
     if (!inside && (inCircle || track || (x >= L && x <= R && y >= top && y <= bot))) c = (track ? (y < cy ? up[x] : down[x]) : null) || bg;   // outside the new square: line / bar / background
-    else if (inside) { const p = [D[q], D[q + 1], D[q + 2]]; if (!inCircle || dist(p, ring) < 70) c = inner; }      // the corners / where the old ring was
+    else if (inside) c = fill;   // like the Catppuccin handle: a solid dark box (Voicemeeter writes the value on it)
     if (c) { D[q] = c[0]; D[q + 1] = c[1]; D[q + 2] = c[2]; }
   }
   ctx.putImageData(img, x0, y0);
