@@ -861,9 +861,9 @@ async function exportTheme() {
   await new Promise(r => setTimeout(r, 30));
   // the BR4A Themes app + the bundled VoiceMeeter Chroma mod (same package as VoiceMeeter Themes)
   for (const f of INSTALLER_FILES) {
-    // the app, its engine and the theme mod live in the main folder of this repository
+    // the app, its engine and the theme mod live in the package folder of this repository
     const dest = f === "VoicemeeterThemes.ps1" ? "installer/VoicemeeterThemes.ps1" : f;
-    const data = new Uint8Array(await (await fetch(`../${dest}`)).arrayBuffer());
+    const data = new Uint8Array(await (await fetch(`../package/${dest}`)).arrayBuffer());
     files.push({ name: root + dest, data });
   }
   files.push(...await themeFiles(name));

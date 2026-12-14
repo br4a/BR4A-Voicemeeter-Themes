@@ -27,7 +27,7 @@ Your original Voicemeeter files and settings are never changed, and **Uninstall*
 <details>
 <summary>What the app does</summary>
 
-- Installs the theme engine (a modified [VoiceMeeter Chroma](vendor/vmchroma), see [License](#-license)).
+- Installs the theme engine (a modified [VoiceMeeter Chroma](package/vendor/vmchroma), see [License](#-license)).
 - Creates themed copies next to Voicemeeter (`*_vmchroma.exe`) and points your Start menu, desktop and "Run on Windows startup" entries to them. The original Voicemeeter files are never modified.
 - Copies the themes to your Documents folder (OneDrive included) and sets your choice in `vmchroma.yaml` (a backup is saved as `vmchroma.yaml.bak`).
 - Opens Voicemeeter again as a normal user.
@@ -36,7 +36,7 @@ Your original Voicemeeter files and settings are never changed, and **Uninstall*
 
 > [!NOTE]
 > Extract the zip first. If you run the app from inside the zip, it downloads its missing files by itself.
-> Windows may say "Windows protected your PC" because the app is not code-signed: click **More info** > **Run anyway**. Your antivirus may also warn you because the mod hooks into Voicemeeter to draw the theme. The full source is here: the app [`app/VoiceMeeterThemes.cs`](app/VoiceMeeterThemes.cs) and the engine [`VoicemeeterThemes.ps1`](installer/VoicemeeterThemes.ps1).
+> Windows may say "Windows protected your PC" because the app is not code-signed: click **More info** > **Run anyway**. Your antivirus may also warn you because the mod hooks into Voicemeeter to draw the theme. The full source is here: the app [`app/VoiceMeeterThemes.cs`](package/app/VoiceMeeterThemes.cs) and the engine [`VoicemeeterThemes.ps1`](package/installer/VoicemeeterThemes.ps1).
 > If Voicemeeter ever stops opening, press **Uninstall** and restart Windows.
 
 🔄 **Updated Voicemeeter?** Open the app and press **Apply** once.
@@ -83,7 +83,7 @@ Press **Add to BR4A Themes** and your theme shows up in the app, ready to apply.
 | <img src="https://img.shields.io/badge/%20-%20-bdbdbd?style=flat-square" height="14" alt=""> 🖤 **Mono** | Minimal grayscale, no colour at all | Square | [Potato](screenshots/potato_mono.png) · [Banana](screenshots/banana_mono.png) |
 | <img src="https://img.shields.io/badge/%20-%20-cba6f7?style=flat-square" height="14" alt=""> 🐱 **Catppuccin Mocha** | The original pastel theme by [emkaix](https://github.com/emkaix/voicemeeter-theme-catppuccin-mocha) (Banana and Potato) | Round | [Original](https://github.com/emkaix/voicemeeter-theme-catppuccin-mocha) |
 
-Screenshots of every theme on both editions are in the [`screenshots`](screenshots) folder, or in the [preview gallery](gallery.html) (download the repo and open `gallery.html`).
+Screenshots of every theme on both editions are in the [`screenshots`](screenshots) folder, or in the [preview gallery](screenshots/gallery.html) (download the repo and open `screenshots/gallery.html`).
 
 ## 🌍 Community themes
 
