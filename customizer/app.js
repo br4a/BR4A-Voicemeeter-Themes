@@ -411,13 +411,15 @@ function shotMap(shot) {                          // which edition a screenshot 
 let hotspots = [];
 const MODE_NAME = { voice: "Voice", position: "Position", modulation: "Modulation", pv: "Virtual pan", fxoff: "FX off", fxon: "FX on" };
 const CHANNEL_NAME = Object.fromEntries(CHANNEL_SLOTS);
+// on the sheet: the squares after the three mode panels sit where channel 4 and 5 are in Voicemeeter
+const sheetChannelSpots = E => (E.strips || []).slice(3).map((dx, i) => ["s" + (i + 4), [dx, 130, 144, 127]]);
 function drawHints(ctx, E, s, m, live) {
   hotspots = [];
   // on our samples every channel and every virtual input gets its own spot (a picture just for that channel)
   const perChannel = live && s === 1 && custom && custom.sample && !!E.strips;   // Standard has no per-channel spots yet
   const entries = perChannel
     ? [...channelSpots(E).map(([k, r]) => [k, r]), ...Object.entries(E.pics).filter(([k]) => !/^(p\d|pv|logo)$/.test(k))]
-    : Object.entries(E.pics).filter(([k]) => k !== "logo");
+    : [...Object.entries(E.pics).filter(([k]) => k !== "logo"), ...sheetChannelSpots(E)];
   for (const [k, r] of entries) {
     const slot = slotOf(k), [x, y, w, h] = m(r); hotspots.push({ slot, x, y, w, h });
     if (pics[slot]) continue;
@@ -644,8 +646,11 @@ function refresh() {
       return;
     }
     const eng = new Engine(state), out = render(state.edition, "bg", eng);
-    canvas.width = out.width; canvas.height = out.height; canvas.getContext("2d").drawImage(out, 0, 0);
-    keepClean(canvas); drawHints(canvas.getContext("2d"), EDITIONS[state.edition], 1, r => r);
+    canvas.width = out.width; canvas.height = out.height; const sx = canvas.getContext("2d"); sx.drawImage(out, 0, 0);
+    // the 4th and 5th panel squares of the sheet: show channel 4 and 5's own pictures there (on the preview only;
+    // the theme keeps them as each channel's own picture)
+    for (const [k, r] of sheetChannelSpots(EDITIONS[state.edition])) if (pics[k]) drawCover(sx, pics[k], r[0], r[1], r[2], r[3], 6, 0.45, rgb2hex(eng.at(0.12)), 0.3);
+    keepClean(canvas); drawHints(sx, EDITIONS[state.edition], 1, r => r);
     document.querySelectorAll("[data-swatch]").forEach(el => el.style.background = state[el.dataset.swatch]);
   });
 }
