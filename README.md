@@ -16,6 +16,23 @@
 
 **12 hand-tuned themes** for **Voicemeeter Standard**, **Banana** and **Potato**, from neon red to soft sakura pink, plus the original **Catppuccin Mocha**. A **one-click app** does all the work, and **VoiceMeeter Customizer** lets you design your own, with your colours and your pictures. ✨
 
+<div dir="rtl">
+
+### 🇸🇦 ثيمات فويس ميتر بالعربي
+
+**ثيمات فويس ميتر (Voicemeeter)** مجانية لـ **فويس ميتر بنانا، وبوتيتو، وستاندرد**: 12 ثيم جاهز، من الأحمر النيون لين الوردي الساكورا. **تطبيق بضغطة وحدة** يغيّر شكل وألوان الفويس ميتر بدون ما تلمس ملفاته الأصلية، و**مصمم ثيمات** تسوي فيه ثيمك الخاص بألوانك وصورك، وتشوفه على الفويس ميتر الحقيقي قبل ما تركّبه.
+
+**طريقة التركيب:**
+1. نزّل **[VoiceMeeterThemes.zip](https://github.com/br4a/BR4A-Voicemeeter-Themes/releases/latest/download/VoiceMeeterThemes.zip)** وفك الضغط (كليك يمين ← **Extract All**).
+2. شغّل **`VoiceMeeterThemes.exe`**.
+3. اختار الثيم واضغط **Apply**، وبعدها **Yes**. الفويس ميتر يعيد التشغيل بالثيم الجديد.
+
+**تبي تصمم ثيمك؟** افتح **[مصمم الثيمات (VoiceMeeter Customizer)](https://br4a.github.io/BR4A-Voicemeeter-Themes/customizer/)** في المتصفح، واختار ألوانك وصورك، ونزّل ثيمك جاهز.
+
+وإذا تبي ترجع الفويس ميتر زي ما كان، اضغط **Uninstall** في التطبيق.
+
+</div>
+
 ## ⚡ Install in one click
 
 1. Download **[VoiceMeeterThemes.zip](https://github.com/br4a/BR4A-Voicemeeter-Themes/releases/latest/download/VoiceMeeterThemes.zip)** and extract it (right-click > **Extract All**).
