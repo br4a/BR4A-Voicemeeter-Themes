@@ -25,12 +25,12 @@ using Microsoft.Win32;
 [assembly: System.Reflection.AssemblyProduct("BR4A Themes")]
 [assembly: System.Reflection.AssemblyCompany("br4a")]
 [assembly: System.Reflection.AssemblyCopyright("(c) 2026 br4a - MIT License")]
-[assembly: System.Reflection.AssemblyVersion("1.2.0.0")]
-[assembly: System.Reflection.AssemblyFileVersion("1.2.0.0")]
+[assembly: System.Reflection.AssemblyVersion("1.2.2.0")]
+[assembly: System.Reflection.AssemblyFileVersion("1.2.2.0")]
 
 static class App
 {
-    public const string Version = "1.2.0";
+    public const string Version = "1.2.2";
     public const string Repo = "br4a/BR4A-Voicemeeter-Themes";
     public const string RepoUrl = "https://github.com/br4a/BR4A-Voicemeeter-Themes";
     // these can be changed from announcements.json in the repository (no app update needed)
@@ -51,34 +51,17 @@ static class App
     [STAThread]
     static void Main()
     {
-        Application.EnableVisualStyles(); L.Load();
+        Application.EnableVisualStyles(); L.Load(); UI.LoadAccent();
         Application.SetCompatibleTextRenderingDefault(false);
         Application.ThreadException += (s, e) => Fail(e.Exception);
         AppDomain.CurrentDomain.UnhandledException += (s, e) => Fail(e.ExceptionObject as Exception);
         string[] a = Environment.GetCommandLineArgs();
-        if (a.Contains("--apply-other=on", StringComparer.OrdinalIgnoreCase) ||
-            a.Contains("--apply-other=off", StringComparer.OrdinalIgnoreCase))
-        {
-            bool state = a.Contains("--apply-other=on", StringComparer.OrdinalIgnoreCase);
-            try
-            {
-                string appSettings = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "VoiceMeeterThemes");
-                Directory.CreateDirectory(appSettings);
-                File.WriteAllText(Path.Combine(appSettings, "other_setting.txt"), state ? "on" : "off");
-                VmSkipPopup.ApplyState(state);
-            }
-            catch (Exception ex)
-            {
-                Log(ex);
-                Msg.Show("تعذر تطبيق الإعداد: " + ex.Message, "BR4A Themes", MessageBoxButtons.OK, MessageBoxIcon.Error);
-            }
-            return;
-        }
         SelectOnStart = Arg(a, "--select"); Installed = a.Contains("--installed"); Updated = a.Contains("--updated");
         string cleanup = Arg(a, "--cleanup"), here = AppDomain.CurrentDomain.BaseDirectory;
         if (Setup.IsInstalled(here))
         {
             try { File.Delete(Setup.Exe + ".old"); } catch { }
+            Setup.EnsureDesktopShortcut();   // keep the desktop shortcut forever
             if (cleanup != null) Setup.CleanupLater(cleanup);
             if (Installed || Updated) new Thread(() => { Thread.Sleep(2500); Setup.CleanDownloads(cleanup); }) { IsBackground = true }.Start();
         }
@@ -132,7 +115,7 @@ static class Setup
 {
     public static readonly string InstallDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs", "VoiceMeeterThemes");
     public static string Exe { get { return Path.Combine(InstallDir, "VoiceMeeterThemes.exe"); } }
-    public static string MyThemes { get { return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "Voicemeeter", "themes"); } }
+    public static string MyThemes { get { return Path.Combine(Documents(), "Voicemeeter", "themes"); } }
     static string Norm(string p) { return Path.GetFullPath(p).TrimEnd('\\'); }
     public static bool IsInstalled(string dir) { return string.Equals(Norm(dir), Norm(InstallDir), StringComparison.OrdinalIgnoreCase); }
     // an extracted VoiceMeeter Themes / Customizer download (never the source repository)
@@ -213,30 +196,50 @@ static class Setup
         }
         catch (Exception ex) { App.Log(ex); }
     }
+    static string DesktopLnk { get { return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), "BR4A Themes.lnk"); } }
     public static void Shortcuts()
     {
         foreach (string folder in new[] { Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), Environment.GetFolderPath(Environment.SpecialFolder.Programs) })
+            MakeShortcut(folder);
+    }
+    // keep the desktop shortcut forever: re-create it on every start if the user (or a cleanup tool) removed it
+    public static void EnsureDesktopShortcut()
+    {
+        try { if (!File.Exists(DesktopLnk)) MakeShortcut(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory)); } catch (Exception ex) { App.Log(ex); }
+    }
+    static void MakeShortcut(string folder)
+    {
+        try { File.Delete(Path.Combine(folder, "VoiceMeeter Themes.lnk")); } catch { }   // the old name
+        try
         {
-            try { File.Delete(Path.Combine(folder, "VoiceMeeter Themes.lnk")); } catch { }   // the old name
-            try
-            {
-                Type t = Type.GetTypeFromProgID("WScript.Shell"); object sh = Activator.CreateInstance(t);
-                object lnk = t.InvokeMember("CreateShortcut", System.Reflection.BindingFlags.InvokeMethod, null, sh, new object[] { Path.Combine(folder, "BR4A Themes.lnk") });
-                Type lt = lnk.GetType(); var set = System.Reflection.BindingFlags.SetProperty;
-                lt.InvokeMember("TargetPath", set, null, lnk, new object[] { Exe });
-                lt.InvokeMember("WorkingDirectory", set, null, lnk, new object[] { InstallDir });
-                lt.InvokeMember("IconLocation", set, null, lnk, new object[] { Exe + ",0" });
-                lt.InvokeMember("Description", set, null, lnk, new object[] { "BR4A Themes by br4a" });
-                lt.InvokeMember("Save", System.Reflection.BindingFlags.InvokeMethod, null, lnk, null);
-            }
-            catch (Exception ex) { App.Log(ex); }
+            Type t = Type.GetTypeFromProgID("WScript.Shell"); object sh = Activator.CreateInstance(t);
+            object lnk = t.InvokeMember("CreateShortcut", System.Reflection.BindingFlags.InvokeMethod, null, sh, new object[] { Path.Combine(folder, "BR4A Themes.lnk") });
+            Type lt = lnk.GetType(); var set = System.Reflection.BindingFlags.SetProperty;
+            lt.InvokeMember("TargetPath", set, null, lnk, new object[] { Exe });
+            lt.InvokeMember("WorkingDirectory", set, null, lnk, new object[] { InstallDir });
+            lt.InvokeMember("IconLocation", set, null, lnk, new object[] { Exe + ",0" });
+            lt.InvokeMember("Description", set, null, lnk, new object[] { "BR4A Themes by br4a" });
+            lt.InvokeMember("Save", System.Reflection.BindingFlags.InvokeMethod, null, lnk, null);
         }
+        catch (Exception ex) { App.Log(ex); }
     }
     [DllImport("shell32.dll")] static extern int SHGetKnownFolderPath([MarshalAs(UnmanagedType.LPStruct)] Guid id, uint flags, IntPtr token, out IntPtr path);
     static string Downloads()
     {
         IntPtr p; if (SHGetKnownFolderPath(new Guid("374DE290-123F-4565-9164-39C4925E467B"), 0, IntPtr.Zero, out p) != 0) return null;
         try { return Marshal.PtrToStringUni(p); } finally { Marshal.FreeCoTaskMem(p); }
+    }
+    // The exact Documents folder VoiceMeeter Chroma reads vmchroma.yaml from: Chroma uses SHGetKnownFolderPath(FOLDERID_Documents),
+    // so the app must use the same API - otherwise, when Documents is moved into OneDrive, the app writes one file and Chroma reads another.
+    public static string Documents()
+    {
+        IntPtr p;
+        if (SHGetKnownFolderPath(new Guid("FDD39AD0-238F-46AF-ADB4-6C85480369C7"), 0, IntPtr.Zero, out p) == 0)
+        {
+            try { string s = Marshal.PtrToStringUni(p); if (!string.IsNullOrEmpty(s)) return s; }
+            finally { Marshal.FreeCoTaskMem(p); }
+        }
+        return Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
     }
     // old copies in Downloads (zips and extracted folders of VoiceMeeter Themes, any version) go to the Recycle Bin
     public static void CleanDownloads(string keep)
@@ -346,7 +349,7 @@ static class Bridge
                 if (path == "/ping") { reply(200, "{\"app\":\"BR4A Themes\",\"version\":\"" + App.Version + "\"}"); return; }
                 if (path == "/focus") { if (OnFocus != null) OnFocus(); reply(200, "{}"); return; }
                 // VoiceMeeter Customizer "Open my theme": the list of your own themes, then the files of the one you pick
-                string mine = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "Voicemeeter", "themes");
+                string mine = Path.Combine(Setup.Documents(), "Voicemeeter", "themes");
                 if (path == "/themes")
                 {
                     var items = new List<string>();
@@ -397,6 +400,19 @@ static class UI
     public static readonly Color Bg = Color.FromArgb(15, 15, 19), Card = Color.FromArgb(27, 27, 33), CardHi = Color.FromArgb(36, 36, 44),
         Line = Color.FromArgb(56, 56, 68), Text = Color.FromArgb(236, 236, 242), Muted = Color.FromArgb(146, 146, 160),
         Red = Color.FromArgb(232, 70, 92), Blue = Color.FromArgb(118, 128, 240), Green = Color.FromArgb(70, 196, 140), Gold = Color.FromArgb(240, 190, 70);
+
+    // --- Appearance: the app's accent (brand) colour, picked by the user. Dark stays; only this colour changes. Red stays fixed for errors/caution. ---
+    public static readonly string[] AccentNames = { "Red", "Rose", "Blue", "Violet", "Purple", "Green", "Teal", "Gold", "Orange" };
+    public static readonly Color[] AccentColors = {
+        Color.FromArgb(232, 70, 92),   Color.FromArgb(240, 90, 150),  Color.FromArgb(96, 124, 246),
+        Color.FromArgb(140, 110, 244), Color.FromArgb(176, 92, 232),  Color.FromArgb(64, 198, 138),
+        Color.FromArgb(46, 196, 198),  Color.FromArgb(240, 186, 72),  Color.FromArgb(242, 138, 56) };
+    public static int AccentIndex;
+    public static Color Accent = Color.FromArgb(232, 70, 92);
+    static string AccentFile { get { return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "VoiceMeeterThemes", "accent.txt"); } }
+    public static void SetAccent(int i) { if (i < 0 || i >= AccentColors.Length) i = 0; AccentIndex = i; Accent = AccentColors[i]; }
+    public static void LoadAccent() { try { int i; if (File.Exists(AccentFile) && int.TryParse(File.ReadAllText(AccentFile).Trim(), out i)) SetAccent(i); } catch { } }
+    public static void SaveAccent() { try { Directory.CreateDirectory(Path.GetDirectoryName(AccentFile)); File.WriteAllText(AccentFile, AccentIndex.ToString()); } catch { } }
     public static Color Mix(Color a, Color b, float t)
     {
         t = Math.Max(0, Math.Min(1, t));
@@ -468,7 +484,7 @@ class Smooth : Control
 class RoundButton : Smooth
 {
     public override string Text { get { return base.Text; } set { base.Text = L.T(value); } }
-    public Color Fill = UI.Red, Ink = Color.White, Border = Color.Empty; public float Radius = 10; public string Sub;
+    public Color Fill = UI.Accent, Ink = Color.White, Border = Color.Empty; public float Radius = 10; public string Sub;
     protected override void OnEnabledChanged(EventArgs e) { base.OnEnabledChanged(e); Invalidate(); }
     protected override void OnTextChanged(EventArgs e) { base.OnTextChanged(e); Invalidate(); }
     protected override void OnPaint(PaintEventArgs e)
@@ -532,6 +548,11 @@ class LinkChip : Smooth
             using (var br = new SolidBrush(ic))
                 for (int k = -1; k <= 1; k++) g.FillEllipse(br, cx + k * (r * 0.5f) - 1.1f, cy - r * 0.1f - 1.1f, 2.2f, 2.2f);
         }
+        else if (Kind == "palette")   // a filled dot in the current accent colour
+        {
+            using (var br = new SolidBrush(UI.Accent)) g.FillEllipse(br, cx - r, cy - r, r * 2, r * 2);
+            using (var pen = new Pen(UI.Mix(UI.Accent, Color.White, 0.35f + hover * 0.25f), 1.4f)) g.DrawEllipse(pen, cx - r, cy - r, r * 2, r * 2);
+        }
         else
         {
             using (var pen = new Pen(UI.Mix(UI.Muted, UI.Text, hover), 1.6f)) g.DrawEllipse(pen, cx - r, cy - r, r * 2, r * 2);
@@ -541,6 +562,51 @@ class LinkChip : Smooth
                               TextFormatFlags.VerticalCenter | UI.Plain);
     }
     protected override void Dispose(bool d) { if (d) back.Dispose(); base.Dispose(d); }
+}
+
+// Appearance: a small popup to pick the app's accent colour, opened from the palette chip in the header
+class AccentPicker : Form
+{
+    readonly Action<int> pick;
+    const int Cell = 44, Pad = 14, TitleH = 30, Cols = 5, Dot = 15;
+    int hot = -1; readonly Rectangle[] cells;
+    public AccentPicker(Action<int> onPick)
+    {
+        pick = onPick;
+        FormBorderStyle = FormBorderStyle.None; StartPosition = FormStartPosition.Manual; ShowInTaskbar = false;
+        BackColor = UI.Card; DoubleBuffered = true; KeyPreview = true;
+        SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.UserPaint, true);
+        int n = UI.AccentColors.Length, rows = (n + Cols - 1) / Cols;
+        ClientSize = new Size(Pad * 2 + Cols * Cell, Pad + TitleH + rows * Cell + Pad);
+        cells = new Rectangle[n];
+        for (int i = 0; i < n; i++) cells[i] = new Rectangle(Pad + (i % Cols) * Cell, Pad + TitleH + (i / Cols) * Cell, Cell, Cell);
+    }
+    protected override CreateParams CreateParams { get { var cp = base.CreateParams; cp.ClassStyle |= 0x20000; return cp; } }   // CS_DROPSHADOW
+    protected override void OnDeactivate(EventArgs e) { base.OnDeactivate(e); Close(); }
+    protected override void OnKeyDown(KeyEventArgs e) { if (e.KeyCode == Keys.Escape) Close(); base.OnKeyDown(e); }
+    int HitTest(Point p)
+    {
+        for (int i = 0; i < cells.Length; i++)
+        { float dx = p.X - (cells[i].X + Cell / 2f), dy = p.Y - (cells[i].Y + Cell / 2f); if (dx * dx + dy * dy <= (Dot + 3) * (Dot + 3)) return i; }
+        return -1;
+    }
+    protected override void OnMouseMove(MouseEventArgs e) { int h = HitTest(e.Location); if (h != hot) { hot = h; Cursor = h >= 0 ? Cursors.Hand : Cursors.Default; Invalidate(); } base.OnMouseMove(e); }
+    protected override void OnMouseLeave(EventArgs e) { if (hot != -1) { hot = -1; Invalidate(); } base.OnMouseLeave(e); }
+    protected override void OnMouseDown(MouseEventArgs e) { int h = HitTest(e.Location); if (h >= 0) { var p = pick; Close(); if (p != null) p(h); } base.OnMouseDown(e); }
+    protected override void OnPaint(PaintEventArgs e)
+    {
+        var g = e.Graphics; g.SmoothingMode = SmoothingMode.AntiAlias; g.Clear(UI.Card);
+        using (var pen = new Pen(UI.Line, 1f)) g.DrawRectangle(pen, 0, 0, Width - 1, Height - 1);
+        using (var f = new Font("Segoe UI Semibold", 10f))
+            TextRenderer.DrawText(g, L.T("App colour"), f, new Rectangle(Pad, 8, Width - Pad * 2, TitleH - 6), UI.Text, TextFormatFlags.VerticalCenter | UI.Plain);
+        for (int i = 0; i < UI.AccentColors.Length; i++)
+        {
+            var c = cells[i]; float cx = c.X + Cell / 2f, cy = c.Y + Cell / 2f;
+            if (i == hot) using (var br = new SolidBrush(UI.CardHi)) using (var p = UI.Round(new RectangleF(c.X + 2, c.Y + 2, Cell - 4, Cell - 4), 9)) g.FillPath(br, p);
+            using (var br = new SolidBrush(UI.AccentColors[i])) g.FillEllipse(br, cx - Dot, cy - Dot, Dot * 2, Dot * 2);
+            if (i == UI.AccentIndex) using (var pen = new Pen(Color.White, 2.2f)) g.DrawEllipse(pen, cx - Dot - 3, cy - Dot - 3, (Dot + 3) * 2, (Dot + 3) * 2);
+        }
+    }
 }
 
 // scrolling ticker in the Community header next to the language button
@@ -722,7 +788,7 @@ class ShareDisclaimerDialog : Form
             Text = ar ? "موافق" : "Agree",
             Location = new Point(382, 202),
             Size = new Size(114, 40),
-            Fill = UI.Red,
+            Fill = UI.Accent,
             Ink = Color.White,
             Font = new Font("Segoe UI Semibold", 9.8f)
         };
@@ -787,7 +853,7 @@ class Tabs : Smooth
         var g = e.Graphics; g.SmoothingMode = SmoothingMode.AntiAlias; g.Clear(Parent.BackColor);
         using (var p = UI.Round(new RectangleF(0.5f, 0.5f, Width - 1.5f, Height - 1.5f), 10)) using (var br = new SolidBrush(UI.Card)) g.FillPath(br, p);
         float w = (Width - 8) / (float)Items.Length; var hl = new RectangleF(4 + pos * w, 4, w, Height - 9);
-        using (var p = UI.Round(hl, 8)) { using (var br = new SolidBrush(UI.CardHi)) g.FillPath(br, p); using (var pen = new Pen(UI.Alpha(UI.Red, 150), 1.2f)) g.DrawPath(pen, p); }
+        using (var p = UI.Round(hl, 8)) { using (var br = new SolidBrush(UI.CardHi)) g.FillPath(br, p); using (var pen = new Pen(UI.Alpha(UI.Accent, 150), 1.2f)) g.DrawPath(pen, p); }
         for (int i = 0; i < Items.Length; i++)
             TextRenderer.DrawText(g, L.T(Items[i]), Font, new Rectangle((int)(4 + i * w), 0, (int)w, Height), UI.Mix(UI.Muted, UI.Text, 1 - Math.Abs(pos - i)),
                                   TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | UI.Plain);
@@ -798,7 +864,7 @@ class Tabs : Smooth
 // a theme card (picture + name) or an action card (icon + title + text)
 class Tile : Smooth
 {
-    public string Key, Title, Note, IconKind; public Image Pic; public Color Tint = UI.Red; public bool Action, Selected;
+    public string Key, Title, Note, IconKind; public Image Pic; public Color Tint = UI.Accent; public bool Action, Selected;
     float sel; readonly System.Windows.Forms.Timer selAnim = new System.Windows.Forms.Timer { Interval = 15 };
     public Tile()
     {
@@ -811,7 +877,7 @@ class Tile : Smooth
         var g = e.Graphics; g.SmoothingMode = SmoothingMode.AntiAlias; g.InterpolationMode = InterpolationMode.HighQualityBicubic;
         g.Clear(Parent != null ? Parent.BackColor : UI.Bg);
         var r = new RectangleF(5, 5, Width - 11, Height - 11);
-        if (sel > 0) UI.Glow(g, new RectangleF(-30, -24, Width + 60, Height + 48), UI.Red, (int)(55 * sel));
+        if (sel > 0) UI.Glow(g, new RectangleF(-30, -24, Width + 60, Height + 48), UI.Accent, (int)(55 * sel));
         using (var p = UI.Round(r, 12))
         {
             using (var br = new SolidBrush(UI.Mix(UI.Card, UI.CardHi, Math.Max(hover, sel)))) g.FillPath(br, p);
@@ -831,7 +897,9 @@ class Tile : Smooth
                     using (var ip = UI.Round(ir, 9)) g.SetClip(ip);
                     g.DrawImage(Pic, ir); g.Restore(st);
                 }
-                using (var f = new Font("Segoe UI Semibold", 11f)) TextRenderer.DrawText(g, Title, f, new Rectangle(14, 184, Width - 28, 24), UI.Text, UI.Plain);
+                int titleW = Width - 28;   // leave room for the "on now" badge so a long name never runs under it or off the card
+                if (!string.IsNullOrEmpty(Note)) using (var nf = new Font("Segoe UI Semibold", 8.5f)) titleW = Width - 30 - TextRenderer.MeasureText(L.T(Note), nf).Width - 22;
+                using (var f = new Font("Segoe UI Semibold", 11f)) TextRenderer.DrawText(g, Title, f, new Rectangle(14, 184, Math.Max(24, titleW), 24), UI.Text, TextFormatFlags.EndEllipsis | UI.Plain);
                 if (!string.IsNullOrEmpty(Note))
                 {
                     using (var f = new Font("Segoe UI Semibold", 8.5f))
@@ -841,7 +909,7 @@ class Tile : Smooth
                         TextRenderer.DrawText(g, note, f, Rectangle.Round(nr), UI.Mix(UI.Green, Color.White, 0.35f), TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | UI.Plain);
                     }
                 }
-                using (var pen = new Pen(UI.Mix(UI.Alpha(UI.Line, 0), UI.Red, sel), 2f)) g.DrawPath(pen, p);
+                using (var pen = new Pen(UI.Mix(UI.Alpha(UI.Line, 0), UI.Accent, sel), 2f)) g.DrawPath(pen, p);
             }
         }
     }
@@ -908,7 +976,7 @@ partial class MainForm : Form
         updateZip = App.RepoUrl + "/releases/latest/download/VoiceMeeterThemes.zip"; StartUpdate();
     }
     string dlLabel = "Downloading the update... ";
-    readonly string docs = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
+    readonly string docs = Setup.Documents();
     string VmDocs { get { return Path.Combine(docs, "Voicemeeter"); } }
     string MyThemes { get { return Path.Combine(VmDocs, "themes"); } }
     string Settings { get { return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "VoiceMeeterThemes"); } }
@@ -929,16 +997,31 @@ partial class MainForm : Form
         if (bar.Visible || vmBusy || communityLoading && !onCommunity || !newsBtn.Enabled) return;   // wait until the running work is done
         App.StartTab = tabs.Selected; App.StartAt = Location; L.Set(!L.Ar); Again = true; Close();
     }
-    Caution caution; LinkChip discordChip, githubChip, languageChip, feedbackChip; Label head; readonly ToolTip tips = new ToolTip();
+    // Appearance: open the colour picker; choosing one saves it and rebuilds the window with the new accent everywhere
+    void OpenAppearance()
+    {
+        if (bar.Visible || vmBusy) return;
+        var picker = new AccentPicker(i =>
+        {
+            if (i == UI.AccentIndex) return;
+            UI.SetAccent(i); UI.SaveAccent();
+            App.StartTab = tabs.Selected; App.StartAt = Location; Again = true; Close();
+        });
+        var pt = appearanceChip.PointToScreen(new Point(0, appearanceChip.Height + 6));
+        var scr = Screen.FromControl(this).WorkingArea;
+        pt.X = Math.Min(pt.X, scr.Right - picker.Width - 8); pt.Y = Math.Min(pt.Y, scr.Bottom - picker.Height - 8);
+        picker.Location = pt; picker.Show(this);
+    }
+    Caution caution; LinkChip discordChip, githubChip, languageChip, feedbackChip, appearanceChip; Label head; readonly ToolTip tips = new ToolTip();
     // title + the chips after it, sized to their text; places the scrolling marquee beside the language button when active
     void LayoutHeader()
     {
         bool newsOn = news != null && news.Visible;
         int x = 22 + head.PreferredWidth + 14;
-        foreach (var chip in new[] { githubChip, discordChip, languageChip, feedbackChip })
+        foreach (var chip in new[] { githubChip, discordChip, languageChip, feedbackChip, appearanceChip })
         {
             if (chip == null) continue;
-            if (chip == feedbackChip && newsOn) { chip.Visible = false; continue; }   // the news banner needs the room
+            if ((chip == feedbackChip || chip == appearanceChip) && newsOn) { chip.Visible = false; continue; }   // the news banner needs the room
             chip.Visible = true;
             chip.Width = chip.Height + 14 + TextRenderer.MeasureText(chip.Label, chip.Font).Width; chip.Left = x; x += chip.Width + 8; chip.Invalidate();
         }
@@ -979,11 +1062,14 @@ partial class MainForm : Form
         discordChip = dc; githubChip = gh;
         languageChip = new LinkChip { Kind = "language", Label = L.Ar ? "English" : "\u0627\u0644\u0639\u0631\u0628\u064A\u0629", Location = new Point(460, 19), Size = new Size(90, 26), Font = new Font("Segoe UI Semibold", 9.5f) };
         languageChip.Click += (s, e) => SwitchLanguage(); tips.SetToolTip(languageChip, L.Ar ? "Switch to English" : "\u0627\u0644\u062A\u062D\u0648\u064A\u0644 \u0625\u0644\u0649 \u0627\u0644\u0639\u0631\u0628\u064A\u0629");
-        feedbackChip = new LinkChip { Kind = "issue", Label = L.Ar ? "\u062A\u0648\u0627\u0635\u0644 / \u0627\u0642\u062A\u0631\u0627\u062D" : "Contact / Idea", Location = new Point(556, 19), Size = new Size(120, 26), Font = new Font("Segoe UI Semibold", 9.5f) };
+        feedbackChip = new LinkChip { Kind = "issue", Label = L.Ar ? "\u062A\u0648\u0627\u0635\u0644" : "Contact", Location = new Point(556, 19), Size = new Size(100, 26), Font = new Font("Segoe UI Semibold", 9.5f) };
         feedbackChip.Click += (s, e) => App.Open(App.IssuesUrl);
         tips.SetToolTip(feedbackChip, L.Ar ? "\u0639\u0646\u062F\u0643 \u0645\u0644\u0627\u062D\u0638\u0629 \u0623\u0648 \u0627\u0642\u062A\u0631\u0627\u062D \u0623\u0648 \u062A\u0628\u064A \u062A\u062A\u0648\u0627\u0635\u0644\u061F \u0627\u0641\u062A\u062D issue \u0641\u064A GitHub" : "Feedback, a suggestion, or want to reach out? Open a GitHub issue");
+        appearanceChip = new LinkChip { Kind = "palette", Label = "", Location = new Point(680, 19), Size = new Size(30, 26) };
+        appearanceChip.Click += (s, e) => OpenAppearance();
+        tips.SetToolTip(appearanceChip, L.Ar ? "\u0644\u0648\u0646 \u0627\u0644\u0628\u0631\u0646\u0627\u0645\u062C" : "App colour");
         communityMarquee = new MarqueeBanner { Visible = false };
-        Controls.AddRange(new Control[] { gh, dc, languageChip, feedbackChip, communityMarquee });
+        Controls.AddRange(new Control[] { gh, dc, languageChip, feedbackChip, appearanceChip, communityMarquee });
         tabs = new Tabs { Location = new Point(24, 56), Size = new Size(608, 34), Font = new Font("Segoe UI Semibold", 10f) };
         tabs.Changed += i => { if (i == 3) ShowSettings(); else if (i == 2) ShowCommunity(); else ShowTab(i == 1); }; Controls.Add(tabs);
         sub = new TLabel { ForeColor = UI.Muted, AutoSize = true, Location = new Point(648, 64), Font = new Font("Segoe UI", 9.5f) };
@@ -1003,7 +1089,7 @@ partial class MainForm : Form
         news.Controls.AddRange(new Control[] { newsText, newsBtn, newsClose }); Controls.Add(news); news.BringToFront();
 
         bar = new Panel { Location = new Point(24, 608), Size = new Size(968, 4), BackColor = Color.FromArgb(38, 38, 46), Visible = false };
-        fill = new Panel { Location = new Point(0, 0), Size = new Size(0, 4), BackColor = UI.Red }; bar.Controls.Add(fill); Controls.Add(bar);
+        fill = new Panel { Location = new Point(0, 0), Size = new Size(0, 4), BackColor = UI.Accent }; bar.Controls.Add(fill); Controls.Add(bar);
         status = new TLabel { Location = new Point(24, 620), Size = new Size(330, 44), ForeColor = UI.Muted, Font = new Font("Segoe UI", 9.5f), UseMnemonic = false,
                              Text = "Voicemeeter restarts for a few seconds when you apply a theme." };
         Controls.Add(status);
@@ -1013,7 +1099,7 @@ partial class MainForm : Form
         btnShare.Click += (s, e) => Share(selected);
         btnRestore = new RoundButton { Text = "Uninstall", Location = new Point(594, 620), Size = new Size(220, 44), Fill = UI.Bg, Border = UI.Line, Ink = Color.FromArgb(200, 200, 208) };
         btnRestore.Click += (s, e) => Uninstall();
-        btnApply = new RoundButton { Text = "Pick a theme", Location = new Point(826, 620), Size = new Size(166, 44), Fill = UI.Red, Font = new Font("Segoe UI Semibold", 10.5f), Enabled = false };
+        btnApply = new RoundButton { Text = "Pick a theme", Location = new Point(826, 620), Size = new Size(166, 44), Fill = UI.Accent, Font = new Font("Segoe UI Semibold", 10.5f), Enabled = false };
         btnApply.Click += (s, e) => Apply();
         Controls.AddRange(new Control[] { btnShare, btnRestore, btnApply });
         BuildSettings();
@@ -1144,14 +1230,14 @@ partial class MainForm : Form
         flow.Controls.Clear(); cards.Clear(); flow.Reset();
         if (mine)
         {
-            flow.Controls.Add(ActionTile("plus", "Design a theme", "Make your own in VoiceMeeter Customizer", UI.Red, () => App.Open(App.CustomizerUrl)));
+            flow.Controls.Add(ActionTile("plus", "Design a theme", "Make your own in VoiceMeeter Customizer", UI.Accent, () => App.Open(App.CustomizerUrl)));
             flow.Controls.Add(ActionTile("plus", "Add theme", "Pick a theme .zip, or drop it on this window", UI.Blue, AddThemeDialog));
             flow.Controls.Add(ActionTile("heart", "Community themes", "Themes shared by other people", UI.Green, () => { tabs.Select(2, true); ShowCommunity(); }));
         }
         var shown = catalog.Where(t => t.Mine == mine).ToList();
         foreach (var t in shown) flow.Controls.Add(ThemeTile(t));
         if (!mine && shown.Count == 0)
-            flow.Controls.Add(ActionTile("down", "Get the ready themes", "Click to download them", UI.Red, RepairNow));
+            flow.Controls.Add(ActionTile("down", "Get the ready themes", "Click to download them", UI.Accent, RepairNow));
         flow.ResumeLayout();
         if (selected != null && cards.ContainsKey(selected)) Pick(selected); else { selected = null; UpdateButtons(); }
     }
@@ -1161,7 +1247,36 @@ partial class MainForm : Form
         string th = ThumbFor(t); if (th != null) tile.Pic = CardPicture(th);
         tile.Click += (s, e) => Pick(t.Name); tile.DoubleClick += (s, e) => { Pick(t.Name); Apply(); };
         tile.DragEnter += OnDragEnter; tile.DragDrop += OnDragDrop;
+        if (t.Mine)   // your own theme: right-click > Delete, to take it out of My themes
+        {
+            string nm = t.Name;
+            var menu = new ContextMenuStrip();
+            menu.Items.Add(L.T("Delete theme"), null, (s, e) => DeleteMyTheme(nm));
+            menu.Opening += (s, e) => Pick(nm);
+            tile.ContextMenuStrip = menu;
+        }
         cards[t.Name] = tile; return tile;
+    }
+    // delete one of your own themes (My themes). The folder goes to the Recycle Bin; the theme files are never touched elsewhere.
+    void DeleteMyTheme(string name)
+    {
+        ThemeInfo t = catalog.FirstOrDefault(x => x.Name == name);
+        if (t == null || !t.Mine) return;
+        string nice = App.Title(name);
+        string warn = name == current
+            ? L.T("\"" + nice + "\" is the theme you are using now.\n\nDelete it from My themes? VoiceMeeter keeps its current look until you apply another theme.")
+            : L.T("Delete \"" + nice + "\" from My themes?\n\nIt goes to the Recycle Bin, so you can still get it back from there.");
+        if (Msg.Show(warn, L.T("Delete theme"), MessageBoxButtons.YesNo, MessageBoxIcon.Warning) != DialogResult.Yes) return;
+        try
+        {
+            string dir = Path.Combine(MyThemes, name);
+            if (Directory.Exists(dir))
+                Microsoft.VisualBasic.FileIO.FileSystem.DeleteDirectory(dir, Microsoft.VisualBasic.FileIO.UIOption.OnlyErrorDialogs, Microsoft.VisualBasic.FileIO.RecycleOption.SendToRecycleBin);
+            if (selected == name) selected = null;
+            LoadCatalog(); ShowTab(true);
+            Say(L.T("Deleted \"" + nice + "\"."), UI.Green);
+        }
+        catch (Exception ex) { App.Log(ex); Say(L.T("Could not delete it: ") + ex.Message, UI.Red); }
     }
     Tile ActionTile(string icon, string title, string note, Color col, Action onClick)
     {

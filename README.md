@@ -10,11 +10,19 @@
   <img src="screenshots/badges/windows.svg" alt="Windows 10 and 11">
   <img src="screenshots/badges/free.svg" alt="Free, MIT license">
   <a href="#-community-themes"><img src="screenshots/badges/community.svg" alt="Community themes"></a>
+  <a href="#-skip-the-registration-popup"><img src="screenshots/badges/popup.svg" alt="Skip the registration popup"></a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/br4a/BR4A-Voicemeeter-Themes/releases"><img src="https://img.shields.io/github/downloads/br4a/BR4A-Voicemeeter-Themes/total?style=for-the-badge&label=TOTAL%20DOWNLOADS&labelColor=1c1c26&color=ff8a4d" alt="Total downloads across all versions"></a>
 </p>
 
 <h3 align="center">Tired of the same old blue mixer? 💙 ➜ 🔥<br>Give your Voicemeeter some personality.</h3>
 
 **12 hand-tuned themes** for **Voicemeeter Standard**, **Banana** and **Potato**, from neon red to soft sakura pink, plus the original **Catppuccin Mocha**. A **one-click app** does all the work, and **VoiceMeeter Customizer** lets you design your own, with your colours and your pictures. ✨
+
+> [!TIP]
+> <a id="-skip-the-registration-popup"></a>**Skip the registration popup:** the app can remove Voicemeeter's "please register" popup for you, so it never shows up again. Turn it on from **VoiceMeeter Settings → Other setting** inside the app. A backup is kept, and turning it off restores the original. It needs to run as administrator, and your antivirus may warn you — that is normal for this kind of patch, and it is safe.
 
 <div dir="rtl">
 
@@ -28,6 +36,8 @@
 3. اختار الثيم واضغط **Apply**، وبعدها **Yes**. الفويس ميتر يعيد التشغيل بالثيم الجديد.
 
 **تبي تصمم ثيمك؟** افتح **[مصمم الثيمات (VoiceMeeter Customizer)](https://br4a.github.io/BR4A-Voicemeeter-Themes/customizer/)** في المتصفح، واختار ألوانك وصورك، ونزّل ثيمك جاهز.
+
+**تخطّي نافذة التسجيل:** التطبيق يقدر يشيل نافذة "التسجيل" المزعجة في الفويس ميتر عنك، فما تطلع لك مرة ثانية. فعّلها من **VoiceMeeter Settings ← Other setting** داخل التطبيق. تنحفظ نسخة أصلية، وإيقافها يرجّع الأصل. تحتاج تشغيل كمسؤول، وقد ينبّهك مضاد الفيروسات — وهذا طبيعي لأي باتش وآمن.
 
 وإذا تبي ترجع الفويس ميتر زي ما كان، اضغط **Uninstall** في التطبيق.
 
@@ -64,6 +74,7 @@ Your original Voicemeeter files and settings are never changed, and **Uninstall*
 - **My themes:** every theme you made or added. **Design a theme** opens VoiceMeeter Customizer, **Add theme** takes a theme `.zip` (or drop it on the window).
 - **Community:** themes other people shared. Click one to add it to My themes.
 - **Share my theme:** puts your theme in the Community in one click, for everyone right away.
+- **VoiceMeeter Settings:** change the window size, text quality, mouse-wheel step and app names, pick the **app's accent colour**, and under **Other setting** turn on **Skip the registration popup** to remove Voicemeeter's "please register" window.
 - **Updates and news:** the app tells you when a new version is out, and updates itself.
 
 ## 🛠️ Make your own theme

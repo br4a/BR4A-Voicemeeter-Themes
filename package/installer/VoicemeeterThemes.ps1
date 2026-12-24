@@ -22,7 +22,7 @@ param(
     [switch]$Elevated
 )
 $ErrorActionPreference = 'Stop'
-$AppVersion  = '1.2.0'                                     # bump this with every release (tag v<AppVersion>)
+$AppVersion  = '1.2.2'                                     # bump this with every release (tag v<AppVersion>)
 $ReleaseRepo = 'br4a/BR4A-Voicemeeter-Themes'
 $LogFile = Join-Path $env:TEMP 'VoicemeeterThemes_log.txt'
 trap {
@@ -33,7 +33,21 @@ trap {
     exit 1
 }
 $Root = Split-Path -Parent $PSScriptRoot                     # package root (contains themes\, vendor\vmchroma\)
-if (-not $DocumentsPath) { $DocumentsPath = [Environment]::GetFolderPath('MyDocuments') }   # resolved BEFORE elevating
+if (-not $DocumentsPath) {
+    # Use the SAME folder VoiceMeeter Chroma reads from: SHGetKnownFolderPath(FOLDERID_Documents).
+    # [Environment]::GetFolderPath('MyDocuments') can differ from it when Documents is moved into OneDrive.
+    try {
+        if (-not ([System.Management.Automation.PSTypeName]'VmtKf').Type) {
+            Add-Type -Namespace '' -Name 'VmtKf' -MemberDefinition '[DllImport("shell32.dll")] public static extern int SHGetKnownFolderPath([MarshalAs(UnmanagedType.LPStruct)] System.Guid id, uint flags, System.IntPtr token, out System.IntPtr path);' -ErrorAction Stop
+        }
+        [IntPtr]$p = [IntPtr]::Zero
+        if ([VmtKf]::SHGetKnownFolderPath([Guid]'FDD39AD0-238F-46AF-ADB4-6C85480369C7', 0, [IntPtr]::Zero, [ref]$p) -eq 0) {
+            $DocumentsPath = [Runtime.InteropServices.Marshal]::PtrToStringUni($p)
+            [Runtime.InteropServices.Marshal]::FreeCoTaskMem($p)
+        }
+    } catch {}
+    if (-not $DocumentsPath) { $DocumentsPath = [Environment]::GetFolderPath('MyDocuments') }
+}   # resolved BEFORE elevating
 $TargetDir = if ($VoicemeeterDir) { $VoicemeeterDir } else { 'C:\Program Files (x86)\VB\Voicemeeter' }
 
 # ---------- elevation: only needed when the Voicemeeter folder is not writable (Program Files) ----------

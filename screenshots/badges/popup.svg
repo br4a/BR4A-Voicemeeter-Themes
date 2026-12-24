@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="157.69" height="54" viewBox="0 0 157.69 54">
+<defs>
+<linearGradient id="b" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff8a4d"/><stop offset="1" stop-color="#ff8a4d" stop-opacity="0.35"/></linearGradient>
+<linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c1c26"/><stop offset="1" stop-color="#0e0e14"/></linearGradient>
+<linearGradient id="s" x1="0" y1="0" x2="1" y2="0" gradientUnits="userSpaceOnUse">
+<stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="0.5" stop-color="#fff" stop-opacity="0.22"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<filter id="g" x="-30%" y="-60%" width="160%" height="220%"><feGaussianBlur stdDeviation="4"/></filter>
+<clipPath id="c"><rect x="10" y="10" width="137.69" height="34" rx="17.0"/></clipPath>
+</defs>
+<rect x="10" y="10" width="137.69" height="34" rx="17.0" fill="none" stroke="#ff8a4d" stroke-width="2" opacity="0.55" filter="url(#g)"/>
+<rect x="10" y="10" width="137.69" height="34" rx="17.0" fill="url(#bg)"/>
+<rect x="78.13" y="10" width="69.56" height="34" fill="#ff8a4d" opacity="0.12" clip-path="url(#c)"/>
+<g clip-path="url(#c)"><rect x="-60" y="10" width="60" height="34" fill="url(#s)" transform="skewX(-20)">
+<animate attributeName="x" values="-80;209.69;209.69" keyTimes="0;0.35;1" dur="4s" begin="0.8s" repeatCount="indefinite"/></rect></g>
+<rect x="10.75" y="10.75" width="136.19" height="32.5" rx="16.25" fill="none" stroke="url(#b)" stroke-width="1.5"/>
+<line x1="78.13" y1="19" x2="78.13" y2="35" stroke="#ff8a4d" stroke-opacity="0.35"/>
+<g font-family="Segoe UI, -apple-system, Helvetica, Arial, sans-serif" dominant-baseline="central">
+<text x="26" y="28.0" font-size="12" letter-spacing="1" fill="#a9a9b8">POPUP</text>
+<text x="87.13" y="28.0" font-size="13" font-weight="700" letter-spacing="0.6" fill="#ff8a4d">SKIP IT</text>
+</g></svg>

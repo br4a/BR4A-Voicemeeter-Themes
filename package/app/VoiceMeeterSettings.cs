@@ -236,218 +236,97 @@ static class Vm
     }
 }
 
-// ---------- converted C++ logic: discover, process, backup, patch ----------
+
+// ---------- Other setting: remove VoiceMeeter's registration popup by patching its program file ----------
+// This edits the themed VoiceMeeter Potato exe on disk (a backup is kept; turning it off restores the original).
+// It is a patch, so antivirus may flag it - that is expected and it is safe. It needs the app to run as administrator.
+// Only Potato 3.1.3.0 is patched; any other version is left untouched. The patch stays, so the choice is remembered.
 static class VmSkipPopup
 {
     const string TargetVersion = "3.1.3.0";
-    const string DialogClass = "#32770";
-    const string DialogTitle = "About / Registration info...";
-    const int SW_HIDE = 0;
-    const uint WM_CLOSE = 0x0010;
 
-    struct PatchSite
-    {
-        public uint Rva;
-        public byte[] Bytes;
-        public PatchSite(uint rva, byte[] bytes) { Rva = rva; Bytes = bytes; }
-    }
-
+    struct PatchSite { public uint Rva; public byte[] Bytes; public PatchSite(uint r, byte[] b) { Rva = r; Bytes = b; } }
     static readonly byte[] Nop2 = { 0x90, 0x90 };
     static readonly byte[] Nop6 = { 0x90, 0x90, 0x90, 0x90, 0x90, 0x90 };
     static readonly byte[] MovEax1 = { 0xB8, 0x01, 0x00, 0x00, 0x00 };
+    static readonly PatchSite[] Sites64 = { new PatchSite(0x229CC, Nop2), new PatchSite(0x229D1, Nop2), new PatchSite(0x229E0, MovEax1), new PatchSite(0x229EC, Nop2) };
+    static readonly PatchSite[] Sites32 = { new PatchSite(0x2713E, Nop6), new PatchSite(0x27147, Nop6), new PatchSite(0x27165, Nop2), new PatchSite(0x27173, Nop2) };
 
-    // Potato 3.1.3.0 sites
-    static readonly PatchSite[] Sites64 =
+    static string Ver(string exe) { var fi = FileVersionInfo.GetVersionInfo(exe); return fi.FileMajorPart + "." + fi.FileMinorPart + "." + fi.FileBuildPart + "." + fi.FilePrivatePart; }
+    static PatchSite[] SitesFor(string exe) { return exe.IndexOf("x64", StringComparison.OrdinalIgnoreCase) >= 0 ? Sites64 : Sites32; }
+
+    // the installed themed Potato exe that actually runs (the one with the theme on it)
+    public static string TargetExe(string vmDir)
     {
-        new PatchSite(0x229CC, Nop2),
-        new PatchSite(0x229D1, Nop2),
-        new PatchSite(0x229E0, MovEax1),
-        new PatchSite(0x229EC, Nop2),
-    };
-
-    static readonly PatchSite[] Sites32 =
-    {
-        new PatchSite(0x2713E, Nop6),
-        new PatchSite(0x27147, Nop6),
-        new PatchSite(0x27165, Nop2),
-        new PatchSite(0x27173, Nop2),
-    };
-
-    [StructLayout(LayoutKind.Sequential)]
-    struct STARTUPINFO
-    {
-        public int cb;
-        public string lpReserved;
-        public string lpDesktop;
-        public string lpTitle;
-        public int dwX, dwY, dwXSize, dwYSize;
-        public int dwXCountChars, dwYCountChars, dwFillAttribute;
-        public int dwFlags;
-        public short wShowWindow;
-        public short cbReserved2;
-        public IntPtr lpReserved2;
-        public IntPtr hStdInput, hStdOutput, hStdError;
-    }
-
-    [StructLayout(LayoutKind.Sequential)]
-    struct PROCESS_INFORMATION
-    {
-        public IntPtr hProcess, hThread;
-        public int dwProcessId, dwThreadId;
-    }
-
-    [StructLayout(LayoutKind.Sequential)]
-    struct PROCESS_BASIC_INFORMATION
-    {
-        public IntPtr Reserved1;
-        public IntPtr PebBaseAddress;
-        public IntPtr Reserved2_0;
-        public IntPtr Reserved2_1;
-        public IntPtr UniqueProcessId;
-        public IntPtr InheritedFromUniqueProcessId;
-    }
-
-    const uint CREATE_SUSPENDED = 0x00000004;
-    const uint PROCESS_ALL_ACCESS = 0x001F0FFF;
-    const uint PAGE_EXECUTE_READWRITE = 0x40;
-
-    [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
-    static extern bool CreateProcess(
-        string lpApplicationName, string lpCommandLine, IntPtr lpProcessAttributes,
-        IntPtr lpThreadAttributes, bool bInheritHandles, uint dwCreationFlags,
-        IntPtr lpEnvironment, string lpCurrentDirectory, ref STARTUPINFO lpStartupInfo,
-        out PROCESS_INFORMATION lpProcessInformation);
-
-    [DllImport("kernel32.dll", SetLastError = true)]
-    static extern IntPtr OpenProcess(uint dwDesiredAccess, bool bInheritHandle, int dwProcessId);
-
-    [DllImport("kernel32.dll", SetLastError = true)]
-    static extern bool VirtualProtectEx(IntPtr hProcess, IntPtr lpAddress, UIntPtr dwSize, uint flNewProtect, out uint lpflOldProtect);
-
-    [DllImport("kernel32.dll", SetLastError = true)]
-    static extern bool WriteProcessMemory(IntPtr hProcess, IntPtr lpBaseAddress, byte[] lpBuffer, int nSize, out IntPtr lpNumberOfBytesWritten);
-
-    [DllImport("kernel32.dll", SetLastError = true)]
-    static extern bool ReadProcessMemory(IntPtr hProcess, IntPtr lpBaseAddress, out ulong lpBuffer, int dwSize, out IntPtr lpNumberOfBytesRead);
-
-    [DllImport("kernel32.dll", SetLastError = true)]
-    static extern uint ResumeThread(IntPtr hThread);
-
-    [DllImport("kernel32.dll", SetLastError = true)]
-    static extern bool TerminateProcess(IntPtr hProcess, uint uExitCode);
-
-    [DllImport("kernel32.dll", SetLastError = true)]
-    static extern bool CloseHandle(IntPtr hObject);
-
-    [DllImport("user32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
-    static extern IntPtr FindWindow(string lpClassName, string lpWindowName);
-
-    [DllImport("user32.dll", SetLastError = true)]
-    static extern bool ShowWindow(IntPtr hWnd, int nCmdShow);
-
-    [DllImport("user32.dll", SetLastError = true)]
-    static extern bool PostMessage(IntPtr hWnd, uint Msg, IntPtr wParam, IntPtr lParam);
-
-    [DllImport("user32.dll")]
-    static extern bool IsWindowVisible(IntPtr hWnd);
-
-    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
-    static extern int GetClassName(IntPtr hWnd, StringBuilder lpClassName, int nMaxCount);
-
-    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
-    static extern int GetWindowText(IntPtr hWnd, StringBuilder lpString, int nMaxCount);
-
-    delegate bool EnumWindowsProc(IntPtr hWnd, IntPtr lParam);
-
-    [DllImport("user32.dll")]
-    static extern bool EnumWindows(EnumWindowsProc lpEnumFunc, IntPtr lParam);
-
-    [DllImport("user32.dll")]
-    static extern uint GetWindowThreadProcessId(IntPtr hWnd, out uint lpdwProcessId);
-
-    [DllImport("ntdll.dll")]
-    static extern int NtQueryInformationProcess(
-        IntPtr processHandle, int processInformationClass, ref PROCESS_BASIC_INFORMATION processInformation,
-        int processInformationLength, out int returnLength);
-
-    public static bool IsElevated()
-    {
-        using (var id = WindowsIdentity.GetCurrent())
+        if (string.IsNullOrEmpty(vmDir)) return null;
+        foreach (string n in new[] { "voicemeeter8x64_vmchroma.exe", "voicemeeter8_vmchroma.exe", "voicemeeter8x64.exe", "voicemeeter8.exe" })
         {
-            var p = new WindowsPrincipal(id);
-            return p.IsInRole(WindowsBuiltInRole.Administrator);
+            string full = Path.Combine(vmDir, n); if (File.Exists(full)) return Vm.Themed(full);
         }
+        return null;
     }
-
-    public static List<string> FindInstalls()
-    {
-        var result = new List<string>();
-        string[] orderedRelPaths =
-        {
-            @"Program Files (x86)\VB\Voicemeeter\voicemeeter8x64_vmchroma.exe",
-            @"Program Files\VB\Voicemeeter\voicemeeter8x64_vmchroma.exe",
-            @"Program Files (x86)\VB\Voicemeeter\voicemeeter8_vmchroma.exe",
-            @"Program Files\VB\Voicemeeter\voicemeeter8_vmchroma.exe",
-            @"Program Files (x86)\VB\Voicemeeter\voicemeeter8x64.exe",
-            @"Program Files\VB\Voicemeeter\voicemeeter8x64.exe",
-            @"Program Files (x86)\VB\Voicemeeter\voicemeeter8.exe",
-            @"Program Files\VB\Voicemeeter\voicemeeter8.exe",
-        };
-
-        foreach (var drive in DriveInfo.GetDrives())
-        {
-            if (drive.DriveType != DriveType.Fixed || !drive.IsReady) continue;
-            foreach (var rel in orderedRelPaths)
-            {
-                string full = Path.Combine(drive.RootDirectory.FullName, rel);
-                if (!File.Exists(full)) continue;
-                string preferred = Vm.Themed(full);
-                if (!result.Contains(preferred, StringComparer.OrdinalIgnoreCase))
-                    result.Add(preferred);
-            }
-        }
-        return result;
-    }
-
-    public static void KillVoicemeeter()
-    {
-        int currentPid = Process.GetCurrentProcess().Id;
-        foreach (var p in Process.GetProcesses())
-        {
-            try
-            {
-                if (p.Id == currentPid) continue;
-                if (p.ProcessName.StartsWith("voicemeeter", StringComparison.OrdinalIgnoreCase))
-                {
-                    p.Kill();
-                    p.WaitForExit(3000);
-                }
-            }
-            catch { }
-        }
-    }
+    public static bool Supported(string exe) { try { return exe != null && File.Exists(exe) && Ver(exe) == TargetVersion; } catch { return false; } }
 
     static string BackupPath(string exe)
     {
-        string localAppData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
-        string dir = Path.Combine(localAppData, "VoiceMeeterActivator");
-        Directory.CreateDirectory(dir);
-        return Path.Combine(dir, Path.GetFileName(exe) + ".orig");
+        string dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "VoiceMeeterThemes", "backup");
+        Directory.CreateDirectory(dir); return Path.Combine(dir, Path.GetFileName(exe) + ".orig");
     }
 
-    public static void BackupOriginal(string exe)
+    // is the exe already patched? (the first site's bytes match the patch)
+    public static bool IsPatched(string exe)
     {
-        string copy = BackupPath(exe);
-        if (!File.Exists(copy) && File.Exists(exe))
-            File.Copy(exe, copy, false);
+        try
+        {
+            if (exe == null || !File.Exists(exe)) return false;
+            byte[] data = File.ReadAllBytes(exe); var sites = SitesFor(exe); int off;
+            if (!TryRvaToOffset(data, sites[0].Rva, out off)) return false;
+            for (int i = 0; i < sites[0].Bytes.Length; i++) if (data[off + i] != sites[0].Bytes[i]) return false;
+            return true;
+        }
+        catch { return false; }
     }
 
-    public static bool RestoreOriginal(string exe)
+    static void KillVoicemeeter()
     {
-        string copy = BackupPath(exe);
-        if (!File.Exists(copy)) return false;
-        File.Copy(copy, exe, true);
-        return true;
+        int me = Process.GetCurrentProcess().Id;
+        foreach (var p in Process.GetProcesses())
+            try
+            {
+                if (p.Id == me) continue;                                                      // never kill BR4A Themes itself
+                string n = p.ProcessName;
+                if (!n.StartsWith("voicemeeter", StringComparison.OrdinalIgnoreCase)) continue;
+                if (n.IndexOf("themes", StringComparison.OrdinalIgnoreCase) >= 0) continue;      // skip VoiceMeeterThemes(.exe)
+                p.Kill(); p.WaitForExit(3000);
+            }
+            catch { }
+    }
+
+    // apply (on) or remove (off) the patch; returns a short English status message
+    public static string Apply(bool on, string vmDir)
+    {
+        string exe = TargetExe(vmDir);
+        if (exe == null) return "VoiceMeeter (Potato) was not found.";
+        if (!Supported(exe)) return "Your VoiceMeeter version isn't supported for this (needs Potato " + TargetVersion + ").";
+        try
+        {
+            bool wasRunning = Vm.Running() != null;
+            KillVoicemeeter(); Thread.Sleep(1200);
+            if (on)
+            {
+                string bak = BackupPath(exe); if (!File.Exists(bak)) File.Copy(exe, bak, false);
+                if (!TryPatchFileOnDisk(exe, SitesFor(exe))) { try { File.Copy(bak, exe, true); } catch { } return "Could not patch the file."; }
+            }
+            else
+            {
+                string bak = BackupPath(exe);
+                if (File.Exists(bak)) File.Copy(bak, exe, true);
+            }
+            if (wasRunning) Vm.Start(exe);
+            return on ? "Done. The registration popup is removed." : "Reverted. VoiceMeeter is back to normal.";
+        }
+        catch (UnauthorizedAccessException) { return "Access denied - run BR4A Themes as administrator and try again."; }
+        catch (Exception ex) { return "Failed: " + ex.Message; }
     }
 
     // converts an RVA to a raw file offset inside a PE executable
@@ -458,14 +337,11 @@ static class VmSkipPopup
         if (data[0] != (byte)'M' || data[1] != (byte)'Z') return false;
         int peHeader = BitConverter.ToInt32(data, 0x3C);
         if (peHeader < 0 || peHeader + 24 > data.Length) return false;
-        if (data[peHeader] != (byte)'P' || data[peHeader + 1] != (byte)'E' || data[peHeader + 2] != 0 || data[peHeader + 3] != 0)
-            return false;
-
+        if (data[peHeader] != (byte)'P' || data[peHeader + 1] != (byte)'E' || data[peHeader + 2] != 0 || data[peHeader + 3] != 0) return false;
         int numSections = BitConverter.ToUInt16(data, peHeader + 6);
         int optHeaderSize = BitConverter.ToUInt16(data, peHeader + 20);
         int sectionTable = peHeader + 24 + optHeaderSize;
         if (sectionTable + numSections * 40 > data.Length) return false;
-
         for (int i = 0; i < numSections; i++)
         {
             int sec = sectionTable + i * 40;
@@ -477,10 +353,8 @@ static class VmSkipPopup
             if (rva >= vAddr && rva < vAddr + span)
             {
                 long filePos = (long)rawPtr + (rva - vAddr);
-                if (filePos < 0 || filePos > long.MaxValue) return false;
-                long endPos = filePos;
                 offset = (int)filePos;
-                return offset >= 0 && endPos <= data.Length;
+                return offset >= 0 && filePos <= data.Length;
             }
         }
         return false;
@@ -499,173 +373,11 @@ static class VmSkipPopup
                 if (off < 0 || off + site.Bytes.Length > data.Length) return false;
                 resolved.Add(new KeyValuePair<int, byte[]>(off, site.Bytes));
             }
-            foreach (var kv in resolved)
-                Buffer.BlockCopy(kv.Value, 0, data, kv.Key, kv.Value.Length);
+            foreach (var kv in resolved) Buffer.BlockCopy(kv.Value, 0, data, kv.Key, kv.Value.Length);
             File.WriteAllBytes(targetExe, data);
             return true;
         }
         catch { return false; }
-    }
-
-    static ulong GetImageBase(IntPtr hProcess)
-    {
-        var pbi = new PROCESS_BASIC_INFORMATION();
-        int len;
-        if (NtQueryInformationProcess(hProcess, 0, ref pbi, Marshal.SizeOf(pbi), out len) != 0)
-            return 0;
-
-        IntPtr pebOffset = IntPtr.Add(pbi.PebBaseAddress, IntPtr.Size == 8 ? 0x10 : 0x08);
-        ulong baseAddr;
-        IntPtr read;
-        if (!ReadProcessMemory(hProcess, pebOffset, out baseAddr, IntPtr.Size, out read))
-            return 0;
-
-        return IntPtr.Size == 8 ? baseAddr : (baseAddr & 0xFFFFFFFFUL);
-    }
-
-    static void DismissMatchingDialogs(HashSet<uint> targetPids)
-    {
-        IntPtr direct = FindWindow(DialogClass, DialogTitle);
-        if (direct != IntPtr.Zero)
-        {
-            ShowWindow(direct, SW_HIDE);
-            PostMessage(direct, WM_CLOSE, IntPtr.Zero, IntPtr.Zero);
-        }
-
-        EnumWindows((hWnd, lParam) =>
-        {
-            if (!IsWindowVisible(hWnd)) return true;
-            uint pid;
-            GetWindowThreadProcessId(hWnd, out pid);
-            if (!targetPids.Contains(pid)) return true;
-
-            var cls = new StringBuilder(128);
-            var title = new StringBuilder(256);
-            GetClassName(hWnd, cls, cls.Capacity);
-            GetWindowText(hWnd, title, title.Capacity);
-
-            string c = cls.ToString();
-            string t = title.ToString();
-            if (c == DialogClass || t.IndexOf("Registration", StringComparison.OrdinalIgnoreCase) >= 0 || t.IndexOf("About", StringComparison.OrdinalIgnoreCase) >= 0)
-            {
-                ShowWindow(hWnd, SW_HIDE);
-                PostMessage(hWnd, WM_CLOSE, IntPtr.Zero, IntPtr.Zero);
-            }
-            return true;
-        }, IntPtr.Zero);
-    }
-
-    static void WatchAndDismissPopup(int timeoutMs = 30000)
-    {
-        var targetPids = new HashSet<uint>(
-            Process.GetProcesses()
-                .Where(p => p.ProcessName.StartsWith("voicemeeter", StringComparison.OrdinalIgnoreCase))
-                .Select(p => (uint)p.Id)
-        );
-
-        Task.Run(() =>
-        {
-            int deadline = Environment.TickCount + timeoutMs;
-            while (Environment.TickCount < deadline)
-            {
-                foreach (var p in Process.GetProcesses().Where(pr => pr.ProcessName.StartsWith("voicemeeter", StringComparison.OrdinalIgnoreCase)))
-                    targetPids.Add((uint)p.Id);
-
-                DismissMatchingDialogs(targetPids);
-                Thread.Sleep(100);
-            }
-        });
-    }
-
-    public static bool LaunchPatched(string exe)
-    {
-        string target = Vm.Themed(exe);
-        var info = FileVersionInfo.GetVersionInfo(target);
-        if (info.FileVersion != TargetVersion) return false;
-
-        var si = new STARTUPINFO { cb = Marshal.SizeOf(typeof(STARTUPINFO)) };
-        PROCESS_INFORMATION pi;
-        string cmd = "\"" + target + "\"";
-        string dir = Path.GetDirectoryName(target);
-
-        if (!CreateProcess(target, cmd, IntPtr.Zero, IntPtr.Zero, false, CREATE_SUSPENDED, IntPtr.Zero, dir, ref si, out pi))
-            return false;
-
-        IntPtr hProc = OpenProcess(PROCESS_ALL_ACCESS, false, pi.dwProcessId);
-        ulong baseAddr = hProc != IntPtr.Zero ? GetImageBase(hProc) : 0;
-        if (baseAddr == 0)
-        {
-            TerminateProcess(pi.hProcess, 0);
-            CloseHandle(pi.hThread);
-            CloseHandle(pi.hProcess);
-            if (hProc != IntPtr.Zero) CloseHandle(hProc);
-            return false;
-        }
-
-        PatchSite[] sites = target.IndexOf("8x64", StringComparison.OrdinalIgnoreCase) >= 0 ? Sites64 : Sites32;
-        foreach (var site in sites)
-        {
-            IntPtr targetAddr = new IntPtr(unchecked((long)(baseAddr + site.Rva)));
-            uint oldProtect;
-            VirtualProtectEx(hProc, targetAddr, (UIntPtr)site.Bytes.Length, PAGE_EXECUTE_READWRITE, out oldProtect);
-            IntPtr written;
-            WriteProcessMemory(hProc, targetAddr, site.Bytes, site.Bytes.Length, out written);
-            VirtualProtectEx(hProc, targetAddr, (UIntPtr)site.Bytes.Length, oldProtect, out oldProtect);
-        }
-
-        ResumeThread(pi.hThread);
-        CloseHandle(pi.hThread);
-        CloseHandle(pi.hProcess);
-        if (hProc != IntPtr.Zero) CloseHandle(hProc);
-        WatchAndDismissPopup();
-        return true;
-    }
-
-    public static bool LaunchNormal(string exe, bool dismissPopup)
-    {
-        string target = Vm.Themed(exe);
-        var si = new STARTUPINFO { cb = Marshal.SizeOf(typeof(STARTUPINFO)) };
-        PROCESS_INFORMATION pi;
-        string cmd = "\"" + target + "\"";
-        string dir = Path.GetDirectoryName(target);
-
-        if (!CreateProcess(target, cmd, IntPtr.Zero, IntPtr.Zero, false, 0, IntPtr.Zero, dir, ref si, out pi))
-            return false;
-
-        CloseHandle(pi.hThread);
-        CloseHandle(pi.hProcess);
-        if (dismissPopup) WatchAndDismissPopup();
-        return true;
-    }
-
-    public static void ApplyState(bool enabled)
-    {
-        var installs = FindInstalls();
-        if (installs.Count == 0) return;
-
-        KillVoicemeeter();
-        Thread.Sleep(1500);
-
-        foreach (var exe in installs)
-        {
-            string target = Vm.Themed(exe);
-            if (enabled)
-            {
-                BackupOriginal(target);
-                var info = FileVersionInfo.GetVersionInfo(target);
-                PatchSite[] sites = target.IndexOf("8x64", StringComparison.OrdinalIgnoreCase) >= 0 ? Sites64 : Sites32;
-                bool diskPatched = info.FileVersion == TargetVersion && TryPatchFileOnDisk(target, sites);
-                if (!diskPatched && !LaunchPatched(target))
-                    LaunchNormal(target, true);
-                else if (diskPatched)
-                    LaunchNormal(target, false);
-            }
-            else
-            {
-                RestoreOriginal(target);
-                LaunchNormal(target, false);
-            }
-        }
     }
 }
 
@@ -726,7 +438,7 @@ class Switch : Smooth
     protected override void OnPaint(PaintEventArgs e)
     {
         var g = e.Graphics; g.SmoothingMode = SmoothingMode.AntiAlias; g.Clear(Parent.BackColor);
-        Color col = UI.Mix(UI.Line, UI.Red, pos); if (!Enabled) col = UI.Mix(col, UI.Card, 0.6f);
+        Color col = UI.Mix(UI.Line, UI.Accent, pos); if (!Enabled) col = UI.Mix(col, UI.Card, 0.6f);
         using (var p = UI.Round(new RectangleF(1, 1, Width - 3, Height - 3), (Height - 3) / 2f))
         using (var br = new SolidBrush(UI.Mix(col, Color.White, hover * 0.1f))) g.FillPath(br, p);
         float d = Height - 9; using (var br = new SolidBrush(Enabled ? Color.White : UI.Muted)) g.FillEllipse(br, 4 + pos * (Width - d - 9), 4, d, d);
@@ -751,7 +463,7 @@ class Choice : Smooth
         for (int i = 0; i < Items.Length; i++)
         {
             var r = new RectangleF(3 + i * w, 3, w - 1, Height - 7);
-            if (i == Selected) using (var p = UI.Round(r, 6)) using (var br = new SolidBrush(Enabled ? UI.Red : UI.Line)) g.FillPath(br, p);
+            if (i == Selected) using (var p = UI.Round(r, 6)) using (var br = new SolidBrush(Enabled ? UI.Accent : UI.Line)) g.FillPath(br, p);
             TextRenderer.DrawText(g, L.T(Items[i]), Font, Rectangle.Round(r), !Enabled ? UI.Line : i == Selected ? Color.White : i == hot ? UI.Text : UI.Muted,
                                   TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix);
 
@@ -776,7 +488,7 @@ class Slider : Smooth
     {
         var g = e.Graphics; g.SmoothingMode = SmoothingMode.AntiAlias; g.Clear(Parent.BackColor);
         float t = (float)Math.Max(0m, Math.Min(1m, (Value - Min) / (Max - Min))), cy = Height / 2f, x = 9 + t * (Track - 18);
-        Color col = Enabled ? UI.Red : UI.Line;
+        Color col = Enabled ? UI.Accent : UI.Line;
         using (var pen = new Pen(UI.Line, 5) { StartCap = LineCap.Round, EndCap = LineCap.Round }) g.DrawLine(pen, 9, cy, Track - 9, cy);
         if (t > 0) using (var pen = new Pen(col, 5) { StartCap = LineCap.Round, EndCap = LineCap.Round }) g.DrawLine(pen, 9, cy, x, cy);
         using (var br = new SolidBrush(Enabled ? Color.White : UI.Muted)) g.FillEllipse(br, x - 7 - hover, cy - 7 - hover, 14 + 2 * hover, 14 + 2 * hover);
@@ -840,7 +552,7 @@ class AppsDialog : Form
         var del = new RoundButton { Text = "Remove", Location = new Point(18, 346), Size = new Size(110, 38), Fill = UI.Bg, Border = UI.Line };
         del.Click += (s, e) => { if (list.SelectedIndex >= 0) { Items.RemoveAt(list.SelectedIndex); Fill(); } };
         var no = new RoundButton { Text = "Cancel", Location = new Point(232, 346), Size = new Size(110, 38), Fill = UI.Bg, Border = UI.Line }; no.Click += (s, e) => DialogResult = DialogResult.Cancel;
-        var ok = new RoundButton { Text = "Save", Location = new Point(352, 346), Size = new Size(110, 38), Fill = UI.Red };
+        var ok = new RoundButton { Text = "Save", Location = new Point(352, 346), Size = new Size(110, 38), Fill = UI.Accent };
         ok.Click += (s, e) => { if (app.Text.Trim().Length == 0 || AddItem()) DialogResult = DialogResult.OK; };
         Controls.AddRange(new Control[] { app, name, add, list, del, no, ok }); Fill();
     }
@@ -864,67 +576,15 @@ class AppsDialog : Form
 // ---------- the tab ----------
 partial class MainForm
 {
-// ===================== OTHER SETTING: اكتب الأسماء هنا =====================
-//                                    إنجليزي                                   عربي
-static readonly string[] OtherName   = { "Skip Donation & Registration",     "تخطي إشعار التبرع والتسجيل" }; // العنوان
-static readonly string[] OtherNote   = { "Potato only · tested on v3.1.3.0", "لإصدار Potato فقط · مجرّب على v3.1.3.0" }; // السطر الصغير تحت العنوان
-static readonly string[] OtherBadge  = { "v3.1.3.0",                         "v3.1.3.0" };                   // نص الإطار بجانب العنوان
-static readonly string[] OtherCardTag = { "Potato",                          "Potato" };                     // نص الإطار الأزرق بجانب Other setting
-
-    void OtherSwitchChanged(bool on)
-    {
-        try
-        {
-            Directory.CreateDirectory(Settings);
-            File.WriteAllText(OtherFile, on ? "on" : "off");
-            VmSkipPopup.ApplyState(on);
-            Say(on ? "تم تفعيل التخطي وتثبيته وتشغيل Voicemeeter مع بقاء BR4A شغالاً." : "تم إيقاف التخطي واستعادة الوضع الطبيعي مع بقاء BR4A شغالاً.", UI.Green);
-        }
-        catch (Exception ex)
-        {
-            App.Log(ex);
-            Say("تعذر تطبيق الإعداد: " + ex.Message, UI.Red);
-        }
-    }
-    // ===========================================================================
-
-    static string Mine(string[] s) { return s[L.Ar ? 1 : 0]; }
-    string OtherFile { get { return Path.Combine(Settings, "other_setting.txt"); } }   // keeps the switch; off until someone turns it on
-    bool OtherOn() { try { return File.Exists(OtherFile) && File.ReadAllText(OtherFile).Trim().Equals("on", StringComparison.OrdinalIgnoreCase); } catch { return false; } }
-    void BuildOther(Control card, Font font)
-    {
-        var cardBadge = new Badge { Accent = UI.Blue, TextTone = Color.FromArgb(170, 214, 255) };
-        cardBadge.FitText(Mine(OtherCardTag));
-        int headW = TextRenderer.MeasureText(L.T(card is CardBox ? ((CardBox)card).Head : "Other setting"), new Font("Segoe UI Semibold", 11.5f), new Size(400, 26), UI.Plain).Width;
-        cardBadge.Location = new Point(13 + headW + 8, 16);
-        card.Controls.Add(cardBadge);
-        cardBadge.BringToFront();
-
-        bool savedOn = OtherOn();
-        var sw = new Switch(); sw.Set(savedOn);
-        Label title = Row(card, 36, Mine(OtherName), Mine(OtherNote), sw);
-        var badge = new Badge();
-        badge.FitText(Mine(OtherBadge));
-        badge.Location = new Point(title.Left + title.PreferredWidth + 6, title.Top + 2);
-        card.Controls.Add(badge);
-        badge.BringToFront();
-
-        sw.Changed += () =>
-        {
-            OtherSwitchChanged(sw.On);
-            vmChanged = true; btnVmRestart.Enabled = true;
-        };
-    }
-
     static readonly int[] Sizes = { 50, 60, 75, 90, 100 }, Meter = { 66, 33, 16 }, Quality = { 3, 4, 5, 6 };
-    Panel page; RoundButton btnVmRestart, btnDefaults, bHide, bNames; Choice cSize, cMeter, cText; Switch sSize, sPos, sApp; Slider wheel, wheelShift;
+    Panel page; RoundButton btnVmRestart, btnDefaults, bHide, bNames; Choice cSize, cMeter, cText; Switch sSize, sPos, sApp, sSkip; Slider wheel, wheelShift;
     bool vmChanged, vmBusy;
     string CfgFile { get { return Path.Combine(VmDocs, "vmchroma.yaml"); } }
 
     void BuildSettings()
     {
         var small = new Font("Segoe UI Semibold", 9f); var mid = new Font("Segoe UI Semibold", 10f);
-        page = new Panel { Location = new Point(14, 100), Size = new Size(986, 500), BackColor = UI.Bg, Visible = false };
+        page = new Panel { Location = new Point(14, 100), Size = new Size(986, 512), BackColor = UI.Bg, Visible = false };
         int x = 8;
         foreach (var q in new[] {
             new { T = "Restart audio", S = "Fixes crackling or no sound", C = UI.Red, A = new Action(RestartAudio) },
@@ -937,8 +597,8 @@ static readonly string[] OtherCardTag = { "Potato",                          "Po
         }
         var left = new CardBox { Head = "Window and look", Location = new Point(8, 76), Size = new Size(479, 416) };
         var right = new CardBox { Head = "Mouse wheel and apps", Location = new Point(498, 76), Size = new Size(479, 306) };
-        var other = new CardBox { Head = "Other setting", Location = new Point(498, 392), Size = new Size(479, 100) };
-        page.Controls.AddRange(new Control[] { left, right, other }); BuildOther(other, small);
+        var other = new CardBox { Head = "Other setting", Location = new Point(498, 392), Size = new Size(479, 118) };
+        page.Controls.AddRange(new Control[] { left, right, other });
 
         cSize = new Choice { Items = Sizes.Select(v => v + "%").ToArray(), Size = new Size(250, 32), Font = small };
         sSize = new Switch(); sPos = new Switch();
@@ -954,7 +614,7 @@ static readonly string[] OtherCardTag = { "Potato",                          "Po
 
         wheel = new Slider { Min = 0.5m, Max = 12, Step = 0.5m, Unit = " dB", Size = new Size(250, 30), Font = small };
         wheelShift = new Slider { Min = 0.1m, Max = 3, Step = 0.1m, Unit = " dB", Size = new Size(250, 30), Font = small };
-        sApp = new Switch();
+        sApp = new Switch(); sSkip = new Switch();
         bHide = new RoundButton { Text = "Edit", Size = new Size(110, 32), Fill = UI.CardHi, Font = small, Radius = 8 };
         bNames = new RoundButton { Text = "Edit", Size = new Size(110, 32), Fill = UI.CardHi, Font = small, Radius = 8 };
         Row(right, 36, "Fader step", "Each wheel click", wheel);
@@ -962,11 +622,19 @@ static readonly string[] OtherCardTag = { "Potato",                          "Po
         Row(right, 140, "Show app name", "\"Spotify\" instead of the song name (Potato)", sApp);
         Row(right, 192, "Hide apps", "Keep apps off the input strips (Potato)", bHide);
         Row(right, 244, "Rename apps", "Give an app your own name (Potato)", bNames);
+        // "Other setting" box: patch out VoiceMeeter's registration popup, with a bilingual notice
+        other.Controls.Add(new TLabel { Text = "Skip registration popup", Location = new Point(14, 36), AutoSize = true, ForeColor = UI.Text, BackColor = UI.Card, Font = new Font("Segoe UI Semibold", 10f) });
+        sSkip.Location = new Point(other.Width - 16 - sSkip.Width, 34); other.Controls.Add(sSkip); sSkip.BringToFront();
+        other.Controls.Add(new TLabel {
+            Text = "Patches VoiceMeeter to remove its registration popup (a backup is kept; turning it off restores the original). Your antivirus may flag it \u2014 that's normal for a patch and it's safe. Needs to run as administrator.",
+            Location = new Point(14, 62), Size = new Size(451, 52), ForeColor = UI.Gold, BackColor = UI.Card, Font = new Font("Segoe UI", 8.5f), UseMnemonic = false });
 
         cSize.Changed += () =>
         {
             int pct = Sizes[cSize.Selected]; bool live = Vm.SetSizePercent(pct);
-            Say(live ? "VoiceMeeter is now " + pct + "% of its full size." : "VoiceMeeter opens at " + pct + "% the next time.", UI.Green);
+            // remember the size you picked, so it comes back after a restart (otherwise the size is only a live change)
+            if (!sSize.On) { sSize.Set(true); Store(c => c.Set("misc", "restoreSize", "true")); }
+            Say(live ? "VoiceMeeter is now " + pct + "% of its full size. It opens at this size next time." : "VoiceMeeter opens at " + pct + "% the next time.", UI.Green);
         };
         sSize.Changed += () => Store(c => c.Set("misc", "restoreSize", sSize.On ? "true" : "false"));
         sPos.Changed += () => Store(c => c.Set("misc", "restorePosition", sPos.On ? "true" : "false"));
@@ -975,11 +643,18 @@ static readonly string[] OtherCardTag = { "Potato",                          "Po
         wheel.Changed += () => Store(c => c.Set("misc", "faderScrollStep", Num(wheel.Value)));
         wheelShift.Changed += () => Store(c => c.Set("misc", "faderShiftScrollStep", Num(wheelShift.Value)));
         sApp.Changed += () => Store(c => c.Set("potato", "alwaysUseAppName", sApp.On ? "true" : "false"));
+        sSkip.Changed += () =>
+        {
+            bool want = sSkip.On; string[] res = { null };
+            VmTask(want ? "Patching VoiceMeeter (it will restart)..." : "Restoring VoiceMeeter (it will restart)...",
+                () => res[0] = VmSkipPopup.Apply(want, vmDir),
+                () => { sSkip.Set(VmSkipPopup.IsPatched(VmSkipPopup.TargetExe(vmDir))); return res[0]; });
+        };
         bHide.Click += (s, e) => EditApps(false); bNames.Click += (s, e) => EditApps(true);
 
         btnDefaults = new RoundButton { Text = "Default settings", Location = btnRestore.Location, Size = btnRestore.Size, Fill = UI.Bg, Border = UI.Line, Ink = Color.FromArgb(200, 200, 208), Visible = false };
         btnDefaults.Click += (s, e) => Defaults();
-        btnVmRestart = new RoundButton { Text = "Restart to apply", Location = btnApply.Location, Size = btnApply.Size, Fill = UI.Red, Font = btnApply.Font, Enabled = false, Visible = false };
+        btnVmRestart = new RoundButton { Text = "Restart to apply", Location = btnApply.Location, Size = btnApply.Size, Fill = UI.Accent, Font = btnApply.Font, Enabled = false, Visible = false };
         btnVmRestart.Click += (s, e) => RestartVm();
         Controls.AddRange(new Control[] { page, btnDefaults, btnVmRestart });
     }
@@ -1027,6 +702,7 @@ static readonly string[] OtherCardTag = { "Potato",                          "Po
     }
     void LoadSettings()
     {
+        sSkip.Set(VmSkipPopup.IsPatched(VmSkipPopup.TargetExe(vmDir)));   // reflects the real patched state of the exe on disk
         bool ready = HasThemedCopy() && File.Exists(CfgFile), potato = Editions(vmDir).Contains("Potato"); ChromaConfig c = null;
         if (ready) try { c = new ChromaConfig(CfgFile); } catch (Exception ex) { App.Log(ex); ready = false; }
         foreach (Control k in new Control[] { cSize, sSize, sPos, cText, cMeter, wheel, wheelShift, btnDefaults }) k.Enabled = ready;
